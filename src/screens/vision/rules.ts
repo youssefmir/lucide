@@ -1,7 +1,7 @@
 // The vision lever's rule. Provisional, like every threshold of the check-up: to review with an
 // Alan doctor (issue 12).
 
-import type { LeverStatus } from './adapter'
+import type { LeverStatus } from '../../levers'
 
 /**
  * Orange when the acuity is worse than 5/10, that is a logMAR above 0.3: the WHO's threshold for
