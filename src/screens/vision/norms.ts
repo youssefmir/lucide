@@ -7,12 +7,20 @@
 import { LATER_AGE, type NormTable } from '../../ageNorms'
 import { tenths } from './acuity'
 
+/** Binocular logMAR in healthy eyes, with the person's own correction (docs/FACTS.md, 16d). */
+const HEALTHY_EYES = [
+  { from: 40, to: 49, value: -0.08 },
+  { from: 50, to: 59, value: -0.04 },
+  { from: 60, to: 69, value: -0.04 },
+  { from: 70, to: 87, value: 0.04 },
+]
+
 export const ACUITY_NORMS: NormTable = {
   statistic: 'mean',
   bySex: false,
-  male: [],
-  female: [],
-  citation: '',
+  male: HEALTHY_EYES,
+  female: HEALTHY_EYES,
+  citation: 'people with healthy eyes, both eyes open (Peñaloza & Kwon, IOVS 2025)',
 }
 
 /** Tenths on the chart's scale, at most 10. */

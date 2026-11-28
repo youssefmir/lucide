@@ -594,6 +594,21 @@ Arms folded, the timer stops at the fifth full stand, as in Lucide. Limits: the 
 
 No single source covers both 50–59 and 70 with the same protocol. Kear 2017 (doi:10.1177/2150131916659282) gives 9.90 s at 50–59 in one clinic, slower than the 60-year-olds of the Tromsø Study (Svinøy 2021, doi:10.2147/CIA.S294512). Joining them would mislead, so Lucide shows the time without a comparison.
 
+### 16d. Distance acuity, both eyes (Confirmed, full text)
+
+Peñaloza B, Kwon M. *Invest Ophthalmol Vis Sci* 2025;66(14):63. doi:10.1167/iovs.66.14.63. Full text via Europe PMC (PMC12663878), Table 1.
+
+| Age | Binocular logMAR, mean ± SD | n |
+|---|---|---|
+| 40–50 | −0.08 ± 0.08 | 28 |
+| 50–60 | −0.04 ± 0.09 | 44 |
+| 60–70 | −0.04 ± 0.08 | 52 |
+| 70–87 (mean 76) | 0.04 ± 0.10 | 22 |
+
+ETDRS letters at 2 m, with the person's own glasses or contacts; anyone with eye disease was excluded. Limits: a small US sample of healthy eyes, letters rather than a tumbling E. Lucide's chart stops at 10/10 (logMAR 0), so the three younger groups read as 10/10 and 70–87 as 9.1/10.
+
+Sleep duration has no comparison: the wearable source found (Jonasdottir 2021) stops at 67 and gives values by sex for weekend nights only.
+
 ## 17. Falls and head injury (Confirmed from search excerpts)
 
 - CDC, "Older Adult Fall Prevention: At a glance" (cdc.gov/falls/data-research/facts-stats): "Falls are the most common cause of traumatic brain injuries (TBI)." CDC's page on injuries as we age adds that falls and motor vehicle crashes cause most TBI-related hospitalizations and deaths among older adults.
