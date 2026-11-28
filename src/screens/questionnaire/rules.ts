@@ -1,8 +1,14 @@
 /**
  * Questionnaire rules: how each answer sets its lever (spec, "Rules in code"; issue 07).
  * All provisional, to review with an Alan doctor (issue 12).
+ *
+ * Answers live in the check-up state (`results.answers`), keyed by question id: the lever id
+ * for a one-tap question ("smoking": "no"), and the keys of ANSWER_KEYS for the others.
  */
-import type { LeverId, LeverStatus } from './adapter'
+import type { LeverId, LeverStatus, LeverStatuses } from '../../levers'
+import type { Answer } from '../../state/checkup'
+
+export type Answers = Record<string, Answer>
 
 /** The 10 levers the questionnaire fills, in the order of the cards (by share, as on the circle). */
 export const QUESTIONNAIRE_LEVERS = [
@@ -20,7 +26,7 @@ export const QUESTIONNAIRE_LEVERS = [
 
 export type QuestionnaireLeverId = (typeof QUESTIONNAIRE_LEVERS)[number]
 
-/** The levers answered with one tap: Yes, No or I don't know. */
+/** The levers answered with one tap: Yes, No or I don't know. Their answer key is the lever id. */
 export const YES_NO_LEVERS = [
   'ldl',
   'isolation',
@@ -34,20 +40,20 @@ export const YES_NO_LEVERS = [
 
 export type YesNoLeverId = (typeof YES_NO_LEVERS)[number]
 
-export type Answer = 'yes' | 'no' | 'unknown'
+export type Choice = 'yes' | 'no' | 'unknown'
 
 /** One PHQ-2 item: 0 not at all, 1 several days, 2 more than half the days, 3 nearly every day. */
 export type Phq2Item = 0 | 1 | 2 | 3
 
-export interface QuestionnaireAnswers {
-  yesNo: Partial<Record<YesNoLeverId, Answer>>
-  /** The two PHQ-2 items, or `declined` for "I'd rather not say". */
-  phq2: { interest?: Phq2Item; down?: Phq2Item; declined?: boolean }
-  /** Height in cm and weight in kg, or `declined` for "I'd rather not say". */
-  body: { heightCm?: number; weightKg?: number; declined?: boolean }
-}
-
-export const EMPTY_ANSWERS: QuestionnaireAnswers = { yesNo: {}, phq2: {}, body: {} }
+/** Answer keys of the two cards that take more than one tap. A `*_skip` of "yes" is "I'd rather not say". */
+export const ANSWER_KEYS = {
+  phq2Interest: 'phq2_interest',
+  phq2Down: 'phq2_down',
+  phq2Skip: 'phq2_skip',
+  heightCm: 'height_cm',
+  weightKg: 'weight_kg',
+  bodySkip: 'body_skip',
+} as const
 
 /** PHQ-2 cut-off: a score of 3 or more out of 6 (Kroenke, Spitzer, Williams, Medical Care 2003). */
 export const PHQ2_CUTOFF = 3
@@ -57,7 +63,7 @@ export const BMI_OBESITY = 30
 
 /**
  * Excessive alcohol: more than 21 UK units a week (Lancet Commission 2024, docs/FACTS.md,
- * section 1), about 2 to 3 drinks a day. It is in the question, so "yes" is orange.
+ * section 1), about 2 to 3 drinks a day. The threshold is in the question, so "yes" is orange.
  */
 export const ALCOHOL_UK_UNITS_PER_WEEK = 21
 
@@ -77,6 +83,14 @@ export const CHECK_WHEN_UNKNOWN = {
 
 export type CheckLeverId = keyof typeof CHECK_WHEN_UNKNOWN
 
+export function isCheckLever(lever: LeverId): lever is CheckLeverId {
+  return lever in CHECK_WHEN_UNKNOWN
+}
+
+function get(answers: Answers, key: string): Answer | undefined {
+  return Object.hasOwn(answers, key) ? answers[key] : undefined
+}
+
 /** "Yes" to the risk question is orange, "No" is green, "I don't know" or no answer is unknown. */
 export function yesNoStatus(answer: Answer | undefined): LeverStatus {
   if (answer === 'yes') return 'orange'
@@ -84,63 +98,87 @@ export function yesNoStatus(answer: Answer | undefined): LeverStatus {
   return 'unknown'
 }
 
-/** The PHQ-2 score, 0 to 6, or null until both items are answered. */
-export function phq2Score(phq2: QuestionnaireAnswers['phq2']): number | null {
-  if (phq2.declined || phq2.interest === undefined || phq2.down === undefined) return null
-  return phq2.interest + phq2.down
+export function choiceOf(answers: Answers, lever: YesNoLeverId): Choice | undefined {
+  const answer = get(answers, lever)
+  return answer === 'yes' || answer === 'no' || answer === 'unknown' ? answer : undefined
 }
 
-export function depressionStatus(phq2: QuestionnaireAnswers['phq2']): LeverStatus {
-  const score = phq2Score(phq2)
+export function phq2Item(answers: Answers, key: string): Phq2Item | undefined {
+  const value = get(answers, key)
+  return value === 0 || value === 1 || value === 2 || value === 3 ? value : undefined
+}
+
+export function phq2Skipped(answers: Answers): boolean {
+  return get(answers, ANSWER_KEYS.phq2Skip) === 'yes'
+}
+
+/** The PHQ-2 score, 0 to 6, or null until both items are answered (or when skipped). */
+export function phq2Score(answers: Answers): number | null {
+  if (phq2Skipped(answers)) return null
+  const interest = phq2Item(answers, ANSWER_KEYS.phq2Interest)
+  const down = phq2Item(answers, ANSWER_KEYS.phq2Down)
+  return interest === undefined || down === undefined ? null : interest + down
+}
+
+export function depressionStatus(answers: Answers): LeverStatus {
+  const score = phq2Score(answers)
   if (score === null) return 'unknown'
   return score >= PHQ2_CUTOFF ? 'orange' : 'green'
 }
 
-/** BMI in kg/m², rounded to 0.1 as shown on screen, or null if a value is missing or implausible. */
-export function bmi(body: QuestionnaireAnswers['body']): number | null {
-  const { heightCm, weightKg, declined } = body
-  if (declined || heightCm === undefined || weightKg === undefined) return null
+export function measureOf(answers: Answers, key: string): number | undefined {
+  const value = get(answers, key)
+  return typeof value === 'number' && Number.isFinite(value) ? value : undefined
+}
+
+export function bodySkipped(answers: Answers): boolean {
+  return get(answers, ANSWER_KEYS.bodySkip) === 'yes'
+}
+
+/** BMI in kg/m², rounded to 0.1 as shown on screen, or null if a value is missing, implausible or skipped. */
+export function bmi(answers: Answers): number | null {
+  if (bodySkipped(answers)) return null
+  const heightCm = measureOf(answers, ANSWER_KEYS.heightCm)
+  const weightKg = measureOf(answers, ANSWER_KEYS.weightKg)
+  if (heightCm === undefined || weightKg === undefined) return null
   if (heightCm < HEIGHT_CM.min || heightCm > HEIGHT_CM.max) return null
   if (weightKg < WEIGHT_KG.min || weightKg > WEIGHT_KG.max) return null
   const metres = heightCm / 100
   return Math.round((weightKg / (metres * metres)) * 10) / 10
 }
 
-export function obesityStatus(body: QuestionnaireAnswers['body']): LeverStatus {
-  const value = bmi(body)
+export function obesityStatus(answers: Answers): LeverStatus {
+  const value = bmi(answers)
   if (value === null) return 'unknown'
   return value >= BMI_OBESITY ? 'orange' : 'green'
 }
 
-export function leverStatus(lever: QuestionnaireLeverId, answers: QuestionnaireAnswers): LeverStatus {
-  if (lever === 'depression') return depressionStatus(answers.phq2)
-  if (lever === 'obesity') return obesityStatus(answers.body)
-  return yesNoStatus(answers.yesNo[lever])
+export function leverStatus(lever: QuestionnaireLeverId, answers: Answers): LeverStatus {
+  if (lever === 'depression') return depressionStatus(answers)
+  if (lever === 'obesity') return obesityStatus(answers)
+  return yesNoStatus(get(answers, lever))
 }
 
-/** The status of all 10 questionnaire levers. Unanswered levers are unknown. */
-export function questionnaireStatuses(answers: QuestionnaireAnswers): Record<QuestionnaireLeverId, LeverStatus> {
+/** The status of the 10 questionnaire levers. Unanswered levers are unknown. */
+export function questionnaireStatuses(answers: Answers): Record<QuestionnaireLeverId, LeverStatus> {
   const entries = QUESTIONNAIRE_LEVERS.map((lever) => [lever, leverStatus(lever, answers)] as const)
   return Object.fromEntries(entries) as Record<QuestionnaireLeverId, LeverStatus>
 }
 
-/** Whether the member has given an answer on a card, "I don't know" included. */
-export function isAnswered(lever: QuestionnaireLeverId, answers: QuestionnaireAnswers): boolean {
-  if (lever === 'depression') {
-    const { declined, interest, down } = answers.phq2
-    return !!declined || (interest !== undefined && down !== undefined)
-  }
-  if (lever === 'obesity') return !!answers.body.declined || bmi(answers.body) !== null
-  return answers.yesNo[lever] !== undefined
+/** Whether the member has answered a card, "I don't know" and "I'd rather not say" included. */
+export function isAnswered(lever: QuestionnaireLeverId, answers: Answers): boolean {
+  if (lever === 'depression') return phq2Skipped(answers) || phq2Score(answers) !== null
+  if (lever === 'obesity') return bodySkipped(answers) || bmi(answers) !== null
+  return choiceOf(answers, lever) !== undefined
 }
 
-export function answeredCount(answers: QuestionnaireAnswers): number {
+export function answeredCount(answers: Answers): number {
   return QUESTIONNAIRE_LEVERS.filter((lever) => isAnswered(lever, answers)).length
 }
 
 /** The checks to suggest: LDL, diabetes or blood pressure left unknown. */
 export function checksToDo(
-  statuses: Partial<Record<LeverId, LeverStatus>>,
+  statuses: Partial<LeverStatuses>,
 ): { lever: CheckLeverId; check: (typeof CHECK_WHEN_UNKNOWN)[CheckLeverId] }[] {
   return (Object.keys(CHECK_WHEN_UNKNOWN) as CheckLeverId[])
     .filter((lever) => (statuses[lever] ?? 'unknown') === 'unknown')

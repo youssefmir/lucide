@@ -1,11 +1,10 @@
 import { describe, expect, it } from 'vitest'
-import type { QuestionnaireAnswers } from './rules'
+import { initialCheckup, withAnswers } from '../../state/checkup'
 import {
   answeredCount,
   bmi,
   checksToDo,
   depressionStatus,
-  EMPTY_ANSWERS,
   isAnswered,
   obesityStatus,
   parseHeightCm,
@@ -15,9 +14,19 @@ import {
   questionnaireStatuses,
   YES_NO_LEVERS,
   yesNoStatus,
+  type Answers,
 } from './rules'
 
-const answers = (partial: Partial<QuestionnaireAnswers>): QuestionnaireAnswers => ({ ...EMPTY_ANSWERS, ...partial })
+const phq2 = (interest?: number | 'unknown', down?: number | 'unknown', skip?: 'yes' | 'no'): Answers => ({
+  ...(interest !== undefined && { phq2_interest: interest }),
+  ...(down !== undefined && { phq2_down: down }),
+  ...(skip && { phq2_skip: skip }),
+})
+const body = (height?: number | 'unknown', weight?: number | 'unknown', skip?: 'yes' | 'no'): Answers => ({
+  ...(height !== undefined && { height_cm: height }),
+  ...(weight !== undefined && { weight_kg: weight }),
+  ...(skip && { body_skip: skip }),
+})
 
 describe('the questionnaire levers', () => {
   it('are the 10 levers no test measures, by share as on the circle', () => {
@@ -44,59 +53,62 @@ describe('one-tap questions', () => {
     expect(yesNoStatus('no')).toBe('green')
     expect(yesNoStatus('unknown')).toBe('unknown')
     expect(yesNoStatus(undefined)).toBe('unknown')
+    expect(yesNoStatus(3)).toBe('unknown')
   })
 
-  it('set each of their own levers', () => {
+  it('each set their own lever, keyed by the lever id', () => {
     for (const lever of YES_NO_LEVERS) {
-      const statuses = questionnaireStatuses(answers({ yesNo: { [lever]: 'yes' } }))
+      const statuses = questionnaireStatuses({ [lever]: 'yes' })
       expect(statuses[lever]).toBe('orange')
-      const others = YES_NO_LEVERS.filter((other) => other !== lever)
-      expect(others.every((other) => statuses[other] === 'unknown')).toBe(true)
+      expect(YES_NO_LEVERS.filter((other) => other !== lever).every((other) => statuses[other] === 'unknown')).toBe(true)
     }
   })
 })
 
 describe('PHQ-2 (depression)', () => {
   it('adds the two items, 0 to 3 each', () => {
-    expect(phq2Score({ interest: 1, down: 2 })).toBe(3)
-    expect(phq2Score({ interest: 0, down: 0 })).toBe(0)
+    expect(phq2Score(phq2(1, 2))).toBe(3)
+    expect(phq2Score(phq2(0, 0))).toBe(0)
   })
 
   it('turns orange from a score of 3 (Kroenke 2003)', () => {
-    expect(depressionStatus({ interest: 0, down: 0 })).toBe('green')
-    expect(depressionStatus({ interest: 1, down: 1 })).toBe('green')
-    expect(depressionStatus({ interest: 2, down: 1 })).toBe('orange')
-    expect(depressionStatus({ interest: 3, down: 0 })).toBe('orange')
-    expect(depressionStatus({ interest: 0, down: 3 })).toBe('orange')
-    expect(depressionStatus({ interest: 3, down: 3 })).toBe('orange')
+    expect(depressionStatus(phq2(0, 0))).toBe('green')
+    expect(depressionStatus(phq2(1, 1))).toBe('green')
+    expect(depressionStatus(phq2(2, 1))).toBe('orange')
+    expect(depressionStatus(phq2(3, 0))).toBe('orange')
+    expect(depressionStatus(phq2(0, 3))).toBe('orange')
+    expect(depressionStatus(phq2(3, 3))).toBe('orange')
   })
 
-  it('stays unknown until both items are answered, or when declined', () => {
-    expect(phq2Score({ interest: 3 })).toBeNull()
-    expect(depressionStatus({ down: 2 })).toBe('unknown')
-    expect(depressionStatus({ interest: 2, down: 2, declined: true })).toBe('unknown')
+  it('stays unknown until both items are answered, or when skipped', () => {
+    expect(phq2Score(phq2(3))).toBeNull()
+    expect(depressionStatus(phq2(undefined, 2))).toBe('unknown')
+    expect(depressionStatus(phq2(2, 2, 'yes'))).toBe('unknown')
+    expect(depressionStatus(phq2(2, 2, 'no'))).toBe('orange')
+    expect(depressionStatus(phq2(4, 0))).toBe('unknown')
     expect(depressionStatus({})).toBe('unknown')
   })
 })
 
 describe('BMI (obesity)', () => {
   it('is weight over height squared, to one decimal', () => {
-    expect(bmi({ heightCm: 175, weightKg: 70 })).toBe(22.9)
-    expect(bmi({ heightCm: 160, weightKg: 77 })).toBe(30.1)
+    expect(bmi(body(175, 70))).toBe(22.9)
+    expect(bmi(body(160, 77))).toBe(30.1)
   })
 
   it('turns orange from 30 (WHO definition)', () => {
-    expect(obesityStatus({ heightCm: 175, weightKg: 70 })).toBe('green')
-    expect(obesityStatus({ heightCm: 180, weightKg: 97 })).toBe('green') // 29.9
-    expect(obesityStatus({ heightCm: 180, weightKg: 97.2 })).toBe('orange') // 30.0
-    expect(obesityStatus({ heightCm: 160, weightKg: 77 })).toBe('orange')
+    expect(obesityStatus(body(175, 70))).toBe('green')
+    expect(obesityStatus(body(180, 97))).toBe('green') // 29.9
+    expect(obesityStatus(body(180, 97.2))).toBe('orange') // 30.0
+    expect(obesityStatus(body(160, 77))).toBe('orange')
   })
 
-  it('stays unknown when a value is missing, implausible or declined', () => {
-    expect(obesityStatus({ heightCm: 175 })).toBe('unknown')
-    expect(obesityStatus({ heightCm: 17.5, weightKg: 70 })).toBe('unknown')
-    expect(obesityStatus({ heightCm: 175, weightKg: 7 })).toBe('unknown')
-    expect(obesityStatus({ heightCm: 175, weightKg: 70, declined: true })).toBe('unknown')
+  it('stays unknown when a value is missing, implausible or skipped', () => {
+    expect(obesityStatus(body(175))).toBe('unknown')
+    expect(obesityStatus(body(175, 'unknown'))).toBe('unknown')
+    expect(obesityStatus(body(17.5, 70))).toBe('unknown')
+    expect(obesityStatus(body(175, 7))).toBe('unknown')
+    expect(obesityStatus(body(175, 70, 'yes'))).toBe('unknown')
   })
 
   it('reads heights in cm or in metres, with a dot or a comma', () => {
@@ -113,16 +125,23 @@ describe('BMI (obesity)', () => {
 
 describe('questionnaireStatuses', () => {
   it('sets all 10 levers, unknown when unanswered', () => {
-    const statuses = questionnaireStatuses(EMPTY_ANSWERS)
+    const statuses = questionnaireStatuses({})
     expect(Object.keys(statuses).sort()).toEqual([...QUESTIONNAIRE_LEVERS].sort())
     expect(Object.values(statuses).every((status) => status === 'unknown')).toBe(true)
   })
 
   it('combines the three kinds of card', () => {
     const statuses = questionnaireStatuses({
-      yesNo: { ldl: 'unknown', isolation: 'no', education: 'no', tbi: 'no', smoking: 'yes', diabetes: 'no', hypertension: 'yes', alcohol: 'no' },
-      phq2: { interest: 1, down: 0 },
-      body: { heightCm: 172, weightKg: 92 },
+      ldl: 'unknown',
+      isolation: 'no',
+      education: 'no',
+      tbi: 'no',
+      smoking: 'yes',
+      diabetes: 'no',
+      hypertension: 'yes',
+      alcohol: 'no',
+      ...phq2(1, 0),
+      ...body(172, 92),
     })
     expect(statuses).toEqual({
       ldl: 'unknown',
@@ -137,18 +156,25 @@ describe('questionnaireStatuses', () => {
       alcohol: 'green',
     })
   })
+
+  it('reads the answers as the check-up state stores them', () => {
+    let state = withAnswers(initialCheckup(), { smoking: 'yes', height_cm: 178 })
+    state = withAnswers(state, { weight_kg: 98 })
+    expect(questionnaireStatuses(state.results.answers)).toMatchObject({ smoking: 'orange', obesity: 'orange' })
+  })
 })
 
 describe('progress', () => {
-  it('counts a card as answered once the member has tapped, "I don\'t know" included', () => {
-    expect(answeredCount(EMPTY_ANSWERS)).toBe(0)
-    const some = answers({ yesNo: { ldl: 'unknown', smoking: 'no' }, phq2: { interest: 2 }, body: { declined: true } })
+  it('counts a card once the member has answered it, "I don\'t know" and skips included', () => {
+    expect(answeredCount({})).toBe(0)
+    const some: Answers = { ldl: 'unknown', smoking: 'no', ...phq2(2), ...body('unknown', 'unknown', 'yes') }
     expect(isAnswered('ldl', some)).toBe(true)
     expect(isAnswered('depression', some)).toBe(false)
     expect(isAnswered('obesity', some)).toBe(true)
     expect(answeredCount(some)).toBe(3)
-    expect(isAnswered('depression', answers({ phq2: { declined: true } }))).toBe(true)
-    expect(isAnswered('obesity', answers({ body: { heightCm: 175 } }))).toBe(false)
+    expect(isAnswered('depression', phq2('unknown', 'unknown', 'yes'))).toBe(true)
+    expect(isAnswered('obesity', body(175))).toBe(false)
+    expect(isAnswered('obesity', body(175, 70, 'no'))).toBe(true)
   })
 })
 

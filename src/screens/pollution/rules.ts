@@ -2,7 +2,7 @@
  * The `pollution` lever rule (spec, "Rules in code"; issue 08). Provisional, to review with
  * an Alan doctor (issue 12). Values and sources: ./constants.ts.
  */
-import type { LeverStatus } from './adapter'
+import type { LeverStatus } from '../../levers'
 import { WHO_PM25_24H, WHO_PM25_ANNUAL } from './constants'
 
 /** Rounds to the precision shown on screen, 0.1 µg/m³. */
@@ -23,6 +23,13 @@ export function pollutionStatus(annualMean: number | null | undefined): LeverSta
 /** Whether a daily mean is above the WHO 2021 24-hour guideline (15 µg/m³), at screen precision. */
 export function aboveDailyGuideline(dayMean: number): boolean {
   return round1(dayMean) > WHO_PM25_24H
+}
+
+/** How the meter shows a mean: the axis runs to 3 times the annual guideline, or further for a higher mean. */
+export function meterScale(mean: number, guideline: number): { max: number; fill: number; mark: number } {
+  const max = Math.max(guideline * 3, Math.ceil((mean * 1.2) / guideline) * guideline)
+  const clamp = (value: number) => Math.min(Math.max(value / max, 0), 1)
+  return { max, fill: clamp(mean), mark: clamp(guideline) }
 }
 
 /**

@@ -17,7 +17,7 @@ import {
   REQUEST_TIMEOUT_MS,
   TIMEZONE,
 } from './constants'
-import { aboveDailyGuideline } from './rules'
+import { aboveDailyGuideline, round1 } from './rules'
 
 export interface Place {
   /** A stable key: the GeoNames id, or "here" for the browser position. */
@@ -336,6 +336,38 @@ export function sampleReading(reason?: string): PollutionReading {
   }
   if (reason) reading.fallbackReason = reason
   return reading
+}
+
+// --- Check-up state --------------------------------------------------------------------------
+
+/** `pm25Place` in the check-up when the saved Paris sample stands in for live data. */
+export const SAMPLE_PLACE = 'Paris (saved sample)'
+
+/** `pm25Place` in the check-up for the browser position. */
+export const NEARBY_PLACE = 'your location'
+
+/** What the check-up keeps of a reading (`results.pm25Mean`, `pm25Today`, `pm25Place`), at screen precision. */
+export function checkupResults(reading: PollutionReading): { pm25Mean?: number; pm25Today?: number; pm25Place: string } {
+  return {
+    pm25Mean: reading.annualMean === null ? undefined : round1(reading.annualMean),
+    pm25Today: reading.todayMean === null ? undefined : round1(reading.todayMean),
+    pm25Place:
+      reading.source === 'sample' ? SAMPLE_PLACE : reading.place.id === 'here' ? NEARBY_PLACE : reading.place.name,
+  }
+}
+
+/** A reading kept in the check-up, shown again when the member comes back after a reload. */
+export interface SavedAir {
+  mean: number
+  today?: number
+  place: string
+  sample: boolean
+}
+
+export function savedAir(results: { pm25Mean?: number; pm25Today?: number; pm25Place?: string }): SavedAir | undefined {
+  const { pm25Mean, pm25Today, pm25Place = '' } = results
+  if (pm25Mean === undefined || !Number.isFinite(pm25Mean)) return undefined
+  return { mean: pm25Mean, today: pm25Today, place: pm25Place, sample: pm25Place === SAMPLE_PLACE }
 }
 
 // --- HTTP ------------------------------------------------------------------------------------
