@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { Button, Card } from '../../ui'
 import { ChairCamera, type ChairCameraResult } from './ChairCamera'
+import { MobilityComparison } from './MobilityComparison'
 
 const SOURCE = 'https://www.cdc.gov/steadi/media/pdfs/STEADI-Assessment-TUG-508.pdf'
 const CHAIR_SOURCE = 'https://pubmed.ncbi.nlm.nih.gov/30312372/'
@@ -102,6 +103,7 @@ export function MobilityCheck({ times, onResult }: {
               <p className="text-sm text-muted">Your time is on the checklist. Share it with your GP or physiotherapist if you have trouble walking or keeping your balance.</p>
             </div>
           )}
+          {seconds !== undefined && !running && <MobilityComparison test={test} seconds={seconds} />}
         </div>
       </section>
     </Card>

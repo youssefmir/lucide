@@ -559,3 +559,37 @@ These thresholds sit in the code; the app does not show them as figures.
 - [HAS and SFHTA on adult hypertension](https://www.has-sante.fr/upload/docs/application/pdf/2016-10/fiche_memo_rapport_elaboration_hta_mel.pdf). Use a validated upper-arm cuff and follow the home protocol of three readings morning and evening for three days. A systolic average of 135 mmHg or higher, or a diastolic average of 85 mmHg or higher, warrants a review. [HAS flags 180 systolic or 110 diastolic as a severe range](https://www.has-sante.fr/jcms/c_2851059/fr/dataset-contenu-metier-hypertension-arterielle). [French emergency numbers for severe symptoms are 15 and 112](https://www.ameli.fr/assure/sante/themes/douleur-thoracique/reconnaitre-agit-urgence).
 - [Assurance Maladie FINDRISC form](https://www.ameli.fr/content/questionnaire-findrisc). Use the French eight-item version with its separate age band for ages 35 to 44. Scores are under 7, 7–11, 12–14, 15–20 and over 20 for the five bands. Bring the result to a GP to discuss whether fasting blood glucose is appropriate.
 - [Assurance Maladie on sleep apnoea](https://www.ameli.fr/assure/sante/themes/apnee-du-sommeil/symptomes-diagnostic-evolution). Snoring, breathing pauses or gasping and daytime sleepiness are symptoms worth discussing. The member's Thryve sleep duration gives context. A clinician can request a sleep study to assess breathing.
+
+## 16. Age norms for "you and people your age"
+
+Each comparison puts the member's result next to the typical result for their age group and for 70 to 79. Figures read in the full-text tables on 28 November 2026. The member's own result is never projected to 70: only the norm moves.
+
+### 16a. Steps a day (Confirmed, full text)
+
+Small SR, Chan S, Walmsley R, et al. "Self-supervised machine learning to characterize step counts from wrist-worn accelerometers in the UK Biobank". *Med Sci Sports Exerc* 2024;56(10):1945–1953. doi:10.1249/MSS.0000000000003478. https://pmc.ncbi.nlm.nih.gov/articles/PMC11402590/ (Table 1).
+
+| Age | Median steps a day (IQR) | n |
+|---|---|---|
+| 40–49 | 9,406 (7,144–12,070) | 7,204 |
+| 50–59 | 9,250 (7,058–11,937) | 23,293 |
+| 60–69 | 9,246 (7,022–11,828) | 32,821 |
+| 70–79 | 8,578 (6,416–10,992) | 11,945 |
+
+Wrist accelerometer (Axivity AX3), 7 days, 2013–2015, men and women together. Limits: healthy volunteers, 97 % White; the figures depend on the step algorithm (another paper on the same cohort reports a mean of 7,749). A hip-worn study gives far fewer steps at 70–79 (5,681 in Tromsø), so the two must not be mixed.
+
+### 16b. Five chair rises (Confirmed, full text)
+
+Warden SJ, Liu Z, Moe SM. "Sex- and age-specific centile curves and downloadable calculator for clinical muscle strength tests to identify probable sarcopenia". *Phys Ther* 2022;102(3):pzab299. doi:10.1093/ptj/pzab299. https://pmc.ncbi.nlm.nih.gov/articles/PMC9005054/ (Tables 1 and 2).
+
+| Age | Women, mean (SD), n | Men, mean (SD), n |
+|---|---|---|
+| 40–49 | 9.2 s (2.4), 251 | 8.8 s (2.0), 52 |
+| 50–59 | 10.1 s (2.7), 379 | 9.3 s (2.4), 91 |
+| 60–69 | 9.5 s (2.2), 358 | 9.7 s (3.0), 112 |
+| 70–79 | 10.6 s (2.7), 124 | 11.2 s (3.5), 64 |
+
+Arms folded, the timer stops at the fifth full stand, as in Lucide. Limits: the five rises were timed inside a 30-second test, in one US research clinic.
+
+### 16c. Timed Up and Go (no comparison shown)
+
+No single source covers both 50–59 and 70 with the same protocol. Kear 2017 (doi:10.1177/2150131916659282) gives 9.90 s at 50–59 in one clinic, slower than the 60-year-olds of the Tromsø Study (Svinøy 2021, doi:10.2147/CIA.S294512). Joining them would mislead, so Lucide shows the time without a comparison.

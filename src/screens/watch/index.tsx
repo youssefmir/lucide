@@ -10,6 +10,7 @@ import { useCheckup } from '../../state/CheckupContext'
 import { useAuth } from '../../state/AuthContext'
 import { Button, Card, Chip, Label, NumberedItem, Screen, StatusDot, cx } from '../../ui'
 import { AlanLinks, ALAN_PLAY } from '../../ui/alan'
+import { SleepComparison, StepsComparison } from './AgeComparisons'
 import { MemberNotFoundError, useMember } from './api'
 import { sleepAxis, stepsAxis, tickLabel } from './chart'
 import { COPY, formatDay, formatHours, formatInt } from './copy'
@@ -187,18 +188,21 @@ function Steps({ member }: { member: MemberDetail }) {
         <p className="max-w-2xl text-sm leading-relaxed font-light text-muted">{COPY.stepsSource}</p>
       </Card>
 
-      <Card className="flex flex-col gap-5">
-        <Label>{COPY.todoLabel}</Label>
-        <ol>
-          {COPY.todo(band, stepsToNextDose(mean)).map((step, i) => (
-            <NumberedItem key={step.title} n={i + 1} title={step.title}>
-              {step.text || undefined}
-            </NumberedItem>
-          ))}
-        </ol>
-        <p className="text-[15px] leading-relaxed font-light">{COPY.noDoctor}</p>
-        <p className="text-sm leading-relaxed font-light text-muted">{COPY.leverShare}</p>
-      </Card>
+      <div className="flex min-w-0 flex-col gap-4">
+        <Card className="flex flex-col gap-5">
+          <Label>{COPY.todoLabel}</Label>
+          <ol>
+            {COPY.todo(band, stepsToNextDose(mean)).map((step, i) => (
+              <NumberedItem key={step.title} n={i + 1} title={step.title}>
+                {step.text || undefined}
+              </NumberedItem>
+            ))}
+          </ol>
+          <p className="text-[15px] leading-relaxed font-light">{COPY.noDoctor}</p>
+          <p className="text-sm leading-relaxed font-light text-muted">{COPY.leverShare}</p>
+        </Card>
+        {mean !== null && <StepsComparison steps={mean} />}
+      </div>
     </div>
   )
 }
@@ -247,6 +251,7 @@ function Sleep({ member }: { member: MemberDetail }) {
 
         <p className="max-w-2xl text-sm leading-relaxed font-light text-muted">{COPY.sleepSource}</p>
       </Card>
+      {meanMinutes !== null && <SleepComparison minutes={meanMinutes} />}
     </div>
   )
 }

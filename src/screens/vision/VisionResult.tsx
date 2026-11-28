@@ -5,6 +5,7 @@ import type { LeverStatus } from '../../levers'
 import { Button, Chip, Label, LinkButton, NumberedItem, StatusDot } from '../../ui'
 import { ALAN_OPTICIANS, ALAN_SHOP, NEW_TAB } from '../../ui/alan'
 import { acuityLabel } from './acuity'
+import { AcuityComparison } from './AcuityComparison'
 
 export function VisionResult({
   logMAR,
@@ -34,6 +35,8 @@ export function VisionResult({
             : 'You read 5/10 or better. The WHO speaks of visual impairment below 5/10.'}
         </p>
       </div>
+
+      <AcuityComparison logMAR={logMAR} />
 
       <ol>
         <NumberedItem
