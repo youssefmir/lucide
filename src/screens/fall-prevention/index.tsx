@@ -11,6 +11,7 @@ import { useNavigation } from '../../navigation'
 import { Button, Screen, cx } from '../../ui'
 import { AlanLinks, ALAN_MO, ALAN_PHYSIO } from '../../ui/alan'
 import { AddToSummary } from '../../ui/AddToSummary'
+import { OptionList, OptionRow } from '../../ui/OptionRow'
 import { downloadText } from '../../ui/download'
 import { EXAMPLES, HAZARD_GUIDANCE, PHOTO_HAZARD_TYPES, PHOTO_LABELS, ROOM_CHECKS, type Hazard, type Room, type ScanRequest, type ScanResponse } from './hazards'
 import { ClaudeCheck } from './ClaudeCheck'
@@ -148,29 +149,16 @@ function Question<T extends string | boolean>({ title, options, value, onAnswer 
   onAnswer: (answer: T) => void
 }) {
   return (
-    <fieldset className="max-w-xl">
-      <legend className="text-2xl font-medium tracking-[-0.03em] text-balance">{title}</legend>
-      <div className="mt-5 border-t border-line">
-        {options.map(([answer, label]) => (
-          <button
-            key={String(answer)}
-            type="button"
-            aria-pressed={value === answer}
-            onClick={() => onAnswer(answer)}
-            className={cx(
-              'flex min-h-14 w-full items-center justify-between gap-4 border-b border-line py-3 text-left text-lg transition-colors',
-              value === answer ? 'text-ink' : 'text-ink/80 hover:text-ink',
-            )}
-          >
-            {label}
-            <span
-              aria-hidden
-              className={cx('size-5 shrink-0 rounded-full border-2', value === answer ? 'border-ink bg-ink shadow-[inset_0_0_0_3px_#fff]' : 'border-line')}
-            />
-          </button>
-        ))}
+    <div className="max-w-xl">
+      <h2 className="text-2xl font-medium tracking-[-0.03em] text-balance">{title}</h2>
+      <div className="mt-5">
+        <OptionList label={title}>
+          {options.map(([answer, label]) => (
+            <OptionRow key={String(answer)} label={label} selected={value === answer} onSelect={() => onAnswer(answer)} />
+          ))}
+        </OptionList>
       </div>
-    </fieldset>
+    </div>
   )
 }
 

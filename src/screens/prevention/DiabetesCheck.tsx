@@ -7,7 +7,8 @@ import { useEffect, useState } from 'react'
 import { DEMO_MEMBERS } from '../../members'
 import { useAuth } from '../../state/AuthContext'
 import { useCheckup } from '../../state/CheckupContext'
-import { Button, cx } from '../../ui'
+import { Button } from '../../ui'
+import { OptionList, OptionRow } from '../../ui/OptionRow'
 import { AddToSummary } from '../../ui/AddToSummary'
 import { AlanLinks, ALAN_MO } from '../../ui/alan'
 import { ANSWER_KEYS, choiceOf, HEIGHT_CM, unroundedBmi, WEIGHT_KG } from '../questionnaire/rules'
@@ -37,26 +38,6 @@ const WAIST_BY_SEX = {
   male: ['Below 94 cm', '94 to 102 cm', 'Above 102 cm'],
   female: ['Below 80 cm', '80 to 88 cm', 'Above 88 cm'],
 } as const
-
-function Option({ label, selected, onSelect }: { label: string; selected: boolean; onSelect: () => void }) {
-  return (
-    <button
-      type="button"
-      onClick={onSelect}
-      aria-pressed={selected}
-      className={cx(
-        'flex min-h-14 w-full items-center justify-between gap-4 border-b border-line py-3 text-left text-lg transition-colors',
-        selected ? 'text-ink' : 'text-ink/80 hover:text-ink',
-      )}
-    >
-      {label}
-      <span
-        aria-hidden
-        className={cx('size-5 shrink-0 rounded-full border-2', selected ? 'border-ink bg-ink shadow-[inset_0_0_0_3px_#fff]' : 'border-line')}
-      />
-    </button>
-  )
-}
 
 export function DiabetesCheck() {
   const { results, setAnswers: setSharedAnswers, setResults } = useCheckup()
@@ -199,15 +180,17 @@ export function DiabetesCheck() {
       ) : (
         <div className="mt-8">
           <h3 className="text-2xl font-medium tracking-[-0.03em]">{spec.label}</h3>
-          <div className="mt-4 border-t border-line">
-            {spec.options.map(([label, points], i) => (
-              <Option
-                key={points}
-                label={field === 'waist' && sex ? WAIST_BY_SEX[sex][i] : label}
-                selected={answers[field] === points}
-                onSelect={() => choose(points)}
-              />
-            ))}
+          <div className="mt-4">
+            <OptionList label={spec.label}>
+              {spec.options.map(([label, points], i) => (
+                <OptionRow
+                  key={points}
+                  label={field === 'waist' && sex ? WAIST_BY_SEX[sex][i] : label}
+                  selected={answers[field] === points}
+                  onSelect={() => choose(points)}
+                />
+              ))}
+            </OptionList>
           </div>
           {step > 0 && (
             <Button variant="link" className="mt-5" onClick={() => setStep((s) => s - 1)}>
