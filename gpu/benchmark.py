@@ -1,4 +1,4 @@
-"""One-shot CPU/CUDA comparison on Lucide's two public demo images."""
+"""One-shot CPU/CUDA comparison on Lucide's public demo images."""
 
 import io
 import json
@@ -19,8 +19,8 @@ from transformers import AutoModelForZeroShotObjectDetection, AutoProcessor, Sam
 # https://arxiv.org/abs/2303.05499 and https://arxiv.org/abs/2408.00714
 DETECTOR = "IDEA-Research/grounding-dino-tiny"
 SEGMENTER = "facebook/sam2.1-hiera-tiny"
-CANDIDATES = [["floor rug", "bath mat", "power cable", "cardboard box", "slipper", "shoe", "towel on the floor"]]
-SCENES = ("hallway", "bathroom")
+CANDIDATES = [["floor rug", "bath mat", "power cable", "cardboard box", "slippers", "crumpled towel"]]
+SCENES = ("hallway", "bathroom", "hallway-after")
 COLORS = ((41, 221, 177), (255, 170, 65), (134, 172, 255), (249, 132, 174))
 CPU_THREADS = 2
 SAMPLES = 3
@@ -38,15 +38,22 @@ def scan(image, device, detection_processor, detector, mask_processor, segmenter
     height, width = image.height, image.width
     inputs = detection_processor(images=image, text=CANDIDATES, return_tensors="pt").to(device)
     detection = detection_processor.post_process_grounded_object_detection(
-        detector(**inputs), inputs.input_ids, threshold=0.25, text_threshold=0.25, target_sizes=[(height, width)],
+        detector(**inputs), inputs.input_ids, threshold=0.4, text_threshold=0.25, target_sizes=[(height, width)],
     )[0]
     boxes = detection["boxes"].cpu()
     scores = detection["scores"].cpu()
     boxes[:, 0::2].clamp_(0, width)
     boxes[:, 1::2].clamp_(0, height)
+    # These demo photos are framed toward the floor. Exclude wall-only regions
+    # and large regions that take up most of the scene before asking for masks.
+    areas = (boxes[:, 2] - boxes[:, 0]) * (boxes[:, 3] - boxes[:, 1])
+    plausible = (boxes[:, 3] >= 0.26 * height) & (areas > 0) & (areas <= 0.65 * width * height)
+    labels = [label for label, keep in zip(detection["text_labels"], plausible) if keep]
+    boxes = boxes[plausible]
+    scores = scores[plausible]
     selected = nms(boxes, scores, 0.5)[:len(COLORS)].tolist()
     objects = [
-        {"label": detection["text_labels"][index], "score": round(scores[index].item(), 3),
+        {"label": labels[index], "score": round(scores[index].item(), 3),
          "box": [round(value, 1) for value in boxes[index].tolist()]}
         for index in selected
     ]
@@ -125,7 +132,7 @@ class Handler(BaseHTTPRequestHandler):
             report = REPORT
             status = 200 if report["status"] == "ready" else 503
             self.send_payload(status, "application/json", json.dumps(report).encode())
-        elif self.path in ("/hallway.png", "/bathroom.png") and self.path[1:-4] in PREVIEWS:
+        elif self.path.endswith(".png") and self.path[1:-4] in PREVIEWS:
             self.send_payload(200, "image/png", PREVIEWS[self.path[1:-4]])
         else:
             self.send_error(404)
