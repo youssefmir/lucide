@@ -4,6 +4,7 @@
 // Thryve gives each team ready-made data profiles (an end-user id each) and a pair of credentials
 // that reads them (Thryve hackathon guide). The credentials come from the environment:
 // THRYVE_ACCOUNT_AUTH (username:password) and THRYVE_APP_AUTH (authID:authSecret).
+// THRYVE_ENVIRONMENT=qa selects the hackathon API (see docs/PREVENTION-INTEGRATION.md).
 // THRYVE_DEMO_PROFILES overrides the links below, as "U0211=<endUserId>,U0875=<endUserId>".
 // Without credentials the route answers 503, and the screen falls back to the summary file.
 
@@ -60,7 +61,8 @@ export function createThryveProfileRoutes(deps: Deps = {}) {
     const hit = cache.get(profile.endUserId)
     if (hit && now() - hit.at < CACHE_MS) return c.json({ source: profile.label, days: hit.days })
     try {
-      const days = await fetchDays(account, app, profile.endUserId)
+      const environment = env.THRYVE_ENVIRONMENT === 'qa' ? 'qa' : 'production'
+      const days = await fetchDays(account, app, profile.endUserId, { environment })
       cache.set(profile.endUserId, { at: now(), days })
       return c.json({ source: profile.label, days })
     } catch (error) {

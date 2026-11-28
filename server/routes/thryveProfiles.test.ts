@@ -1,15 +1,8 @@
 import { describe, expect, it, vi } from 'vitest'
-import { dailyPoints, thryveApiUrl } from '../thryve'
+import { dailyPoints } from '../thryve'
 import { createThryveProfileRoutes, DEFAULT_PROFILES, demoProfiles } from './thryveProfiles'
 
-const env = { THRYVE_ACCOUNT_AUTH: 'user:pass', THRYVE_APP_AUTH: 'id:secret' }
-
-describe('thryve QA environment', () => {
-  it('uses the hackathon QA API unless told otherwise', () => {
-    expect(thryveApiUrl({})).toBe('https://api-qa.thryve.de')
-    expect(thryveApiUrl({ THRYVE_API_URL: 'https://api.thryve.de/' })).toBe('https://api.thryve.de')
-  })
-})
+const env = { THRYVE_ACCOUNT_AUTH: 'user:pass', THRYVE_APP_AUTH: 'id:secret', THRYVE_ENVIRONMENT: 'qa' }
 
 describe('dailyPoints', () => {
   it('keeps one source per metric, the one with the most days, and casts the string values', () => {
@@ -53,7 +46,7 @@ describe('/api/thryve-profile', () => {
     const app = createThryveProfileRoutes({ env, fetchDays, now: () => t })
     const body = await (await app.request('/U0211')).json()
     expect(body).toEqual({ source: 'IT Manager profile (Withings)', days: [{ day: '2026-11-27', steps: 6000, sleepMinutes: 400 }] })
-    expect(fetchDays).toHaveBeenCalledWith('user:pass', 'id:secret', 'a463e0bf26d790d6afdfda0cfd161cf5')
+    expect(fetchDays).toHaveBeenCalledWith('user:pass', 'id:secret', 'a463e0bf26d790d6afdfda0cfd161cf5', { environment: 'qa' })
     t = 60_000
     await app.request('/U0211')
     expect(fetchDays).toHaveBeenCalledTimes(1)

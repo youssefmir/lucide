@@ -13,6 +13,7 @@
     "dev:server": "node --watch server/index.ts --port 8787",
     "build": "tsc --noEmit && vite build",
     "data": "node scripts/watch/build-watch-summary.ts",
+    "thryve:check": "node scripts/thryve/check-profile.ts",
     "start": "tsx server/index.ts",
     "test": "vitest run",
     "test:watch": "vitest",

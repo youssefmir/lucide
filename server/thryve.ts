@@ -1,10 +1,14 @@
-/**
- * The hackathon runs on Thryve's QA environment (Thryve hackathon guide: api-qa.thryve.de, widget on
- * connect.qa.thryve.de). THRYVE_API_URL switches to another environment, e.g. https://api.thryve.de.
- */
-export const thryveApiUrl = (env: Record<string, string | undefined> = process.env) =>
-  (env.THRYVE_API_URL?.trim() || 'https://api-qa.thryve.de').replace(/\/+$/, '')
-const WIDGET_ORIGINS = ['https://connect.qa.thryve.de', 'https://connect.thryve.de']
+const ENDPOINTS = {
+  production: { api: 'https://api.thryve.de', widget: 'https://connect.thryve.de' },
+  qa: { api: 'https://api-qa.thryve.de', widget: 'https://connect.qa.thryve.de' },
+} as const
+
+type ThryveEnvironment = keyof typeof ENDPOINTS
+
+interface DateRange {
+  from: string
+  to: string
+}
 
 export interface WearableMetric {
   mean: number
@@ -62,14 +66,32 @@ export function summarizeWearable(payload: unknown, from: string, to: string): W
 export interface ThryveClient {
   token(alias: string): Promise<string>
   widget(token: string): Promise<string>
-  summary(token: string): Promise<WearableSummary>
+  summary(token: string, range?: DateRange): Promise<WearableSummary>
   remove(token: string): Promise<void>
 }
 
+export class ThryveRequestError extends Error {
+  constructor(status: number) {
+    super(`Thryve request failed (HTTP ${status})`)
+  }
+}
+
+function recentDays(): DateRange {
+  const now = Date.now()
+  const day = (offset: number) => new Date(now - offset * 86_400_000).toISOString().slice(0, 10)
+  return { from: day(28), to: day(1) }
+}
+
 /** The credentials and end-user tokens stay on the server. */
-export function createThryveClient(account: string, app: string, request = fetch, base = thryveApiUrl()): ThryveClient {
+export function createThryveClient(
+  account: string,
+  app: string,
+  request = fetch,
+  environment: ThryveEnvironment = 'production',
+): ThryveClient {
+  const endpoints = ENDPOINTS[environment]
   async function call(path: string, data: URLSearchParams | string, method = 'POST') {
-    const response = await request(base + path, {
+    const response = await request(endpoints.api + path, {
       method,
       headers: {
         authorization: 'Basic ' + Buffer.from(account).toString('base64'),
@@ -80,7 +102,7 @@ export function createThryveClient(account: string, app: string, request = fetch
       redirect: 'error',
       signal: AbortSignal.timeout(10_000),
     })
-    if (!response.ok) throw new Error('Thryve request failed')
+    if (!response.ok) throw new ThryveRequestError(response.status)
     return response
   }
 
@@ -95,14 +117,10 @@ export function createThryveClient(account: string, app: string, request = fetch
       const response = await call('/widget/v6/connection', JSON.stringify({ endUserId: token, locale: 'en' }))
       const data = await response.json()
       const url = new URL(data?.data?.url)
-      if (!WIDGET_ORIGINS.includes(url.origin)) throw new Error('Unexpected Thryve widget')
+      if (url.origin !== endpoints.widget) throw new Error('Unexpected Thryve widget')
       return url.href
     },
-    async summary(token) {
-      const now = new Date()
-      const day = (date: Date) => date.toISOString().slice(0, 10)
-      const to = day(new Date(now.getTime() - 86_400_000))
-      const from = day(new Date(now.getTime() - 28 * 86_400_000))
+    async summary(token, { from, to } = recentDays()) {
       const response = await call('/v5/dailyDynamicValues', new URLSearchParams({
         authenticationToken: token, startDay: from, endDay: to, valueTypes: '1000,2000',
       }))
@@ -155,17 +173,21 @@ export function dailyPoints(payload: unknown, from: string, to: string): DailyPo
   }))
 }
 
-/** Daily steps and sleep of one Thryve end user (a hackathon data profile), over the last `days` days. */
+/**
+ * Daily steps and sleep of one Thryve end user, such as a hackathon data profile. The preset
+ * profiles hold historical data, so the window is wide (two years by default) and the caller uses the
+ * latest days it finds.
+ */
 export async function fetchDailyPoints(
   account: string,
   app: string,
   endUserId: string,
-  { days = 120, now = new Date(), request = fetch, base = thryveApiUrl() } = {},
+  { days = 730, now = new Date(), request = fetch, environment = 'production' as ThryveEnvironment } = {},
 ): Promise<DailyPoint[]> {
   const day = (date: Date) => date.toISOString().slice(0, 10)
   const to = day(new Date(now.getTime() - 86_400_000))
   const from = day(new Date(now.getTime() - days * 86_400_000))
-  const response = await request(base + '/v5/dailyDynamicValues', {
+  const response = await request(ENDPOINTS[environment].api + '/v5/dailyDynamicValues', {
     method: 'POST',
     headers: {
       authorization: 'Basic ' + Buffer.from(account).toString('base64'),
@@ -173,8 +195,8 @@ export async function fetchDailyPoints(
     },
     body: new URLSearchParams({ authenticationToken: endUserId, startDay: from, endDay: to, valueTypes: '1000,2000' }),
     redirect: 'error',
-    signal: AbortSignal.timeout(10_000),
+    signal: AbortSignal.timeout(15_000),
   })
-  if (!response.ok) throw new Error(`Thryve daily values: HTTP ${response.status}`)
+  if (!response.ok) throw new ThryveRequestError(response.status)
   return dailyPoints(await response.json(), from, to)
 }
