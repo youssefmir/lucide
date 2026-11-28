@@ -33,7 +33,7 @@ export default function VisionScreen() {
       quiet="Something glasses can fix."
       title="Your vision."
       lede="Tell which way the letter E points, from 1 metre away. Then see a room through a cataract, and after surgery."
-      footer={<Button onClick={() => next('vision')}>Next</Button>}
+      footer={<Button onClick={() => next('vision')}>Done</Button>}
     >
       <StepNav label="Steps of the vision check" steps={STEPS} current={step} onSelect={setStep} />
 

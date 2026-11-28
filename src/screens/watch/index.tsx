@@ -34,7 +34,7 @@ export default function WatchScreen() {
   if (user?.demo) return <DemoWatchScreen />
   return (
     <Screen id="watch" title="Your activity, if you have it." lede="Add watch history or continue with the tests you can do on your phone."
-      footer={<Button onClick={() => next('watch')}>Continue to hearing</Button>}
+      footer={<Button onClick={() => next('watch')}>Next: ten quick questions</Button>}
     >
       {user?.memberId === GUEST_USER.memberId && <DataSources returnTo="watch" />}
       <Card className="space-y-3">

@@ -172,7 +172,7 @@ export default function HearingSimulatorScreen() {
       quiet="Dinner, at 70."
       title="Hear what you would miss."
       lede="Put on headphones. Five beeps measure your ears, then you hear a dinner as you would at 70."
-      footer={<Button onClick={() => next('hearing-simulator')}>Next</Button>}
+      footer={<Button onClick={() => next('hearing-simulator')}>Done</Button>}
     >
       <StepNav label="Steps of the hearing check" steps={STEPS} current={step} onSelect={setStep} />
 

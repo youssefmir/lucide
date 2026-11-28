@@ -69,19 +69,28 @@ export function previousScreen(id: ScreenId): ScreenId {
   return SCREEN_IDS[Math.max(i - 1, 0)]
 }
 
-/** Where "Next" leads: the landing page opens the tests, each test the next one, the last test the result. */
+/** The memory check: the watch, then the rest of the 14 factors, then the summary. */
+export const MEMORY_TEST_IDS = ['watch', 'questionnaire'] as const
+
+/**
+ * Where "Next" leads. Memory: the watch, the rest, the summary. Hearing: the digits test, then the
+ * dinner at 70. The dinner and the vision check end back on the checks, like the other checks.
+ */
 export function nextPage(from: Page): Page {
   if (from === 'welcome') return 'tests'
   if (from === 'tests') return TEST_IDS[0]
+  if (from === 'watch') return 'questionnaire'
+  if (from === 'hearing-test') return 'hearing-simulator'
+  if (from === 'hearing-simulator' || from === 'vision') return 'tests'
   return nextScreen(from)
 }
 
-/** Where "Back" leads: a test goes to the one before, the first test and the result to the list. */
+/** Where "Back" leads: the rest goes back to the watch, the dinner to the digits test, the rest to the checks. */
 export function previousPage(from: Page): Page {
   if (from === 'welcome' || from === 'tests') return 'welcome'
-  if (from === 'prevention' || from === 'fall-prevention' || from === 'rewards' || from === 'profile') return 'tests'
-  if (from === 'result' || from === TEST_IDS[0]) return 'tests'
-  return previousScreen(from)
+  if (from === 'questionnaire') return 'watch'
+  if (from === 'hearing-simulator') return 'hearing-test'
+  return 'tests'
 }
 
 export function pathOf(page: Page): string {

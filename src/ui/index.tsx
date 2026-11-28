@@ -3,7 +3,7 @@
 // mono uppercase labels, hairline rules, pill-shaped controls, no shadows.
 
 import type { AnchorHTMLAttributes, ButtonHTMLAttributes, CSSProperties, ReactNode } from 'react'
-import { isTestId, SCREEN_IDS, useNavigation, type ScreenId } from '../navigation'
+import { MEMORY_TEST_IDS, SCREEN_IDS, useNavigation, type ScreenId } from '../navigation'
 import type { LeverStatus } from '../levers'
 
 export function cx(...classes: Array<string | false | null | undefined>): string {
@@ -164,7 +164,7 @@ export function Screen({
 }) {
   const index = SCREEN_IDS.indexOf(id)
   const { openTests, openMemoryChecks } = useNavigation()
-  const memoryTest = isTestId(id)
+  const memoryTest = (MEMORY_TEST_IDS as readonly string[]).includes(id)
   // The hero waits a little longer, so the page has time to settle on first load.
   const start = index === 0 ? 120 : 60
   const heading = (
@@ -225,7 +225,7 @@ export function Screen({
       <div className="fixed inset-x-0 bottom-0 z-20 border-t border-line bg-white/90 backdrop-blur">
         <div className="mx-auto flex max-w-5xl flex-wrap items-center justify-between gap-3 px-4 py-3 sm:px-6">
           <Button variant="link" onClick={memoryTest ? openMemoryChecks : openTests}>
-            {memoryTest ? '← Memory and senses' : '← Prevention'}
+            {memoryTest ? '← Memory' : '← Prevention'}
           </Button>
           {footer && <div className="flex flex-wrap items-center gap-3">{footer}</div>}
         </div>

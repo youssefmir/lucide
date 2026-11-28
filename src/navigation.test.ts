@@ -14,17 +14,22 @@ describe('navigation', () => {
     expect(nextScreen('prevention')).toBe('prevention')
   })
 
-  it('goes from the landing page to the tests, then test by test to the result', () => {
+  it('keeps memory, hearing and vision apart: each flow ends on its own result or on the checks', () => {
     expect(nextPage('welcome')).toBe('tests')
     expect(nextPage('tests')).toBe('watch')
-    expect(nextPage('watch')).toBe('hearing-test')
+    expect(nextPage('watch')).toBe('questionnaire')
     expect(nextPage('questionnaire')).toBe('result')
     expect(nextPage('result')).toBe('result')
+    expect(nextPage('hearing-test')).toBe('hearing-simulator')
+    expect(nextPage('hearing-simulator')).toBe('tests')
+    expect(nextPage('vision')).toBe('tests')
   })
 
   it('goes back to the list from the first test and from the result', () => {
     expect(previousPage('watch')).toBe('tests')
-    expect(previousPage('vision')).toBe('hearing-simulator')
+    expect(previousPage('questionnaire')).toBe('watch')
+    expect(previousPage('hearing-simulator')).toBe('hearing-test')
+    expect(previousPage('vision')).toBe('tests')
     expect(previousPage('result')).toBe('tests')
     expect(previousPage('prevention')).toBe('tests')
     expect(previousPage('fall-prevention')).toBe('tests')

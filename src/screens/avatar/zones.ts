@@ -64,7 +64,8 @@ export function zoneState(id: ZoneId, { statuses, results, preventionNotes: note
     case 'vision':
       return fromLever(results.visionLogMar !== undefined, statuses.vision)
     case 'memory': {
-      const known = LEVER_IDS.filter((lever) => statuses[lever] !== 'unknown')
+      // The factors without an organ of their own: hearing and vision light the ear and the eyes.
+      const known = LEVER_IDS.filter((lever) => lever !== 'hearing' && lever !== 'vision' && statuses[lever] !== 'unknown')
       if (known.length === 0) return 'todo'
       return known.some((lever) => statuses[lever] === 'orange') ? 'act' : 'done'
     }
