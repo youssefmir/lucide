@@ -9,7 +9,7 @@
 // through Alan Clinic.
 //
 // Pure module, no Node API: the result screen imports it for the cards and its own fallback.
-// At runtime the server may only import from server/ and src/levers.ts (see the Dockerfile).
+// The Docker runtime copies the shared lever definitions alongside the server.
 
 import {
   getLever,
