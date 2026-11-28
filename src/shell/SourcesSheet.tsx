@@ -51,7 +51,7 @@ export function SourcesSheet({ open, onClose }: { open: boolean; onClose: () => 
                       href={s.url}
                       target="_blank"
                       rel="noreferrer"
-                      className="text-sm break-all text-muted underline decoration-line underline-offset-4 hover:text-ink"
+                      className="text-sm break-all text-muted underline decoration-ink/25 underline-offset-4 hover:text-ink"
                     >
                       {s.url.replace(/^https?:\/\//, '')}
                     </a>

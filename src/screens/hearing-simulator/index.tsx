@@ -238,7 +238,7 @@ export default function HearingSimulatorScreen() {
 
           {source === 'dinner' && transcript.length > 0 && (
             <details className="text-sm" onToggle={(e) => setShowLines(e.currentTarget.open)}>
-              <summary className="cursor-pointer text-muted underline decoration-line underline-offset-4 hover:text-ink">
+              <summary className="cursor-pointer text-muted underline decoration-ink/25 underline-offset-4 hover:text-ink">
                 Show what they said
               </summary>
               <ol className="mt-3 flex flex-col gap-2">

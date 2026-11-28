@@ -1,4 +1,4 @@
-// The list of tests, between the landing page and each test page: an app dashboard, one tile per test.
+// The prevention page, between the landing page and each check: the avatar, then every check as a plain list.
 
 import { PREVENTION_CHECKS } from '../screens/prevention/checks'
 import { AvatarHub } from '../screens/avatar/AvatarHub'
@@ -24,26 +24,30 @@ function ArrowDisc({ dark }: { dark?: boolean }) {
   )
 }
 
-interface HealthCheckCardProps {
+interface CheckRowProps {
   title: string
   description: string
   onOpen: () => void
 }
 
-/** A check in the list: white with a hairline, as on rio, and the arrow disc. */
-function HealthCheckCard({ title, description, onOpen }: HealthCheckCardProps) {
+/** A check in the list: a row between hairlines, no box. The arrow moves on hover. */
+function CheckRow({ title, description, onOpen }: CheckRowProps) {
   return (
-    <li {...reveal()}>
+    <li {...reveal()} className="border-b border-line">
       <button
         type="button"
         onClick={onOpen}
-        className="group flex h-full w-full items-center justify-between gap-4 rounded-[20px] border border-line bg-white px-5 py-4 text-left transition-colors hover:border-ink focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ink"
+        className="group flex h-full w-full items-center justify-between gap-6 py-5 text-left focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ink"
       >
         <span className="flex flex-col gap-1">
           <span className="text-lg font-medium tracking-[-0.02em]">{title}</span>
-          <span className="text-sm leading-snug font-light text-muted">{description}</span>
+          <span className="leading-snug text-muted">{description}</span>
         </span>
-        <ArrowDisc />
+        <span aria-hidden className="text-muted transition-transform duration-300 group-hover:translate-x-1 group-hover:text-ink">
+          <svg viewBox="0 0 16 16" className="size-5">
+            <path d="M3 8h9M8.5 4.5 12 8l-3.5 3.5" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
+          </svg>
+        </span>
       </button>
     </li>
   )
@@ -58,23 +62,20 @@ export function TestsPage() {
       <h1 className="text-[32px] leading-[1.08] font-medium tracking-[-0.04em] sm:text-[44px]">What you can change</h1>
       <p className="mt-4 max-w-xl text-base text-muted">Each check looks at one thing you can act on and ends with one next step.</p>
       <AvatarHub />
-      <div className="mt-16 mb-5 flex items-center gap-4">
-        <Label className="text-ink">Every check</Label>
-        <span className="h-px flex-1 bg-line" />
-      </div>
-      <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-        <HealthCheckCard
+      <h2 className="mt-20 text-2xl font-medium tracking-[-0.03em] sm:text-[28px]">Every check</h2>
+      <ul className="mt-4 grid border-t border-line sm:grid-cols-2 sm:gap-x-12">
+        <CheckRow
           title="Memory and senses"
           description="Keep hearing and seeing well, and act on the factors linked to dementia."
           onOpen={openMemoryChecks}
         />
-        <HealthCheckCard
+        <CheckRow
           title="Falls and mobility"
           description="Clear the path before you trip, and keep your legs strong."
           onOpen={() => goTo('fall-prevention')}
         />
         {PREVENTION_CHECKS.map(({ id, title, description }) => (
-          <HealthCheckCard key={id} title={title} description={description} onOpen={() => goTo('prevention', id)} />
+          <CheckRow key={id} title={title} description={description} onOpen={() => goTo('prevention', id)} />
         ))}
       </ul>
     </section>

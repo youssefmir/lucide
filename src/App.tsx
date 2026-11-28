@@ -45,14 +45,14 @@ function MainNav() {
     { label: 'Summary', active: page === 'result', open: () => goTo('result') },
   ]
   return (
-    <nav aria-label="Main navigation" className="flex min-w-0 flex-1 justify-center gap-1 text-sm sm:gap-2">
+    <nav aria-label="Main navigation" className="flex min-w-0 flex-1 justify-center gap-0.5 text-sm sm:gap-2">
       {links.map(({ label, active, open }) => (
         <button
           key={label}
           type="button"
           aria-current={active ? 'page' : undefined}
           onClick={open}
-          className={cx('min-h-10 rounded-full px-2.5 text-[13px] sm:px-4 sm:text-sm', active ? 'bg-ink text-white' : 'text-ink hover:bg-panel')}
+          className={cx('min-h-10 rounded-full px-2 text-[13px] sm:px-4 sm:text-sm', active ? 'bg-ink text-white' : 'text-ink hover:bg-panel')}
         >
           {label}
         </button>
@@ -107,7 +107,7 @@ function Shell() {
         debug.tap()
         goTo('welcome')
       }}
-      className="h-11 shrink-0 rounded-full border border-line bg-white/80 px-3.5 text-base font-medium tracking-[-0.03em] backdrop-blur select-none sm:px-5 sm:text-lg"
+      className="h-11 shrink-0 rounded-full px-1 text-[17px] font-medium tracking-[-0.03em] select-none sm:border sm:border-line sm:bg-white/80 sm:px-5 sm:text-lg sm:backdrop-blur"
     >
       Lucide
     </button>
@@ -125,7 +125,7 @@ function Shell() {
           )}
           style={{ viewTransitionName: 'lucide-header' }}
         >
-          <div className="mx-auto flex h-[72px] max-w-6xl items-center gap-3 px-4 sm:px-6">
+          <div className="mx-auto flex h-[72px] max-w-6xl items-center gap-2 px-3 sm:gap-3 sm:px-6">
             {wordmark}
             <MainNav />
             <MemberCard />

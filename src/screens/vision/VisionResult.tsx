@@ -62,7 +62,7 @@ export function VisionResult({
           <a
             {...NEW_TAB}
             href={ALAN_OPTICIANS}
-            className="text-ink underline decoration-line underline-offset-4 hover:decoration-ink"
+            className="text-ink underline decoration-ink/25 underline-offset-4 hover:decoration-ink"
           >
             Alan&apos;s partner opticians
           </a>{' '}

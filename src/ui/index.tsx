@@ -63,7 +63,7 @@ function buttonClass(variant: Variant, plain: boolean | undefined, className: st
     'focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ink',
     variant === 'primary' && cx('h-13 rounded-xl bg-ink pr-6 text-white hover:bg-ink/85', plain ? 'pl-6' : 'pl-1'),
     variant === 'secondary' && 'h-13 rounded-full border border-line bg-pill px-6 hover:border-ink',
-    variant === 'link' && 'text-muted underline decoration-line underline-offset-4 hover:text-ink',
+    variant === 'link' && 'text-muted underline decoration-ink/25 underline-offset-4 hover:text-ink hover:decoration-ink',
     className,
   )
 }

@@ -156,7 +156,7 @@ export default function RewardsScreen() {
                 </div>
                 <p className={cx('mt-2 max-w-40 text-sm leading-snug', a.unlocked ? 'text-ink' : 'text-muted')}>{a.how}</p>
                 {isNext && actionable && nextZone && (
-                  <button type="button" onClick={openZone} className="mt-1.5 text-sm font-medium underline decoration-line underline-offset-4 hover:decoration-ink">
+                  <button type="button" onClick={openZone} className="mt-1.5 text-sm font-medium underline decoration-ink/25 underline-offset-4 hover:decoration-ink">
                     Open the {nextZone.label.toLowerCase()} check
                   </button>
                 )}

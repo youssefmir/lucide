@@ -66,7 +66,7 @@ export function MemberCard() {
               forgetMemberInUrl()
               signOut()
             }}
-            className="mt-4 text-muted underline decoration-line underline-offset-4 hover:text-ink"
+            className="mt-4 text-muted underline decoration-ink/25 underline-offset-4 hover:text-ink"
           >
             Sign out
           </button>

@@ -375,7 +375,7 @@ function FallPreventionCheck() {
           )}
           {!busy && unmarkedTypes.length > 0 && (
             <details>
-              <summary className="w-fit cursor-pointer text-sm text-muted underline decoration-line underline-offset-4 hover:text-ink">Other objects to check</summary>
+              <summary className="w-fit cursor-pointer text-sm text-muted underline decoration-ink/25 underline-offset-4 hover:text-ink">Other objects to check</summary>
               <div className="mt-1">
                 {unmarkedTypes.map((type) => (
                   <ChecklistItem key={type} type={type} active={confirmed.has(type)} onChange={() => toggle(type)} />

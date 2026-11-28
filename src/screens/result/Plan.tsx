@@ -91,7 +91,7 @@ function PlanItem({ n, action, statuses }: { n: number; action: PathwayAction; s
           )}
         </p>
         <details className="group text-[15px] leading-relaxed font-light text-muted">
-          <summary className="w-fit cursor-pointer list-none underline decoration-line underline-offset-4 hover:text-ink">
+          <summary className="w-fit cursor-pointer list-none underline decoration-ink/25 underline-offset-4 hover:text-ink">
             <span className="group-open:hidden">Show the steps</span>
             <span className="hidden group-open:inline">Hide the steps</span>
           </summary>
@@ -106,7 +106,7 @@ function PlanItem({ n, action, statuses }: { n: number; action: PathwayAction; s
           <p className="mt-3">{pathway.whoToSee}</p>
           <p className="mt-1">{action.alanCovers}</p>
           {guide && (
-            <a {...NEW_TAB} href={ALAN_ACCOUNT} className="mt-3 inline-block underline decoration-line underline-offset-4 hover:text-ink">
+            <a {...NEW_TAB} href={ALAN_ACCOUNT} className="mt-3 inline-block underline decoration-ink/25 underline-offset-4 hover:text-ink">
               Open my Alan account
             </a>
           )}

@@ -291,7 +291,7 @@ export function Audiogram({
       </div>
 
       <details className="text-sm">
-        <summary className="cursor-pointer text-muted underline decoration-line underline-offset-4 hover:text-ink">
+        <summary className="cursor-pointer text-muted underline decoration-ink/25 underline-offset-4 hover:text-ink">
           Show the numbers
         </summary>
         <table className="mt-3 w-full text-left tabular-nums">

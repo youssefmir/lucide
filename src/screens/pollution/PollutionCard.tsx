@@ -242,11 +242,11 @@ function Reading({ view, onChange }: { view: AirView; onChange: () => void }) {
         </Button>
         <Label>
           {COPY.credit}:{' '}
-          <a href={CREDIT_URL} target="_blank" rel="noreferrer" className="underline decoration-line underline-offset-4 hover:text-ink">
+          <a href={CREDIT_URL} target="_blank" rel="noreferrer" className="underline decoration-ink/25 underline-offset-4 hover:text-ink">
             {CREDIT}
           </a>{' '}
           (
-          <a href={LICENCE_URL} target="_blank" rel="noreferrer" className="underline decoration-line underline-offset-4 hover:text-ink">
+          <a href={LICENCE_URL} target="_blank" rel="noreferrer" className="underline decoration-ink/25 underline-offset-4 hover:text-ink">
             {LICENCE}
           </a>
           )
