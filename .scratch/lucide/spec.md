@@ -107,7 +107,7 @@ Safe wordings: "Alan contracts include the 100 % Santé baskets" (not "contrats 
 
 - `POST /api/pathway` receives the member (age band, sex), the lever statuses and the 3 priority actions. The server adds the coded pathway facts and calls Claude Sonnet on Amazon Bedrock with a structured output: `{ headline, actions: [{ leverId, title, why, steps, alanCovers, cta }] }`.
 - English, assertive, short. No figure that is not in the input. No personal risk percentage.
-- Configuration from the environment: the team's Bedrock key, `AWS_REGION`, `BEDROCK_MODEL_ID` (issue 02).
+- Configuration from the environment (issue 02): `ANTHROPIC_BASE_URL`, the Qovery AI gateway that serves Claude on Bedrock; `ANTHROPIC_API_KEY`, the team's **App key** (its own $30 budget, kept for the deployed app; the Coding key is for Claude Code on laptops); `CLAUDE_MODEL`, the gateway's model alias (`claude-sonnet`, or `claude-haiku` for speed).
 - If the key is missing or the call fails, a template built from the same facts is used, so the demo never breaks.
 
 ## Tech
@@ -152,7 +152,7 @@ One file per ticket in `issues/`. Issue 01 blocks all the others. After it, issu
 | # | Issue | For |
 |---|---|---|
 | 01 | [Skeleton: app, server, shared lever model, Dockerfile](issues/01-skeleton.md) | agent |
-| 02 | [Qovery deployment and Bedrock key](issues/02-qovery-and-bedrock.md) | human |
+| 02 | [Qovery deployment and AI gateway key](issues/02-qovery-and-bedrock.md) | human |
 | 03 | [Watch data: summary file, watch screen, hidden member picker](issues/03-watch-data.md) | agent |
 | 04 | [Hearing test](issues/04-hearing-test.md) | agent |
 | 05 | [Hearing simulator](issues/05-hearing-simulator.md) | agent |
