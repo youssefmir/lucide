@@ -38,6 +38,7 @@ Rule: the Lucide care pathway only cites what is here. If something is not here,
 
 - **Mo**, the AI assistant: open to all insured adults in France since Q2 2026. It is not a medical device, and it is still in beta ([Mo FAQ](https://alan.com/fr-fr/trust-center/mo-faq)).
 - **Espace Mental**: a one-week anti-stress program, and psychologists you can reach through the Clinic.
+- **Themed spaces**: 8 on the app page (Mental, back pain, baby, nutrition, women's health, sleep…), 9 on the retiree page. The nutrition space offers a chat with dietitians ([app page](https://alan.com/fr-fr/assurance-sante/pourquoi-alan/app-sante)).
 - **Alan Play**: daily challenges and step counts, with points to spend in the Alan Shop. More than 30% of members take part each week ([mission page](https://alan.com/en/about/a/mission)).
 - **Alan Precision**: a blood test of more than 80 biomarkers, with a personal plan and medical follow-up, from €249. More than 500 members have done it, and 17,000 are on the waiting list ([10th anniversary page](https://alan.com/fr-fr/l/alan10-annonces), Q3 2026 letter).
 - **Estimating a reste à charge**: searching for a treatment in the app, Alan Map, sending a quote, or asking Mo.

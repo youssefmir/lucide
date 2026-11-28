@@ -25,7 +25,7 @@ export default function WelcomeScreen() {
       footer={
         <>
           <Button onClick={() => next('welcome')}>Start the check-up</Button>
-          <Button variant="secondary" onClick={() => goTo('fall-prevention')}>Prevent falls at home</Button>
+          <Button variant="secondary" onClick={() => goTo('prevention')}>Explore health checks</Button>
           <Button variant="link" className="motion-reduce:hidden" onClick={() => setPaused((value) => !value)}>
             {paused ? 'Resume headline' : 'Pause headline'}
           </Button>

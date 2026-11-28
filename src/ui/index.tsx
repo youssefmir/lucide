@@ -172,6 +172,7 @@ const SECTION_LABELS: Record<ScreenId, string> = {
   vision: '04 / Your vision',
   questionnaire: '05 / The rest',
   result: '06 / Your result',
+  prevention: 'More health checks',
   'fall-prevention': 'Fall prevention',
 }
 

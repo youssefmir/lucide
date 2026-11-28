@@ -2,10 +2,12 @@ import { useEffect, useRef, useState, type ChangeEvent } from 'react'
 import { useNavigation } from '../../navigation'
 import { useCheckup } from '../../state/CheckupContext'
 import { Button, Card, Screen } from '../../ui'
+import { downloadText } from '../../ui/download'
+import { GP_GUIDE } from '../prevention/shared'
 import { EXAMPLES, HAZARD_GUIDANCE, PHOTO_HAZARD_TYPES, type Hazard, type Room, type ScanResponse } from './hazards'
+import { MobilityCheck } from './MobilityCheck'
 
 const FALL_ADVICE = 'Tell your GP about the falls and ask for a fall assessment.'
-const ALAN_MAP = 'https://alan.com/fr-fr/blog/etre-partenaire-sante/a/app-mobile-vos-medecins-toujours-a-portee-de-main'
 const SOURCE = 'https://www.ameli.fr/assure/sante/bons-gestes/seniors/prevenir-chutes-personnes-agees'
 const SUPPORTED_TYPES = ['image/jpeg', 'image/png', 'image/webp']
 
@@ -97,6 +99,7 @@ function FallPreventionCheck() {
   const [fileError, setFileError] = useState('')
   const [confirmed, setConfirmed] = useState<Set<HazardType>>(() => new Set())
   const [repeatedFalls, setRepeatedFalls] = useState<boolean>()
+  const [mobilitySeconds, setMobilitySeconds] = useState<number>()
   const filePicker = useRef<HTMLInputElement>(null)
   const stopScan = useRef<() => void>(() => {})
 
@@ -111,7 +114,9 @@ function FallPreventionCheck() {
   const unmarkedTypes = PHOTO_HAZARD_TYPES
     .filter((type) => !visibleHazards.some((hazard) => hazard.type === type))
   const busy = phase === 'loading' || phase === 'scanning'
-  const actions = Array.from(confirmed, (type) => HAZARD_GUIDANCE[type].action)
+  const actions: string[] = Array.from(confirmed, (type) => HAZARD_GUIDANCE[type].action)
+  if (repeatedFalls) actions.push(FALL_ADVICE)
+  if (mobilitySeconds !== undefined) actions.push(`Timed Up and Go · ${mobilitySeconds.toFixed(1)} seconds`)
 
   function toggle(type: HazardType) {
     setConfirmed((previous) => {
@@ -177,14 +182,7 @@ function FallPreventionCheck() {
   }
 
   function downloadChecklist() {
-    const items = repeatedFalls ? [...actions, FALL_ADVICE] : actions
-    const checklist = ['My fall prevention checklist', '', ...items.map((item) => `- ${item}`), '', SOURCE]
-    const url = URL.createObjectURL(new Blob([checklist.join('\n')], { type: 'text/plain;charset=utf-8' }))
-    const link = document.createElement('a')
-    link.href = url
-    link.download = 'lucide-fall-prevention.txt'
-    link.click()
-    window.setTimeout(() => URL.revokeObjectURL(url), 1000)
+    downloadText('lucide-fall-prevention.txt', ['My fall prevention checklist', '', ...actions.map((item) => `- ${item}`), '', SOURCE])
   }
 
   return (
@@ -230,6 +228,7 @@ function FallPreventionCheck() {
             <Button onClick={() => filePicker.current?.click()}>Choose a photo</Button>
           </div>
           <p className="text-sm text-muted">Your photo stays in this browser.</p>
+          <a className="self-start text-sm underline underline-offset-4" href="#mobility-check">Go to the mobility test</a>
           {fileError && <p role="alert" className="text-sm">{fileError}</p>}
           <div aria-live="polite">
             {phase !== 'complete' && <p className="text-sm">{SCAN_MESSAGES[phase]}</p>}
@@ -257,6 +256,8 @@ function FallPreventionCheck() {
           )}
         </div>
       </Card>
+
+      <MobilityCheck seconds={mobilitySeconds} onResult={setMobilitySeconds} />
 
       <div className="grid gap-4 lg:grid-cols-2">
         <Card>
@@ -292,22 +293,21 @@ function FallPreventionCheck() {
           {repeatedFalls && (
             <p className="mt-2">
               {FALL_ADVICE}{' '}
-              <a className="underline underline-offset-4" href={ALAN_MAP}>Find a GP with Alan</a>
+              <a className="underline underline-offset-4" href={GP_GUIDE}>How to find a GP in Alan</a>
             </p>
           )}
         </Card>
 
         <Card>
           <h3 className="mb-2 text-xl font-medium">Your fall prevention checklist</h3>
-          {actions.length > 0 || repeatedFalls ? (
+          {actions.length > 0 ? (
             <ul className="list-disc space-y-1 pl-5">
               {actions.map((action) => <li key={action}>{action}</li>)}
-              {repeatedFalls && <li>{FALL_ADVICE}</li>}
             </ul>
           ) : (
             <p className="text-sm text-muted">Tick any items that apply to add them here.</p>
           )}
-          {(actions.length > 0 || repeatedFalls) && (
+          {actions.length > 0 && (
             <Button variant="secondary" className="mt-4" onClick={downloadChecklist}>Download checklist</Button>
           )}
           <h4 className="mt-5 font-medium">Vision and walking</h4>

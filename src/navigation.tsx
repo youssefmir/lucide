@@ -13,6 +13,7 @@ export const SCREEN_IDS = [
   'vision',
   'questionnaire',
   'result',
+  'prevention',
   'fall-prevention',
 ] as const
 
@@ -23,7 +24,7 @@ export function isScreenId(value: unknown): value is ScreenId {
 }
 
 export function nextScreen(id: ScreenId): ScreenId {
-  if (id === 'result') return id
+  if (id === 'result' || id === 'prevention') return id
   const i = SCREEN_IDS.indexOf(id)
   return SCREEN_IDS[Math.min(i + 1, SCREEN_IDS.length - 1)]
 }

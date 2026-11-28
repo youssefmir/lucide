@@ -50,7 +50,7 @@ function Shell() {
           </button>
           <nav
             aria-label="Sections"
-            className="hidden h-11 items-center gap-1 rounded-full border border-line bg-white/80 px-2 text-sm backdrop-blur lg:flex"
+            className="hidden h-11 items-center gap-1 rounded-full border border-line bg-white/80 px-2 text-sm backdrop-blur xl:flex"
           >
             {SCREEN_IDS.slice(1).map((id) => (
               <button
