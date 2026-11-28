@@ -5,10 +5,13 @@
 import { useEffect, useRef, useState } from 'react'
 import { useNavigation } from '../../navigation'
 import { useCheckup } from '../../state/CheckupContext'
-import { Button, Card, Chip, Label, NumberedItem, Screen, StatusDot, cx } from '../../ui'
+import { Button, Card, Chip, Label, LinkButton, NumberedItem, Screen, StatusDot, cx } from '../../ui'
+import { ALAN_MAP } from '../../ui/alan'
 import { Audiogram } from './Audiogram'
 import { MicUnavailableError, createSimulatorEngine, type SimulatorEngine } from './engine'
+import { EXTENDED_MAX_AGE } from './iso7029'
 import { PlayButton, Segmented, Switch } from './parts'
+import { PeerComparison } from './PeerComparison'
 import { Spectrum } from './Spectrum'
 import { useHearingProfile } from './profile'
 import { BeepTest } from './BeepTest'
@@ -53,7 +56,6 @@ export default function HearingSimulatorScreen() {
   const [playing, setPlaying] = useState(false)
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState<string | null>(null)
-  const [showMap, setShowMap] = useState(false)
   const [clipTime, setClipTime] = useState(0)
   const [showLines, setShowLines] = useState(false)
 
@@ -78,7 +80,8 @@ export default function HearingSimulatorScreen() {
     )
   }, [profile.sex, currentAge, targetAge, aided, hearingAge])
   /** The age the ears will sound at the target age: their own age after the beep test. */
-  const earsAt = (age: number) => (hearingAge === undefined ? age : hearingAge + (age - currentAge))
+  const earsAt = (age: number) =>
+    hearingAge === undefined ? age : Math.min(EXTENDED_MAX_AGE, hearingAge + (age - currentAge))
 
   // Leaving the section stops the sound, and above all the mic.
   useEffect(() => {
@@ -142,6 +145,11 @@ export default function HearingSimulatorScreen() {
 
   const later = targetAge > currentAge
   const people = profile.sex === 'female' ? 'women' : 'men'
+  // After the beep test: the ears against the median of people the member's age, now and on the slider.
+  const peerRows = [
+    { label: 'Today', age: currentAge, ears: earsAt(currentAge) },
+    ...(later ? [{ label: `At ${targetAge}`, age: targetAge, ears: earsAt(targetAge) }] : []),
+  ]
   const sayingNow = playing && source === 'dinner' ? lineAt(transcript, clipTime) : null
 
   return (
@@ -157,6 +165,7 @@ export default function HearingSimulatorScreen() {
         defaultAge={profile.age}
         result={personal}
         onDone={(r) => setResults({ toneThresholds: r.thresholds, hearingAge: r.hearingAge, toneAge: r.age })}
+        aside={personal && <PeerComparison sex={profile.sex} rows={peerRows} />}
       />
 
       <div className="grid gap-4 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]">
@@ -255,12 +264,19 @@ export default function HearingSimulatorScreen() {
             <Label>What changes</Label>
             <p className="text-2xl font-medium tracking-[-0.03em]">High pitches fade first.</p>
           </div>
-          <Audiogram sex={profile.sex} currentAge={earsAt(currentAge)} targetAge={earsAt(targetAge)} aided={aided} />
+          <Audiogram
+            sex={profile.sex}
+            age={currentAge}
+            targetAge={targetAge}
+            ears={earsAt}
+            aided={aided}
+            peers={personal !== null}
+          />
           <p className="text-sm leading-relaxed font-light text-muted">
             {personal ? (
               <>
-                Curves from the ISO 7029 standard (2000 edition), matched to your beep test. Today your ears match a typical{' '}
-                {profile.sex === 'female' ? 'woman' : 'man'} of {personal.hearingAge}.
+                Curves from the ISO 7029 standard (2000 edition), matched to your beep test. The dashed line is the median
+                for {people} of {later ? targetAge : currentAge}.
               </>
             ) : (
               <>
@@ -306,14 +322,12 @@ export default function HearingSimulatorScreen() {
             </NumberedItem>
           </ol>
           <div className="flex flex-col items-start gap-3">
-            <Button variant="secondary" aria-expanded={showMap} onClick={() => setShowMap((s) => !s)}>
+            <LinkButton variant="secondary" href={ALAN_MAP}>
               Find an ENT on Alan Map
-            </Button>
-            {showMap && (
-              <p className="text-[15px] font-light text-muted">
-                In the Alan app, Alan Map lists ENT doctors with their fees, and estimates your reimbursement before you book.
-              </p>
-            )}
+            </LinkButton>
+            <p className="text-[15px] font-light text-muted">
+              Alan Map lists ENT doctors with their fees and estimates your reimbursement before you book.
+            </p>
           </div>
         </div>
       </div>

@@ -1,6 +1,7 @@
 // An audiogram-style chart of the simulated loss: today, at the target age, and with
-// hearing aids. Hand-written SVG, drawn at the size of its box so the text stays readable
-// on a phone. A hover and keyboard readout and a table view carry every value.
+// hearing aids. After the beep test, a dashed line adds the median for people of the target age.
+// Hand-written SVG, drawn at the size of its box so the text stays readable on a phone. A hover
+// and keyboard readout and a table view carry every value.
 
 import { useEffect, useRef, useState, type KeyboardEvent, type PointerEvent } from 'react'
 import { cx } from '../../ui'
@@ -16,16 +17,27 @@ import {
   yOf,
   type Frame,
 } from './audiogramGeometry'
-import { ISO_FREQUENCIES, shiftProfile, type Sex } from './iso7029'
-import { MAX_TARGET_AGE, simulatedLossDb } from './rules'
+import { ISO_FREQUENCIES, extendedShiftProfile, type Sex } from './iso7029'
+import { AIDED_SHARE_RESTORED, MAX_TARGET_AGE } from './rules'
 
 interface Series {
-  id: 'today' | 'target' | 'aided'
+  id: 'today' | 'target' | 'aided' | 'peers'
   name: string
   values: number[]
   line: string
   dot: string
   key: string
+  /** The median of people that age: a dashed line, without dots. */
+  dashed?: boolean
+}
+
+function Swatch({ series, short }: { series: Series; short?: boolean }) {
+  const width = short ? 'w-3' : 'w-4'
+  return series.dashed ? (
+    <span aria-hidden className={cx(width, 'border-t-2 border-dashed', series.key)} />
+  ) : (
+    <span aria-hidden className={cx(width, 'h-0.5 rounded-full', series.key)} />
+  )
 }
 
 const HEIGHT = 300
@@ -49,23 +61,32 @@ function useWidth<T extends HTMLElement>(fallback: number) {
 
 export function Audiogram({
   sex,
-  currentAge,
+  age,
   targetAge,
+  ears,
   aided,
+  peers = false,
 }: {
   sex: Sex
-  currentAge: number
+  /** The member's age today, and the age picked on the slider. */
+  age: number
   targetAge: number
+  /** The age the ears sound at a given age: the age itself, or more or less after the beep test. */
+  ears: (age: number) => number
   aided: boolean
+  /** After the beep test: add the median for people of the target age, dashed. */
+  peers?: boolean
 }) {
   const { ref, width } = useWidth<HTMLDivElement>(640)
   const [active, setActive] = useState<number | null>(null)
   const narrow = width < NARROW
 
-  const today = shiftProfile(sex, currentAge)
-  const extra = simulatedLossDb(sex, currentAge, targetAge, false)
-  const target = today.map((db, i) => db + extra[i])
-  const withAids = simulatedLossDb(sex, currentAge, targetAge, true).map((db, i) => today[i] + db)
+  const later = targetAge > age
+  const peerAge = later ? targetAge : age
+  // The extended curves match the sound: ears that sound older than 70 keep ageing (iso7029.ts).
+  const today = extendedShiftProfile(sex, ears(age))
+  const target = extendedShiftProfile(sex, ears(Math.max(age, targetAge)))
+  const withAids = today.map((db, i) => db + (target[i] - db) * (1 - AIDED_SHARE_RESTORED))
   const frame: Frame = {
     width,
     height: HEIGHT,
@@ -74,13 +95,12 @@ export function Audiogram({
     top: 26,
     bottom: 46,
     // Fixed per member, so the axis doesn't move with the slider.
-    maxDb: axisMaxDb(shiftProfile(sex, MAX_TARGET_AGE)),
+    maxDb: axisMaxDb(extendedShiftProfile(sex, Math.max(ears(MAX_TARGET_AGE), MAX_TARGET_AGE))),
   }
 
-  const later = targetAge > currentAge
-  const atTarget = later ? `At ${targetAge}` : 'Today'
+  const atTarget = `${peers ? 'You at' : 'At'} ${targetAge}`
   const series: Series[] = [
-    { id: 'today', name: 'Today', values: today, line: 'stroke-quiet', dot: 'fill-quiet', key: 'bg-quiet' },
+    { id: 'today', name: peers ? 'You today' : 'Today', values: today, line: 'stroke-quiet', dot: 'fill-quiet', key: 'bg-quiet' },
     ...(later
       ? [
           {
@@ -105,20 +125,36 @@ export function Audiogram({
           },
         ]
       : []),
+    ...(peers
+      ? [
+          {
+            id: 'peers' as const,
+            name: `${sex === 'female' ? 'Women' : 'Men'} of ${peerAge}, median`,
+            values: extendedShiftProfile(sex, peerAge),
+            line: 'stroke-ink/45',
+            dot: '',
+            key: 'border-ink/45',
+            dashed: true,
+          },
+        ]
+      : []),
   ]
   const faded = (s: Series) => aided && s.id === 'target'
   const last = ISO_FREQUENCIES.length - 1
+  // The member's lines get their end label first, then the median.
+  const labelled = [...series.filter((s) => !s.dashed).reverse(), ...series.filter((s) => s.dashed)]
   const endLabels = narrow
     ? []
     : visibleLabels(
-        // The series the story is about gets its label first.
-        [...series].reverse().map((s) => ({ id: s.id, name: s.name, y: yOf(s.values[last], frame) })),
+        labelled.map((s) => ({ id: s.id, name: s.name, y: yOf(s.values[last], frame) })),
         LABEL_GAP,
       )
   const lossAt8k = Math.round(target[last] - today[last])
-  const summary = later
-    ? `Hearing loss by pitch. ${atTarget}, the loss grows with pitch, up to ${lossAt8k} dB more than today at 8 kHz.`
-    : 'Hearing loss by pitch, today.'
+  const summary =
+    (later
+      ? `Hearing loss by pitch. At ${targetAge}, the loss grows with pitch, up to ${lossAt8k} dB more than today at 8 kHz.`
+      : 'Hearing loss by pitch, today.') +
+    (peers ? ` The dashed line is the median for ${sex === 'female' ? 'women' : 'men'} of ${peerAge}.` : '')
 
   const point = (event: PointerEvent<SVGRectElement>) => {
     const box = event.currentTarget.ownerSVGElement?.getBoundingClientRect()
@@ -137,7 +173,7 @@ export function Audiogram({
       <ul className="flex flex-wrap gap-x-5 gap-y-2 text-sm text-muted">
         {series.map((s) => (
           <li key={s.id} className={cx('flex items-center gap-2', faded(s) && 'opacity-60')}>
-            <span aria-hidden className={cx('h-0.5 w-4 rounded-full', s.key)} />
+            <Swatch series={s} />
             {s.name}
           </li>
         ))}
@@ -179,19 +215,21 @@ export function Audiogram({
           {later && <path d={bandPath(today, aided ? withAids : target, frame)} className="fill-ink/[0.07]" />}
           {later && aided && <path d={bandPath(withAids, target, frame)} className="fill-lever-green/15" />}
 
-          {series.map((s) => (
+          {/* The median goes under the member's lines. */}
+          {[...series.filter((s) => s.dashed), ...series.filter((s) => !s.dashed)].map((s) => (
             <path
               key={s.id}
               d={linePath(s.values, frame)}
               className={cx(s.line, 'transition-opacity', faded(s) && 'opacity-35')}
               fill="none"
               strokeWidth={2}
+              strokeDasharray={s.dashed ? '6 5' : undefined}
               strokeLinejoin="round"
               strokeLinecap="round"
             />
           ))}
           {series
-            .filter((s) => !faded(s))
+            .filter((s) => !faded(s) && !s.dashed)
             .map((s) =>
               s.values.map((db, i) => (
                 <circle
@@ -243,7 +281,7 @@ export function Audiogram({
             <p className="font-mono text-[11px] text-quiet uppercase">{pitchLabel(ISO_FREQUENCIES[active])}</p>
             {series.map((s) => (
               <p key={s.id} className="flex items-center gap-2">
-                <span aria-hidden className={cx('h-0.5 w-3 rounded-full', s.key)} />
+                <Swatch series={s} short />
                 <span className="font-medium tabular-nums">{Math.round(s.values[active])} dB</span>
                 <span className="text-muted">{s.name}</span>
               </p>

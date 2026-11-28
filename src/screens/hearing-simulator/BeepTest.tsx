@@ -1,7 +1,7 @@
 // The beep test of the hearing simulator: five tones that fade out, one tap each when the tone is
 // gone. It gives a hearing age (beeps.ts), and the dinner then plays from the member's own ears.
 
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { Button, Card, Label, cx } from '../../ui'
 import { startFadingBeeps, type FadingBeeps } from './beepAudio'
 import { TONE_FREQUENCIES, TONE_SECONDS, hearingAgeFrom, thresholdAtTap, type ToneHz } from './beeps'
@@ -21,11 +21,14 @@ export function BeepTest({
   defaultAge,
   result,
   onDone,
+  aside,
 }: {
   sex: Sex
   defaultAge: number
   result: { hearingAge: number; age: number } | null
   onDone: (result: BeepResult) => void
+  /** Shown beside the result, on the right on a wide screen. */
+  aside?: ReactNode
 }) {
   const [age, setAge] = useState(String(result?.age ?? defaultAge))
   const [step, setStep] = useState<number | null>(null)
@@ -134,47 +137,51 @@ export function BeepTest({
     )
   }
 
+  const wide = result !== null && Boolean(aside)
   return (
-    <Card className="flex flex-col gap-5">
-      <div className="flex flex-col gap-2">
-        <Label className="text-ink">Your ears today</Label>
-        {result ? (
-          <>
-            <p className="text-3xl leading-tight font-medium tracking-[-0.03em] text-balance">
-              Your ears sound like a typical {person(sex)} of {result.hearingAge}.
-            </p>
-            <p className="max-w-2xl text-[15px] leading-relaxed font-light text-muted">
-              The dinner below now plays as your own ears would hear it at the age you pick.
-            </p>
-          </>
-        ) : (
-          <>
-            <p className="text-3xl leading-tight font-medium tracking-[-0.03em] text-balance">
-              Measure your ears in a minute.
-            </p>
-            <p className="max-w-2xl text-[15px] leading-relaxed font-light text-muted">
-              Five beeps, each at a different pitch. Each one gets quieter. Tap the moment it's gone.
-            </p>
-          </>
-        )}
+    <Card className={cx('grid gap-8', wide && 'lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:gap-12')}>
+      <div className="flex flex-col gap-5">
+        <div className="flex flex-col gap-2">
+          <Label className="text-ink">Your ears today</Label>
+          {result ? (
+            <>
+              <p className="text-3xl leading-tight font-medium tracking-[-0.03em] text-balance">
+                Your ears sound like a typical {person(sex)} of {result.hearingAge}.
+              </p>
+              <p className="max-w-2xl text-[15px] leading-relaxed font-light text-muted">
+                The dinner below now plays as your own ears would hear it at the age you pick.
+              </p>
+            </>
+          ) : (
+            <>
+              <p className="text-3xl leading-tight font-medium tracking-[-0.03em] text-balance">
+                Measure your ears in a minute.
+              </p>
+              <p className="max-w-2xl text-[15px] leading-relaxed font-light text-muted">
+                Five beeps, each at a different pitch. Each one gets quieter. Tap the moment it's gone.
+              </p>
+            </>
+          )}
+        </div>
+        <div className="flex flex-wrap items-end gap-4">
+          <label className="flex flex-col gap-1.5">
+            <Label>Your age</Label>
+            <input
+              type="number"
+              inputMode="numeric"
+              min={18}
+              max={90}
+              value={age}
+              onChange={(e) => setAge(e.target.value)}
+              className="h-13 w-28 rounded-xl border border-line bg-white px-4 text-lg tabular-nums focus-visible:outline-2 focus-visible:outline-ink"
+            />
+          </label>
+          <Button onClick={() => void start()} disabled={!ageValid}>
+            {result ? 'Redo the beeps' : 'Start the beeps'}
+          </Button>
+        </div>
       </div>
-      <div className="flex flex-wrap items-end gap-4">
-        <label className="flex flex-col gap-1.5">
-          <Label>Your age</Label>
-          <input
-            type="number"
-            inputMode="numeric"
-            min={18}
-            max={90}
-            value={age}
-            onChange={(e) => setAge(e.target.value)}
-            className="h-13 w-28 rounded-xl border border-line bg-white px-4 text-lg tabular-nums focus-visible:outline-2 focus-visible:outline-ink"
-          />
-        </label>
-        <Button onClick={() => void start()} disabled={!ageValid}>
-          {result ? 'Redo the beeps' : 'Start the beeps'}
-        </Button>
-      </div>
+      {wide && aside}
     </Card>
   )
 }

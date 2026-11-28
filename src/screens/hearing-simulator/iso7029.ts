@@ -63,3 +63,8 @@ export function agedShiftProfile(sex: Sex, fromAge: number, toAge: number): numb
   const to = Math.max(from, clamp(toAge))
   return ALPHA[sex].map((alpha) => alpha * ((to - ISO_MIN_AGE) ** 2 - (from - ISO_MIN_AGE) ** 2))
 }
+
+/** The median shift at `age`, extended past 70 like agedShiftProfile. Up to 70 it is shiftProfile. */
+export function extendedShiftProfile(sex: Sex, age: number): number[] {
+  return agedShiftProfile(sex, ISO_MIN_AGE, age)
+}
