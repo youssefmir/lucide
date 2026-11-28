@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { useCheckup } from '../../state/CheckupContext'
-import { Button, Card } from '../../ui'
+import { Button } from '../../ui'
 import { AddToSummary } from '../../ui/AddToSummary'
 import { downloadText } from '../../ui/download'
 import { choiceOf } from '../questionnaire/rules'
@@ -23,13 +23,13 @@ export function BreathingCheck() {
   const followUp = observations.length > 0
 
   return (
-    <div className="grid gap-4 lg:grid-cols-2">
-      <Card className="space-y-4">
-        <h3 className="text-xl font-medium">Breathing symptoms</h3>
-        <fieldset className="space-y-3">
-          <legend className="mb-2">Mark symptoms that persist or keep returning.</legend>
+    <div className="grid max-w-2xl gap-8">
+      <div className="space-y-4">
+        <fieldset>
+          <legend className="text-[26px] leading-[1.15] font-medium tracking-[-0.03em] text-balance sm:text-[32px]">Which of these keep coming back?</legend>
+          <div className="mt-6 border-t border-line">
           {SYMPTOMS.map((symptom) => (
-            <label key={symptom} className="flex min-h-9 cursor-pointer items-center gap-3">
+            <label key={symptom} className="flex min-h-14 cursor-pointer items-center gap-3 border-b border-line text-lg">
               <input type="checkbox" className="size-5 accent-ink" checked={symptoms.includes(symptom)} onChange={(e) => {
                 const checked = e.currentTarget.checked
                 setSymptoms((prev) => checked ? [...prev, symptom] : prev.filter((item) => item !== symptom))
@@ -37,13 +37,14 @@ export function BreathingCheck() {
               {symptom}
             </label>
           ))}
+          </div>
         </fieldset>
-        <label className="flex min-h-9 cursor-pointer items-center gap-3">
+        <label className="flex min-h-14 cursor-pointer items-center gap-3 border-b border-line text-lg">
           <input type="checkbox" className="size-5 accent-ink" checked={exposure} onChange={(e) => setExposure(e.currentTarget.checked)} />
           Past smoking or regular exposure to dust or fumes
         </label>
         {smoking === 'yes' && <p className="text-sm text-muted">Your memory check already records that you smoke.</p>}
-      </Card>
+      </div>
       <div className="space-y-3">
         {followUp && <CareNote>
           <p>{FOLLOW_UP}</p>

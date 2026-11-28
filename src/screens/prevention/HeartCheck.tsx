@@ -1,6 +1,6 @@
 import { useState, type FormEvent } from 'react'
 import { useCheckup } from '../../state/CheckupContext'
-import { Button, Card } from '../../ui'
+import { Button } from '../../ui'
 import { AddToSummary } from '../../ui/AddToSummary'
 import { downloadText } from '../../ui/download'
 import { choiceOf, leverStatus } from '../questionnaire/rules'
@@ -77,13 +77,13 @@ export function HeartCheck() {
   }
 
   return (
-    <div className="grid gap-4 lg:grid-cols-2">
-      <Card className="space-y-4">
-        <h3 className="text-xl font-medium">Blood pressure and heart health</h3>
-        <p>Enter the average from a home log taken with an upper-arm cuff. Follow your GP’s instructions for taking readings.</p>
+    <div className="grid max-w-2xl gap-8">
+      <div className="space-y-4">
+        <h2 className="text-[26px] leading-[1.15] font-medium tracking-[-0.03em] text-balance sm:text-[32px]">What is your home average?</h2>
+        <p className="text-lg">From a home log taken with an upper-arm cuff, following your GP’s instructions.</p>
         <p className="text-sm text-muted">The French home protocol uses three measurements each morning and evening for three days.</p>
         <form className="space-y-3" onSubmit={savePressure}>
-          <div className="grid gap-3 sm:grid-cols-2">
+          <div className="grid grid-cols-2 gap-3">
             {(['systolic', 'diastolic'] as const).map((key) => (
               <label className="grid gap-1.5" key={key}>
                 <span>{key === 'systolic' ? 'Top number (mmHg)' : 'Bottom number (mmHg)'}</span>
@@ -116,7 +116,7 @@ export function HeartCheck() {
             {showSample ? 'Hide sample' : 'See sample readings'}
           </Button>
         </div>
-      </Card>
+      </div>
       <div className="space-y-4">
         {saved && (
           <>
@@ -132,14 +132,12 @@ export function HeartCheck() {
           </>
         )}
         {showSample && <PressureSummary pressure={SAMPLE} sample />}
-        <Card className="space-y-2">
-          <h4 className="font-medium">From your memory check</h4>
-          {reported.length > 0 && <p className="text-sm">You reported {reported.join(', ').toLowerCase()}.</p>}
-          {typeof results.dailySteps === 'number' && (
-            <p className="text-sm">Demo watch history shows {Math.round(results.dailySteps).toLocaleString('en')} steps a day on average.</p>
-          )}
-          <p className="text-sm text-muted">A saved high home average also flags blood pressure for review in the memory check.</p>
-        </Card>
+        {(reported.length > 0 || typeof results.dailySteps === 'number') && (
+          <p className="text-sm text-muted">
+            {reported.length > 0 && `From your memory check: ${reported.join(', ').toLowerCase()}. `}
+            {typeof results.dailySteps === 'number' && `Your watch: ${Math.round(results.dailySteps).toLocaleString('en')} steps a day on average.`}
+          </p>
+        )}
       </div>
     </div>
   )

@@ -1,6 +1,6 @@
 import type { FormEvent } from 'react'
 import { useLocalList } from '../../state/useLocalList'
-import { Button, Card } from '../../ui'
+import { Button } from '../../ui'
 import { AddToSummary } from '../../ui/AddToSummary'
 import { downloadText } from '../../ui/download'
 import { fieldClass } from './shared'
@@ -56,8 +56,8 @@ export function SleepDiary({ memberId }: { memberId: string }) {
   }
 
   return (
-    <Card className="space-y-4">
-      <h3 className="text-xl font-medium">Keep a sleep diary</h3>
+    <section className="max-w-3xl space-y-4 border-t border-line pt-8">
+      <h2 className="text-2xl font-medium tracking-[-0.03em]">Keep a sleep diary</h2>
       <p>If falling asleep or staying asleep is difficult, record up to seven mornings for your next appointment.</p>
       <form onSubmit={save} className="space-y-4">
         <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
@@ -101,6 +101,6 @@ export function SleepDiary({ memberId }: { memberId: string }) {
       )}
       <p className="text-sm text-muted">Entries stay in this browser. Add the same date again to correct it.</p>
       <a className="inline-block text-sm underline underline-offset-4" href={SOURCE}>About sleep diaries</a>
-    </Card>
+    </section>
   )
 }

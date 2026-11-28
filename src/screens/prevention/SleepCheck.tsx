@@ -1,8 +1,12 @@
+// Sleep and breathing: three questions, one per screen, then what to tell the GP. Signs of sleep
+// apnoea from Assurance Maladie (SOURCE). The watch's sleep average, when there is one, sits under
+// the questions as one line.
+
 import { useState } from 'react'
 import type { MemberDetail } from '../../../server/data/watch-summary.types'
-import { useNavigation } from '../../navigation'
-import { Button, Card } from '../../ui'
+import { Button } from '../../ui'
 import { AddToSummary } from '../../ui/AddToSummary'
+import { OptionList, OptionRow } from '../../ui/OptionRow'
 import { CareNote } from './shared'
 
 const SOURCE = 'https://www.ameli.fr/assure/sante/themes/apnee-du-sommeil/symptomes-diagnostic-evolution'
@@ -21,62 +25,78 @@ const CHOICES = [
 
 type Symptom = keyof typeof SYMPTOMS
 type Choice = (typeof CHOICES)[number][0]
+const ORDER = Object.keys(SYMPTOMS) as Symptom[]
 
 export function SleepCheck({ member }: { member: MemberDetail | null }) {
-  const { goTo } = useNavigation()
   const [answers, setAnswers] = useState<Partial<Record<Symptom, Choice>>>({})
+  const [step, setStep] = useState(0)
   const minutes = member?.sleep.meanMinutes
-  const responses = Object.values(answers)
-  const hasSymptom = responses.includes('yes')
-  const answeredAll = responses.length === Object.keys(SYMPTOMS).length
+  const done = step >= ORDER.length
+  const yes = ORDER.filter((key) => answers[key] === 'yes')
+
+  function answer(key: Symptom, value: Choice) {
+    setAnswers((previous) => ({ ...previous, [key]: value }))
+    window.setTimeout(() => setStep((s) => s + 1), 250)
+  }
 
   return (
-    <div className="grid gap-4 lg:grid-cols-2">
-      <Card className="space-y-4">
-        <h3 className="text-xl font-medium">Sleep and breathing</h3>
-        <p>Think about what you notice during the day and what someone has observed while you sleep.</p>
-        {(Object.keys(SYMPTOMS) as Symptom[]).map((key) => (
-          <fieldset key={key} className="border-t border-line pt-3">
-            <legend className="pt-2 font-medium">{SYMPTOMS[key]}</legend>
-            <div className="flex flex-wrap gap-x-5">
-              {CHOICES.map(([value, text]) => (
-                <label className="flex min-h-11 cursor-pointer items-center gap-2" key={value}>
-                  <input
-                    className="size-5 accent-ink"
-                    type="radio"
-                    name={`sleep-${key}`}
-                    checked={answers[key] === value}
-                    onChange={() => setAnswers((previous) => ({ ...previous, [key]: value }))}
-                  />
-                  {text}
-                </label>
-              ))}
+    <div className="max-w-2xl">
+      {!done ? (
+        <>
+          <div className="flex items-center gap-3 text-sm text-muted">
+            <span className="tabular-nums">
+              {step + 1} of {ORDER.length}
+            </span>
+            <div className="h-1 flex-1 overflow-hidden rounded-full bg-line" aria-hidden>
+              <div className="h-full rounded-full bg-ink transition-[width] duration-300" style={{ width: `${((step + 1) / ORDER.length) * 100}%` }} />
             </div>
-          </fieldset>
-        ))}
-      </Card>
-      <div className="space-y-4">
-        <Card className="space-y-2">
-          <h4 className="font-medium">Sleep duration and breathing</h4>
-          {typeof minutes === 'number' && member && (
-            <p>Demo watch history averaged {(minutes / 60).toFixed(1)} hours of sleep across {member.sleep.nights} recorded nights in {member.year}.</p>
+          </div>
+          <h2 className="mt-8 text-[26px] leading-[1.15] font-medium tracking-[-0.03em] text-balance sm:text-[32px]">{SYMPTOMS[ORDER[step]]}</h2>
+          <div className="mt-6">
+            <OptionList label={SYMPTOMS[ORDER[step]]}>
+              {CHOICES.map(([value, text]) => (
+                <OptionRow key={value} label={text} selected={answers[ORDER[step]] === value} onSelect={() => answer(ORDER[step], value)} />
+              ))}
+            </OptionList>
+          </div>
+          {step > 0 && (
+            <Button variant="link" className="mt-5" onClick={() => setStep((s) => s - 1)}>
+              Back
+            </Button>
           )}
-          <p className="text-sm text-muted">Use your observations to answer these questions. A sleep study measures breathing.</p>
-          {member && <Button variant="link" onClick={() => goTo('watch')}>View demo sleep history</Button>}
-        </Card>
-        {hasSymptom ? (
-          <>
-            <CareNote><p>{FOLLOW_UP}</p></CareNote>
-            <AddToSummary topic="sleepBreathing" note={{
-              action: FOLLOW_UP,
-              details: (Object.keys(SYMPTOMS) as Symptom[]).filter((key) => answers[key] === 'yes').map((key) => SYMPTOMS[key]),
-            }} />
-          </>
-        ) : answeredAll && (
-          <CareNote><p>If you are unsure what happens at night or symptoms appear later, bring it up with your GP.</p></CareNote>
-        )}
-        <a className="inline-block text-sm underline underline-offset-4" href={SOURCE}>Sleep apnoea from Assurance Maladie</a>
-      </div>
+        </>
+      ) : (
+        <div className="grid gap-5">
+          {yes.length > 0 ? (
+            <>
+              <CareNote>
+                <p className="text-[22px] leading-snug font-medium tracking-[-0.02em]">{FOLLOW_UP}</p>
+              </CareNote>
+              <div className="flex flex-wrap items-center gap-x-6 gap-y-3">
+                <AddToSummary topic="sleepBreathing" note={{ action: FOLLOW_UP, details: yes.map((key) => SYMPTOMS[key]) }} />
+                <Button variant="link" onClick={() => setStep(0)}>
+                  Change my answers
+                </Button>
+              </div>
+            </>
+          ) : (
+            <>
+              <p className="text-[22px] leading-snug font-medium tracking-[-0.02em]">
+                Nothing to report tonight. If you are unsure what happens at night, or symptoms appear later, bring it up with your GP.
+              </p>
+              <Button variant="link" className="justify-self-start" onClick={() => setStep(0)}>
+                Change my answers
+              </Button>
+            </>
+          )}
+        </div>
+      )}
+      <p className="mt-8 text-sm text-muted">
+        {typeof minutes === 'number' && member && `Your watch: ${(minutes / 60).toFixed(1)} hours of sleep a night on average in ${member.year}. `}
+        <a className="underline decoration-ink/25 underline-offset-4 hover:text-ink" href={SOURCE}>
+          Sleep apnoea, from Assurance Maladie
+        </a>
+      </p>
     </div>
   )
 }

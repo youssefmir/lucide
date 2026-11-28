@@ -29,7 +29,7 @@ function PreventionChecks({ memberId }: { memberId: string }) {
       {check.id === 'heart' && <HeartCheck />}
       {check.id === 'diabetes' && <DiabetesCheck />}
       {check.id === 'sleep' && (
-        <div className="space-y-4">
+        <div className="space-y-12">
           <SleepCheck member={member?.id === memberId ? member : null} />
           {user?.memberId === GUEST_USER.memberId && <HealthSourceCards sleepOnly />}
           <SleepDiary memberId={memberId} />
