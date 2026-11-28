@@ -39,6 +39,10 @@ export function formatSleep(minutes: number): string {
   return m ? `${h} h ${String(m).padStart(2, '0')}` : `${h} h`
 }
 
+function dayMonth(day: string): string {
+  return new Date(`${day}T12:00:00Z`).toLocaleString('en-GB', { day: 'numeric', month: 'long', timeZone: 'UTC' })
+}
+
 function monthName(day: string): string {
   return new Date(`${day}T12:00:00Z`).toLocaleString('en', { month: 'long', timeZone: 'UTC' })
 }
@@ -47,7 +51,12 @@ function monthName(day: string): string {
  * @param days the member's values, in any order; days without data are skipped.
  * @param granularity 'day' for daily data (live Thryve), 'week' for weekly means (the summary file).
  */
-export function dailyQuest(days: DayValue[], granularity: 'day' | 'week' = 'day'): Quest {
+export function dailyQuest(
+  days: DayValue[],
+  granularity: 'day' | 'week' = 'day',
+  /** A changepoint found in the steps (ruptures.ts). When walking dropped, the quest uses its numbers. */
+  stepsRupture?: { since: string; before: number; after: number; change: number },
+): Quest {
   const sorted = [...days].sort((a, b) => a.day.localeCompare(b.day))
   const steps = sorted.filter((d) => typeof d.steps === 'number' && d.steps > 0)
   const sleep = sorted.filter((d) => typeof d.sleepMinutes === 'number' && d.sleepMinutes > 0)
@@ -69,7 +78,19 @@ export function dailyQuest(days: DayValue[], granularity: 'day' | 'week' = 'day'
     return { kind: 'none', title: 'Connect your watch for a daily quest', why: 'Lucide needs two weeks of steps.', facts: [] }
   }
 
-  // 2. A habit slipping over weeks.
+  // 2. A habit slipping over weeks: the changepoint when there is one, else the last 4 weeks against
+  // the 8 before.
+  if (stepsRupture && stepsRupture.change <= -DRIFT_SHARE) {
+    const after = formatSteps(roundTo(stepsRupture.after, 100))
+    const before = formatSteps(roundTo(stepsRupture.before, 100))
+    return {
+      kind: 'drift',
+      title: 'Plan two short walks this week',
+      why: `You've walked ${Math.round(-stepsRupture.change * 100)} % less since ${dayMonth(stepsRupture.since)}: about ${after} steps a day, down from ${before}.`,
+      steps: roundTo(stepsRupture.before, 100),
+      facts: [`Since ${dayMonth(stepsRupture.since)}: ${after} steps a day`, `Before: ${before} steps a day`],
+    }
+  }
   const recent = steps.slice(-Math.ceil(28 / per))
   const before = steps.slice(-Math.ceil(84 / per), -Math.ceil(28 / per))
   const recentMean = mean(recent.map((d) => d.steps!))!

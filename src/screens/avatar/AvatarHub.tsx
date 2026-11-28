@@ -36,6 +36,7 @@ import {
 } from './progress'
 import { dailyQuest, weeklySteps, type DayValue, type QuestKind } from './quest'
 import { StepsTrend } from './StepsTrend'
+import { describeRupture, findRuptures, type Rupture } from './ruptures'
 import { useQuestData } from './useQuestData'
 import { ZONES, zoneById, zoneStates, type ZoneId, type ZoneState } from './zones'
 
@@ -159,11 +160,17 @@ export function AvatarHub() {
     const last = data.days.at(-1)
     return last ? [...data.days.slice(0, -1), { ...last, sleepMinutes: 335 }] : data.days
   }, [data, shortNight])
-  const quest = data ? dailyQuest(days, data.granularity) : null
+  const ruptures = useMemo(() => (data ? findRuptures(data.days, data.granularity) : []), [data])
+  const stepsRupture = ruptures.find((r) => r.metric === 'steps')
+  const quest = data ? dailyQuest(days, data.granularity, stepsRupture) : null
   const weeks = useMemo(() => (data ? weeklySteps(data.days, data.granularity) : []), [data])
   const drift = quest?.kind === 'drift'
   const beforeWeeks = weeks.slice(0, -4)
-  const before = drift && beforeWeeks.length ? beforeWeeks.reduce((sum, w) => sum + w.steps, 0) / beforeWeeks.length : undefined
+  const before = stepsRupture
+    ? stepsRupture.before
+    : drift && beforeWeeks.length
+      ? beforeWeeks.reduce((sum, w) => sum + w.steps, 0) / beforeWeeks.length
+      : undefined
 
   const xp = totalXp(log)
   const lvl = level(xp)
@@ -265,6 +272,9 @@ export function AvatarHub() {
           </div>
         </div>
 
+        {/* What changed in the watch data */}
+        {ruptures.length > 0 && <Spotted ruptures={ruptures} onSleep={() => open('sleep')} />}
+
         {/* Today's quest */}
         <div className="rounded-[22px] border border-line p-5" style={{ background: style.tint }}>
           {message && (
@@ -302,7 +312,7 @@ export function AvatarHub() {
                 </summary>
                 {weeks.length >= 2 && (
                   <div className="mt-3 rounded-2xl bg-white/70 p-3">
-                    <StepsTrend points={weeks} shadeLast={drift ? 4 : 0} before={before} />
+                    <StepsTrend points={weeks} shadeLast={drift ? 4 : 0} shadeSince={stepsRupture?.since} before={before} />
                   </div>
                 )}
                 <ul className="mt-2 flex flex-col gap-1">
@@ -402,4 +412,36 @@ function useAvatarMessage(states: Record<ZoneId, ZoneState>, quest: { kind: stri
 /** The states as they stood before the last visit: zones not yet in the log count as to do. */
 function beforeStates(log: GameLog, states: Record<ZoneId, ZoneState>): Record<ZoneId, ZoneState> {
   return Object.fromEntries(ZONES.map((zone) => [zone.id, log.firstDone[zone.id] ? states[zone.id] : 'todo'])) as Record<ZoneId, ZoneState>
+}
+
+/** Habits that shifted in the watch data, with the step that answers each. */
+function Spotted({ ruptures, onSleep }: { ruptures: Rupture[]; onSleep: () => void }) {
+  return (
+    <div className="rounded-[22px] border border-[#f3d9a8] bg-[#fff8ea] p-5">
+      <Label className="text-[#9a6200]">Spotted in your watch data</Label>
+      <ul className="mt-2 flex flex-col gap-3">
+        {ruptures.map((r) => (
+          <li key={r.metric} className="flex items-start gap-3">
+            <span
+              aria-hidden
+              className="mt-1 grid size-7 shrink-0 place-items-center rounded-full text-white"
+              style={{ background: r.change < 0 ? '#f07c2b' : '#43a047' }}
+            >
+              <ZoneIcon name={r.metric === 'steps' ? 'steps' : 'moon'} className="size-4" />
+            </span>
+            <span className="leading-snug">
+              <span className="block text-[15px]">{describeRupture(r)}</span>
+              {r.metric === 'sleep' && r.change < 0 && (
+                <button type="button" onClick={onSleep} className="mt-1 text-sm font-medium underline decoration-line underline-offset-4 hover:decoration-ink">
+                  Keep a sleep diary
+                </button>
+              )}
+              {r.metric === 'steps' && r.change < 0 && <span className="mt-0.5 block text-sm text-muted">Today's quest takes it from here.</span>}
+              {r.change > 0 && <span className="mt-0.5 block text-sm text-muted">Keep it up.</span>}
+            </span>
+          </li>
+        ))}
+      </ul>
+    </div>
+  )
 }

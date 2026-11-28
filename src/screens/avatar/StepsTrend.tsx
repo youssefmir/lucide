@@ -17,7 +17,18 @@ function weekLabel(week: string) {
 }
 const format = (n: number) => Math.round(n / 100) * 100
 
-export function StepsTrend({ points, shadeLast = 0, before }: { points: WeekPoint[]; shadeLast?: number; before?: number }) {
+export function StepsTrend({
+  points,
+  shadeLast = 0,
+  shadeSince,
+  before,
+}: {
+  points: WeekPoint[]
+  shadeLast?: number
+  /** Shade from this week on (a rupture's first week), instead of the last weeks. */
+  shadeSince?: string
+  before?: number
+}) {
   const box = useRef<HTMLDivElement>(null)
   const [width, setWidth] = useState(320)
   const [active, setActive] = useState<number | null>(null)
@@ -40,7 +51,8 @@ export function StepsTrend({ points, shadeLast = 0, before }: { points: WeekPoin
   const path = points.map((p, i) => `${i ? 'L' : 'M'}${x(i).toFixed(1)},${y(p.steps).toFixed(1)}`).join('')
   const area = `${path}L${x(points.length - 1).toFixed(1)},${PAD.top + plotH}L${x(0).toFixed(1)},${PAD.top + plotH}Z`
   const last = points.length - 1
-  const shadeFrom = shadeLast > 0 ? Math.max(0, points.length - shadeLast) : null
+  const sinceIndex = shadeSince ? points.findIndex((p) => p.week >= shadeSince) : -1
+  const shadeFrom = sinceIndex > 0 ? sinceIndex : shadeLast > 0 ? Math.max(0, points.length - shadeLast) : null
 
   function onMove(event: PointerEvent<SVGSVGElement>) {
     const rect = event.currentTarget.getBoundingClientRect()
@@ -118,7 +130,7 @@ export function StepsTrend({ points, shadeLast = 0, before }: { points: WeekPoin
       </div>
       {shadeFrom !== null && before !== undefined && (
         <figcaption className="text-xs font-light text-muted">
-          Shaded: the last 4 weeks. Line: your level in the 8 weeks before.
+          {shadeSince ? 'Shaded: since the change. Line: your level before.' : 'Shaded: the last 4 weeks. Line: your level in the 8 weeks before.'}
         </figcaption>
       )}
       <table className="sr-only">

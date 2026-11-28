@@ -120,6 +120,12 @@ describe('dailyQuest', () => {
     expect(dailyQuest(days('2026-10-01', steady(28, 7000)))).toMatchObject({ kind: 'keep', steps: 7400 })
   })
 
+  it('uses the changepoint numbers when walking dropped', () => {
+    const quest = dailyQuest(days('2026-10-01', steady(28, 6000)), 'day', { since: '2026-08-25', before: 8900, after: 6100, change: -0.31 })
+    expect(quest).toMatchObject({ kind: 'drift' })
+    expect(quest.why).toContain('31 % less since 25 August')
+  })
+
   it('waits for two weeks of data', () => {
     expect(dailyQuest(days('2026-11-01', steady(5, 7000))).kind).toBe('none')
   })
