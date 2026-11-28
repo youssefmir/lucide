@@ -13,5 +13,7 @@ Show the result screen and `docs/FACTS.md` to a doctor from Alan's medical team,
 1. Are Alan's contracts "contrats responsables"? Alan's site only says "100 % Santé included in all our contracts".
 2. Are our thresholds acceptable? Hearing: −7.5 dB SNR. Vision: 5/10. Steps: 3,826 a day. PM2.5: the WHO guideline.
 3. Would they word anything differently?
+4. When the PHQ-2 score is high, Lucide points to a psychologist through Alan Clinic. Should it also show a crisis line, such as 3114, France's suicide prevention line?
+5. The digits-in-noise procedure (24 triplets, 2 dB steps) is not yet checked against its primary source (FACTS 6d). Is that acceptable for an orientation test?
 
 Write their answers under a `## Comments` heading at the bottom of this file. An agent then updates the rules and the copy.

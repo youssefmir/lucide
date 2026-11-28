@@ -1,14 +1,25 @@
 // The member card in the top bar: the signed-in member, and a menu to sign out.
-// Issue 03 adds the hidden member picker (long press, ?member=U0123).
+// Issue 03 adds the hidden member picker: a long press on the card, or ?member=U0123 in the URL.
 
 import { useEffect, useRef, useState } from 'react'
 import { DEMO_MEMBERS, firstName, initials } from '../members'
+import { forgetMemberInUrl, useMemberFromUrl } from '../screens/watch/memberUrl'
+import { MemberPicker } from '../screens/watch/MemberPicker'
+import { useLongPress } from '../screens/watch/useLongPress'
 import { useAuth } from '../state/AuthContext'
+import { useCheckup } from '../state/CheckupContext'
 
 export function MemberCard() {
   const { user, signOut } = useAuth()
+  const { memberId } = useCheckup()
   const [open, setOpen] = useState(false)
+  const [picking, setPicking] = useState(false)
   const ref = useRef<HTMLDivElement>(null)
+  const { handlers, consumeLongPress } = useLongPress(() => {
+    setOpen(false)
+    setPicking(true)
+  })
+  useMemberFromUrl()
 
   useEffect(() => {
     if (!open) return
@@ -19,17 +30,21 @@ export function MemberCard() {
 
   if (!user) return null
   const device = DEMO_MEMBERS.find((m) => m.memberId === user.memberId)?.device
+  // The picker can open another member's watch data than the account's own.
+  const viewing = memberId !== user.memberId ? memberId : null
 
   return (
     <div ref={ref} className="relative">
       <button
         type="button"
-        onClick={() => setOpen((o) => !o)}
+        {...handlers}
+        onClick={() => !consumeLongPress() && setOpen((o) => !o)}
         aria-expanded={open}
-        className="flex h-11 items-center gap-2.5 rounded-full border border-line bg-white/80 pr-4 pl-1.5 text-sm backdrop-blur"
+        className="flex h-11 items-center gap-2.5 rounded-full border border-line bg-white/80 pr-4 pl-1.5 text-sm backdrop-blur select-none [-webkit-touch-callout:none]"
       >
         <span className="grid size-8 place-items-center rounded-full bg-page text-xs font-medium">{initials(user.name)}</span>
         <span className="font-medium">{firstName(user.name)}</span>
+        {viewing && <span className="font-mono text-xs text-muted">{viewing}</span>}
         <span className="hidden items-center gap-1.5 text-muted sm:flex">
           <span aria-hidden className="size-1.5 rounded-full bg-lever-green" />
           Watch connected via Thryve
@@ -40,17 +55,23 @@ export function MemberCard() {
           <p className="font-medium">{user.name}</p>
           <p className="text-muted">{user.email}</p>
           <p className="mt-3 text-muted">
-            {device ?? 'Your watch'} data from Thryve{user.demo ? ' · demo member' : ''}
+            {viewing
+              ? `Watch data of member ${viewing}, from Thryve`
+              : `${device ?? 'Your watch'} data from Thryve${user.demo ? ' · demo member' : ''}`}
           </p>
           <button
             type="button"
-            onClick={signOut}
+            onClick={() => {
+              forgetMemberInUrl()
+              signOut()
+            }}
             className="mt-4 text-muted underline decoration-line underline-offset-4 hover:text-ink"
           >
             Sign out
           </button>
         </div>
       )}
+      <MemberPicker open={picking} onClose={() => setPicking(false)} />
     </div>
   )
 }

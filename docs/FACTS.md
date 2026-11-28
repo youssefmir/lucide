@@ -537,3 +537,12 @@ The 24-hour values are 99th percentiles: 3 to 4 days above them per year are all
 > **Say**: "Air pollution is linked to 2.6% of dementia cases. Where you live, fine particles averaged 11.2 µg/m³ last year, more than twice the WHO guideline of 5."
 >
 > **Avoid**: presenting the 11 km grid value as the air at the member's address.
+
+---
+
+## 13. Questionnaire thresholds (standard definitions, not re-read for this file)
+
+- **Obesity**: a body mass index of 30 or more (WHO definition).
+- **Depression**: a PHQ-2 score of 3 or more (two questions scored 0 to 3) is the usual cut-off for a positive screen. Kroenke K, Spitzer RL, Williams JBW. "The Patient Health Questionnaire-2: validity of a two-item depression screener". *Medical Care* 2003;41(11):1284–1292.
+
+These thresholds sit in the code; the app does not show them as figures.
