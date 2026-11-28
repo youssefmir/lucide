@@ -104,6 +104,37 @@ const MENTAL_COVERS =
   'Espace Mental, the mental health space of your Alan app, has a one-week anti-stress program and psychologists through Alan Clinic.'
 const NOTHING_TO_BOOK = 'Nothing to book or pay: these are habits you can start today.'
 
+/**
+ * What Alan covers, in a few words, for the one-line summary under each action.
+ * The full sentence is in `covers`; both come from docs/ALAN.md and docs/FACTS.md.
+ */
+export const COVERS_SHORT: Record<LeverId, string> = {
+  hearing: 'Class I hearing aids at €0',
+  vision: 'Class A glasses at €0',
+  inactivity: 'Steps earn Alan Play points',
+  ldl: 'A doctor by video in Alan Clinic',
+  hypertension: 'A doctor by video in Alan Clinic',
+  diabetes: 'A doctor by video in Alan Clinic',
+  smoking: 'A doctor by video in Alan Clinic',
+  alcohol: 'A doctor by video in Alan Clinic',
+  depression: 'Psychologists through Alan Clinic',
+  isolation: 'Psychologists through Alan Clinic',
+  obesity: 'A dietitian chat in the Alan app',
+  pollution: 'Nothing to pay',
+  education: 'Nothing to pay',
+  tbi: 'Nothing to pay',
+}
+
+/**
+ * Who to see, in a few words, to follow "See": "An ENT doctor, or a GP…" → "an ENT doctor".
+ * Null when there is nobody to see.
+ */
+export function whoToSeeShort(id: LeverId): string | null {
+  const who = PATHWAYS[id].whoToSee.split(/[,.]/)[0].trim()
+  if (who.startsWith('Nobody')) return null
+  return who.replace(/^(An?|The) /, (article) => article.toLowerCase())
+}
+
 export const PATHWAYS: Record<LeverId, Pathway> = {
   hearing: {
     whoToSee: 'An ENT doctor, or a GP trained in otology. Only they can write a first prescription for hearing aids.',

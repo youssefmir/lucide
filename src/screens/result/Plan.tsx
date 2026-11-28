@@ -5,9 +5,9 @@
 
 import type { Ref } from 'react'
 import { getLever, type LeverStatuses } from '../../levers'
-import { Chip, cx, Label, LinkButton, NumberedItem, StatusDot } from '../../ui'
+import { Chip, cx, Label, LinkButton, StatusDot } from '../../ui'
 import { ALAN_ACCOUNT, ALAN_SERVICE_GUIDES, NEW_TAB } from '../../ui/alan'
-import { formatShare, PATHWAYS, type PathwayAction, type PathwayPlan } from '../../../server/pathways'
+import { COVERS_SHORT, formatShare, PATHWAYS, whoToSeeShort, type PathwayAction, type PathwayPlan } from '../../../server/pathways'
 
 export function Plan({
   plan,
@@ -58,59 +58,65 @@ function PlanItem({ n, action, statuses }: { n: number; action: PathwayAction; s
   const lever = getLever(action.leverId)
   const pathway = PATHWAYS[action.leverId]
   const guide = ALAN_SERVICE_GUIDES[pathway.service]
+  const who = whoToSeeShort(action.leverId)
+  const covers = COVERS_SHORT[action.leverId]
 
   return (
-    <NumberedItem
-      n={n}
-      title={
-        <span className="flex flex-col gap-2.5">
-          <span className="flex items-center gap-2.5">
-            <StatusDot status={statuses[action.leverId]} />
-            <Label>
-              {lever.label} · {formatShare(lever.share)} of cases
-            </Label>
-          </span>
-          <span className="text-2xl tracking-[-0.03em] sm:text-[28px]">{action.title}</span>
+    <li className="grid gap-x-8 gap-y-5 border-t border-line py-8 last:border-b lg:grid-cols-[minmax(0,1fr)_auto] lg:items-start">
+      <div className="flex max-w-2xl flex-col gap-3">
+        <span className="flex items-center gap-2.5">
+          <StatusDot status={statuses[action.leverId]} />
+          <Label>
+            {String(n).padStart(2, '0')} · {lever.label} · {formatShare(lever.share)}
+          </Label>
         </span>
-      }
-    >
-      <div className="mt-3 grid gap-6 lg:grid-cols-[minmax(0,1fr)_24rem] lg:gap-12">
-        <div className="flex flex-col gap-4">
-          <p>{action.why}</p>
-          <ul className="flex flex-col gap-2.5 text-ink">
+        <h3 className="text-2xl font-medium tracking-[-0.03em] sm:text-[28px]">{action.title}</h3>
+        <p className="text-[15px] leading-relaxed font-light text-muted">{action.why}</p>
+        <p className="flex flex-wrap gap-x-6 gap-y-1 text-[15px]">
+          {who ? (
+            <span>
+              <span className="text-muted">See </span>
+              {who}
+            </span>
+          ) : (
+            <span>No doctor needed</span>
+          )}
+          {covers === 'Nothing to pay' ? (
+            <span>Nothing to pay</span>
+          ) : (
+            <span>
+              <span className="text-muted">Alan covers </span>
+              {covers}
+            </span>
+          )}
+        </p>
+        <details className="group text-[15px] leading-relaxed font-light text-muted">
+          <summary className="w-fit cursor-pointer list-none underline decoration-line underline-offset-4 hover:text-ink">
+            <span className="group-open:hidden">Show the steps</span>
+            <span className="hidden group-open:inline">Hide the steps</span>
+          </summary>
+          <ul className="mt-3 flex flex-col gap-2 text-ink">
             {action.steps.map((step) => (
               <li key={step} className="flex gap-3">
-                <span aria-hidden="true" className="mt-[0.6em] size-1.5 shrink-0 rounded-full bg-ink" />
+                <span aria-hidden="true" className="mt-[0.65em] size-1 shrink-0 rounded-full bg-ink" />
                 <span>{step}</span>
               </li>
             ))}
           </ul>
-        </div>
-        <div className="flex flex-col gap-5 rounded-[20px] border border-line bg-panel p-6 text-ink">
-          <div>
-            <Label>Who to see</Label>
-            <p className="mt-1.5">{pathway.whoToSee}</p>
-          </div>
-          <div>
-            <Label>What Alan covers</Label>
-            <p className="mt-1.5">{action.alanCovers}</p>
-          </div>
-          {action.cta && guide && (
-            <div className="flex flex-col items-start gap-3">
-              <LinkButton href={guide} className="h-auto! min-h-13 py-1 text-left">
-                {action.cta}
-              </LinkButton>
-              <a
-                {...NEW_TAB}
-                href={ALAN_ACCOUNT}
-                className="text-sm text-muted underline decoration-line underline-offset-4 hover:text-ink"
-              >
-                Open my Alan account
-              </a>
-            </div>
+          <p className="mt-3">{pathway.whoToSee}</p>
+          <p className="mt-1">{action.alanCovers}</p>
+          {guide && (
+            <a {...NEW_TAB} href={ALAN_ACCOUNT} className="mt-3 inline-block underline decoration-line underline-offset-4 hover:text-ink">
+              Open my Alan account
+            </a>
           )}
-        </div>
+        </details>
       </div>
-    </NumberedItem>
+      {action.cta && guide && (
+        <LinkButton variant="secondary" href={guide} className="h-auto! min-h-12 py-2 text-left lg:justify-self-end">
+          {action.cta}
+        </LinkButton>
+      )}
+    </li>
   )
 }

@@ -7,6 +7,7 @@ import { serveStatic } from '@hono/node-server/serve-static'
 import { members } from './routes/members.ts'
 import { pathway } from './routes/pathway.ts'
 import { createGoogleHealthRoutes } from './routes/googleHealth.ts'
+import { createRoomCheckRoutes } from './routes/roomCheck.ts'
 import { createThryveRoutes } from './routes/thryve.ts'
 
 export function createApp({ staticRoot = './dist' }: { staticRoot?: string } = {}) {
@@ -18,6 +19,7 @@ export function createApp({ staticRoot = './dist' }: { staticRoot?: string } = {
   app.route('/api/pathway', pathway)
   app.route('/api/thryve', createThryveRoutes())
   app.route('/api/google-health', createGoogleHealthRoutes())
+  app.route('/api/room-check', createRoomCheckRoutes())
   app.all('/api/*', (c) => c.json({ error: 'Not found' }, 404))
 
   // The built app, then index.html for any other path (single-page app).

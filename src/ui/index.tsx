@@ -18,10 +18,10 @@ export function reveal(ms = 0): { 'data-reveal': ''; style: CSSProperties } {
   return { 'data-reveal': '', style: { '--reveal-delay': `${ms}ms` } as CSSProperties }
 }
 
-/** A light grey panel with a hairline border. */
+/** A block outlined by a hairline, no fill. */
 export function Card({ children, className }: { children: ReactNode; className?: string }) {
   return (
-    <div {...reveal()} className={cx('rounded-[20px] border border-line bg-panel p-6', className)}>
+    <div {...reveal()} className={cx('rounded-[20px] border border-line p-6', className)}>
       {children}
     </div>
   )

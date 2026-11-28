@@ -21,7 +21,7 @@ Alan members aged 45 to 65. A caregiver mode comes later.
 5. **No personal risk percentage.** The Lancet shares are population figures: we show a lever's share of dementia cases, never "your risk".
 6. **Product first.** The tests are good enough for a demo. No disclaimer lines and no "X, not Y" phrasing in the UI (user's decision, 28 November).
 7. **English everywhere in the product**: UI, test digits, copy, README. French official terms keep a short gloss: "100 % Santé (France's zero out-of-pocket scheme)".
-8. **Mic and webcam stay in the browser.** Only scores and answers reach the server and Claude.
+8. **Mic and webcam stay in the browser.** Only scores and answers reach the server and Claude. One exception, on request: the fall-prevention photo goes to Claude when the member taps "Ask Claude what to change" (resized, sent once, never stored; `server/routes/roomCheck.ts`).
 
 ## The 14 levers
 

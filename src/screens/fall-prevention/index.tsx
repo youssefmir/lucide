@@ -1,7 +1,7 @@
 import { useEffect, useId, useRef, useState, type ChangeEvent } from 'react'
 import { useNavigation } from '../../navigation'
 import { useCheckup } from '../../state/CheckupContext'
-import { Button, Card, Screen } from '../../ui'
+import { Button, Card, Screen, cx } from '../../ui'
 import { AlanLinks, ALAN_MO, ALAN_PHYSIO } from '../../ui/alan'
 import { AddToSummary } from '../../ui/AddToSummary'
 import { downloadText } from '../../ui/download'
@@ -9,6 +9,7 @@ import { EXAMPLES, HAZARD_GUIDANCE, PHOTO_HAZARD_TYPES, PHOTO_LABELS, ROOM_CHECK
 import type { ChairCameraResult } from './ChairCamera'
 import { MobilityCheck } from './MobilityCheck'
 import { HomeFollowUp } from './HomeFollowUp'
+import { ClaudeCheck } from './ClaudeCheck'
 
 const FALL_ADVICE = 'Tell your GP about the falls and ask for a fall assessment.'
 const BONE_ADVICE = 'Tell your GP about the fracture. Ask whether a bone health assessment is appropriate.'
@@ -36,9 +37,9 @@ function ChecklistItem({ type, number, active, onChange }: {
   onChange: () => void
 }) {
   const descriptionId = useId()
-  const { label, why, action } = HAZARD_GUIDANCE[type]
+  const { label, action } = HAZARD_GUIDANCE[type]
   return (
-    <label className="flex cursor-pointer items-start gap-3 rounded-xl border border-line bg-white p-3">
+    <label className="flex cursor-pointer items-start gap-3 border-b border-line py-3 last:border-b-0">
       <input
         type="checkbox"
         checked={active}
@@ -52,9 +53,8 @@ function ChecklistItem({ type, number, active, onChange }: {
           {number !== undefined && <span aria-hidden className="grid size-5 shrink-0 place-items-center rounded-full bg-ink text-xs text-white">{number}</span>}
           {label}
         </span>
-        <span id={descriptionId} className="block space-y-1 text-base leading-snug">
-          <span className="block text-muted">{why}</span>
-          <span className="block">{action}</span>
+        <span id={descriptionId} className="block text-[15px] leading-snug font-light text-muted">
+          {action}
         </span>
       </span>
     </label>
@@ -122,7 +122,7 @@ function RoomPhoto({ src, alt, example, hazards, confirmed }: {
         ))}
       </div>
       <figcaption className="mt-2 text-sm text-muted">
-        {example ? 'Match each label to the explanation beside the photo.' : 'The photo checker suggests objects. Confirm which ones are in your path.'}
+        {example ? 'An example photo.' : 'Marked by the photo checker. Confirm what is really in your path.'}
       </figcaption>
     </figure>
   )
@@ -278,23 +278,27 @@ function FallPreventionCheck() {
     <Screen
       id="fall-prevention"
       title="Prevent falls at home."
-      lede="Choose a photo of a path you use often. Keep the floor in view, or ask someone to take a photo for you."
+      lede="Take a photo of a path you use every day, floor in view. Lucide marks what could trip you."
       footer={<Button variant="secondary" onClick={() => goTo('result')}>My summary</Button>}
     >
-      <Card className="grid gap-6 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
+      <div className="grid gap-10 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
         <div className="min-w-0">
-          <fieldset className="mb-4 flex flex-wrap gap-2">
-            <legend className="mb-2 font-medium">Try an example</legend>
+          <fieldset className="mb-4 flex flex-wrap items-center gap-2">
+            <legend className="sr-only">Example photos</legend>
+            <span className="mr-1 text-sm text-muted">Examples</span>
             {(['Hallway', 'Bathroom'] as const).map((option) => (
-              <Button
+              <button
                 key={option}
-                variant="secondary"
+                type="button"
                 aria-pressed={example && room === option}
-                className={example && room === option ? 'border-ink' : undefined}
+                className={cx(
+                  'rounded-full border px-3.5 py-1.5 text-sm transition-colors',
+                  example && room === option ? 'border-ink' : 'border-line text-muted hover:text-ink',
+                )}
                 onClick={() => showExample(option)}
               >
                 {option}
-              </Button>
+              </button>
             ))}
           </fieldset>
           <RoomPhoto
@@ -317,8 +321,8 @@ function FallPreventionCheck() {
             />
             <Button onClick={() => filePicker.current?.click()}>Choose a photo</Button>
           </div>
-          <p className="text-sm text-muted">Your photo stays in this browser.</p>
-          {example && !hasOutlines && phase !== 'segmenting' && <Button variant="secondary" onClick={() => void segmentExample()}>Show object outlines</Button>}
+          <p className="text-sm font-light text-muted">Your photo stays in this browser unless you ask Claude.</p>
+          {example && !hasOutlines && phase !== 'segmenting' && <Button variant="link" className="self-start" onClick={() => void segmentExample()}>Show object outlines</Button>}
           {photoFile && (
             <label className="flex flex-wrap items-center gap-2 text-sm font-medium">
               Which room is this?
@@ -333,18 +337,17 @@ function FallPreventionCheck() {
             </label>
           )}
           {example && room === 'Hallway' && (
-            <Button variant="secondary" onClick={() => setShowExampleAfter((open) => !open)}>
+            <Button variant="link" className="self-start" onClick={() => setShowExampleAfter((open) => !open)}>
               {showExampleAfter ? 'Hide the after photo' : 'See the hallway after changes'}
             </Button>
           )}
           {photoFile && (
             <div className="flex flex-wrap gap-3">
-              {!before && <Button variant="secondary" onClick={() => setBefore({ url: URL.createObjectURL(photoFile), file: photoFile })}>Set as before photo</Button>}
+              {!before && <Button variant="link" onClick={() => setBefore({ url: URL.createObjectURL(photoFile), file: photoFile })}>Set as before photo</Button>}
               {before && <Button variant="link" onClick={() => setBefore(undefined)}>Clear comparison</Button>}
             </div>
           )}
           {before && before.file === photoFile && <p className="text-sm">After making a change, choose another photo of the same path.</p>}
-          <a className="self-start text-sm underline underline-offset-4" href="#mobility-check">Go to the mobility test</a>
           {fileError && <p role="alert" className="text-sm">{fileError}</p>}
           <div aria-live="polite">
             {phase !== 'complete' && <p className="text-sm">{SCAN_MESSAGES[phase]}</p>}
@@ -353,19 +356,27 @@ function FallPreventionCheck() {
             )}
           </div>
           {visibleHazards.length > 0 && (
-            <fieldset className="space-y-2">
-              <legend className="mb-2 font-medium">What the photo checker found</legend>
-              <p className="text-sm text-muted">Tick the objects that get in your way.</p>
+            <fieldset>
+              <legend className="mb-1 font-medium">Tick what gets in your way</legend>
               {visibleHazards.map(({ type }, index) => (
                 <ChecklistItem key={type} type={type} number={index + 1} active={confirmed.has(type)} onChange={() => toggle(type)} />
               ))}
             </fieldset>
           )}
+          {!busy && (
+            <ClaudeCheck
+              getPhoto={async () => photoFile ?? (await (await fetch(examplePhoto.src)).blob())}
+              photoKey={photoUrl ?? examplePhoto.src}
+              room={room}
+              detected={visibleHazards.map((hazard) => hazard.type)}
+              confirmed={confirmed}
+              onConfirm={(types) => setConfirmed((previous) => new Set([...previous, ...types]))}
+            />
+          )}
           {!busy && unmarkedTypes.length > 0 && (
             <details>
-              <summary className="cursor-pointer py-2 font-medium">Check for other objects</summary>
-              <div className="mt-1 space-y-2">
-                <p className="text-sm text-muted">The photo check can miss things. Only mark items you can see in your path.</p>
+              <summary className="w-fit cursor-pointer text-sm text-muted underline decoration-line underline-offset-4 hover:text-ink">Other objects to check</summary>
+              <div className="mt-1">
                 {unmarkedTypes.map((type) => (
                   <ChecklistItem key={type} type={type} active={confirmed.has(type)} onChange={() => toggle(type)} />
                 ))}
@@ -373,7 +384,7 @@ function FallPreventionCheck() {
             </details>
           )}
         </div>
-      </Card>
+      </div>
 
       {(example && room === 'Hallway' && showExampleAfter || before && photoUrl && before.file !== photoFile) && (
         <Card className="space-y-3">
@@ -387,7 +398,7 @@ function FallPreventionCheck() {
               <figcaption className="mt-1">{label}</figcaption>
             </figure>)}
           </div>
-          {example && <p className="text-sm text-muted">Illustrated example. The rug, cable and box have been removed.</p>}
+          {example && <p className="text-sm text-muted">The rug, cable and box are gone.</p>}
         </Card>
       )}
 
@@ -401,8 +412,7 @@ function FallPreventionCheck() {
       <div className="grid gap-4 lg:grid-cols-2">
         <Card>
           <h3 className="mb-3 text-xl font-medium">Check the route in person</h3>
-          <p className="mb-3 text-sm text-muted">Ask someone to help you check the route in your usual lighting.</p>
-          <fieldset className="space-y-2">
+          <fieldset>
             <legend className="mb-2 font-medium">{room === 'Bathroom' ? 'In the bathroom' : 'In the hallway or on the stairs'}</legend>
             {ROOM_CHECKS[room].map((type) => (
               <ChecklistItem key={type} type={type} active={confirmed.has(type)} onChange={() => toggle(type)} />

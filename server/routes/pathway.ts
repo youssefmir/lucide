@@ -153,14 +153,14 @@ export function writePlanTool(leverIds: LeverId[]) {
             type: 'object',
             properties: {
               leverId: { type: 'string', enum: leverIds },
-              title: { type: 'string', description: 'Under 8 words, starting with a verb.' },
-              why: { type: 'string', description: 'One or two sentences: the share, then what Lucide measured.' },
+              title: { type: 'string', description: 'Under 6 words, starting with a verb.' },
+              why: { type: 'string', description: 'One sentence under 20 words: what Lucide measured, or the share.' },
               steps: {
                 type: 'array',
                 items: { type: 'string' },
-                description: 'Two or three short steps, not numbered.',
+                description: 'Two or three steps, each under 12 words, not numbered.',
               },
-              alanCovers: { type: 'string', description: 'One or two sentences, from What Alan covers.' },
+              alanCovers: { type: 'string', description: 'One sentence under 25 words, from What Alan covers.' },
               cta: { type: 'string', description: 'The button label, copied exactly. Empty when there is none.' },
             },
             required: ['leverId', 'title', 'why', 'steps', 'alanCovers', 'cta'],
