@@ -108,7 +108,7 @@ export const COPY = {
   noDoctor: 'No doctor to see for steps: keep walking.',
 
   sleepLabel: 'Sleep, a side signal',
-  sleepTag: 'Not one of the 14 levers',
+  sleepTag: 'Side signal',
   sleepUnit: 'hours a night',
   shortNights: (share: number) =>
     `${percent(share)} of your nights lasted ${SLEEP_STUDY.shortSleepHours} hours or less.`,

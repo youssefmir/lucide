@@ -28,7 +28,7 @@ Every action lands on a product Alan already runs: Alan Map, Alan Shop, Alan Pla
 
 **Trust (15 s)**
 
-The code decides, Claude writes. Thresholds, statuses and reimbursements are computed in code; Claude turns them into plain English and never adds a figure. Mic and camera stay in the browser. Lucide is an orientation check-up, not a diagnosis, and every result ends with a doctor.
+The code decides, Claude writes. Thresholds, statuses and reimbursements are computed in code; Claude turns them into plain English and never adds a figure. Mic and camera stay in the browser. Every result ends with a doctor.
 
 **Close (10 s)**
 

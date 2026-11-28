@@ -90,8 +90,7 @@ export function VisionResult({
 
       <div className="flex flex-wrap items-center justify-between gap-3 border-t border-line pt-5">
         <span className="text-sm font-light text-muted">
-          An orientation test, not a diagnosis: a screen sized with a bank card gives an estimate. The eye exam
-          measures your sight.
+          Your screen, sized with a bank card, gives a close estimate. An eye exam gives the exact figure.
         </span>
         <Button variant="link" onClick={onRetake}>
           Retake the test

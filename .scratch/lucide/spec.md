@@ -19,7 +19,7 @@ Alan members aged 45 to 65. A caregiver mode comes later.
 3. **Assertive tone.** We sell Alan's products with confidence: "Your glasses are €0 at Alan Shop", "Find an ENT on Alan Map". Two accuracy rules only: every figure comes from `docs/FACTS.md`, every Alan service from `docs/ALAN.md`. We never claim a service Alan doesn't have.
 4. **The code decides, Claude writes.** Thresholds, lever statuses, priorities and reimbursements are computed in code. Claude only turns these facts into text.
 5. **No personal risk percentage.** The Lancet shares are population figures: we show a lever's share of dementia cases, never "your risk".
-6. **Product first.** The tests are orientation tests, good enough for a demo, labelled "orientation test, not a diagnosis".
+6. **Product first.** The tests are good enough for a demo. No disclaimer lines and no "X, not Y" phrasing in the UI (user's decision, 28 November).
 7. **English everywhere in the product**: UI, test digits, copy, README. French official terms keep a short gloss: "100 % Santé (France's zero out-of-pocket scheme)".
 8. **Mic and webcam stay in the browser.** Only scores and answers reach the server and Claude.
 

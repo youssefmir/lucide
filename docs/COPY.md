@@ -39,10 +39,10 @@ Sources: [Apple HIG, writing](https://developer.apple.com/design/human-interface
 
 Lucide is a prevention check-up, not a medical device. Under the EU medical device rules, what we say the software is for decides what it is ([MDCG 2019-11](https://openregulatory.com/mdcg/mdcg-2019-11)).
 
-- Use: check, look at, see which factors apply to you, know which doctor to see, orientation test.
+- Use: check, look at, see which factors apply to you, know which doctor to see.
 - Avoid: diagnose, detect, screen for, predict, treat, monitor, "your risk score", and "prevents dementia" said of the app.
 - The doctor diagnoses. Lucide points to the doctor.
-- Standard disclaimer: "An orientation check-up, not a diagnosis. Lucide doesn't diagnose any condition. Each result points you to the right doctor."
+- No "X, not Y" lines and no disclaimer lines in the UI (decided with the user on 28 November 2026). Say what Lucide does, plainly: "Every result ends with the doctor to see."
 
 ## The humanizer checks that matter most for us
 

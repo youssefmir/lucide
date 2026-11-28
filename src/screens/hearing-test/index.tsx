@@ -139,7 +139,7 @@ export default function HearingTestScreen() {
           <div className="flex flex-col gap-3">
             <Label>{COPY.why.label}</Label>
             <p className="text-[15px] leading-relaxed font-light text-muted">{COPY.why.text}</p>
-            <p className="text-sm leading-relaxed font-light text-quiet">{COPY.disclaimer}</p>
+            <p className="text-sm leading-relaxed font-light text-quiet">{COPY.method}</p>
           </div>
         </aside>
       </div>
