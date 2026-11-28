@@ -81,7 +81,7 @@ export function TestsPage() {
         <HealthCheckCard
           title="Falls and mobility"
           description="Clear the path before you trip, and keep your legs strong."
-          artwork="/images/health-checks/mobility.webp"
+          artwork="/images/health-checks/mobility-standing.webp"
           onOpen={() => goTo('fall-prevention')}
         />
         {PREVENTION_CHECKS.map(({ id, title, description }) => (
