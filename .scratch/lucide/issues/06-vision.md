@@ -24,3 +24,12 @@ Spec: [../spec.md](../spec.md)
 - The calibration persists after a reload.
 - A full run sets the `vision` lever.
 - The simulator runs smoothly (24 frames per second or more) on a laptop webcam.
+
+## Comments
+
+**28 November 2026, done.** Merged into main from `issue-06-vision`; tests and build pass.
+
+- Letters are drawn in whole pixels. On coarse screens the lines near the threshold land at about 0.35 and 0.22 logMAR, so someone right at 5/10 can come out orange.
+- A perfect run takes up to 11 lines of 3 taps.
+- The call-to-action buttons open public alan.com pages (no deep links into the app).
+- Without a camera, a drawn room replaces the webcam. The real webcam frame rate is not measured: open the app with `?fps` on the demo laptop.
