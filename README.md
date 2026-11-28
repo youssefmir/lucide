@@ -11,6 +11,27 @@ Pages: [Qovery](https://www.qovery.com/events/ai-health-hack-2-paris) · [Luma](
 
 Source for the information below: the email "AI Health Hack 2: everything you need" from Louis Marie (Luma), received on 27 November.
 
+## Run locally
+
+Lucide needs Node 24 and npm.
+
+```bash
+npm install
+npm run dev      # the app on http://localhost:5173, the API server on :8080 behind Vite's proxy
+npm test         # unit tests (Vitest)
+npm run build    # type-check, then build the app into dist/
+npm start        # the server alone: serves dist/, /api/* and /healthz on $PORT (default 8080)
+```
+
+With Docker:
+
+```bash
+docker build -t lucide .
+docker run --rm -p 8080:8080 lucide
+```
+
+Hidden debug menu (jump to any section, reset the check-up): add `?debug` to the URL, tap the "Lucide" wordmark 5 times, or press Shift+D.
+
 ## Schedule
 
 | Time | Step |

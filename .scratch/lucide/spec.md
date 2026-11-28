@@ -63,8 +63,10 @@ Sleep is not one of the 14 levers. It appears on the watch screen as a side sign
 | 6 | Your result | the coloured circle and the 3 priority actions, written by Claude | |
 
 The demo members, from the Thryve data:
-- **U0211**, the default: a man aged 50 to 59 (Garmin), 3,372 steps a day on average.
-- **U0875**: a woman aged 50 to 59 (Fitbit), 3,796 steps a day, 6.1 h of sleep, 41 % short nights.
+- **Marc Dubois** (U0211), the default: a man aged 50 to 59 (Garmin), 3,372 steps a day on average.
+- **Claire Moreau** (U0875): a woman aged 50 to 59 (Fitbit), 3,796 steps a day, 6.1 h of sleep, 41 % short nights.
+
+The names are fictional. The app opens on a sign-in screen: one tap continues as Marc or Claire, or the visitor signs in or creates an account. Accounts stay in the browser (no backend), and a new account gets a Thryve watch profile picked from its email (`src/members.ts`). The UI shows names, never member ids.
 
 A hidden picker opens any of the 1,000 members: `?member=U0123` in the URL, or a long press on the member card.
 
@@ -112,7 +114,7 @@ Safe wordings: "Alan contracts include the 100 % Santé baskets" (not "contrats 
 
 ## Tech
 
-- **Frontend**: React 19, TypeScript, Vite, Tailwind 4, Vitest, npm, Node 24 (Pulsar's stack). Mobile first: a phone-width column centred on desktop. Charts in hand-written SVG.
+- **Frontend**: React 19, TypeScript, Vite, Tailwind 4, Vitest, npm, Node 24 (Pulsar's stack). One scrolling page, one section per screen, responsive (phone and desktop). Art direction: the style of rio.vignemale.com: white page, a grey rounded hero panel, Inter with tight-tracked weight-500 titles in two tones (a grey line, then a black one), light body text, mono uppercase section labels followed by a hairline, pill-shaped nav and controls, a black button with a white arrow square, no shadows or gradients. Shared pieces in `src/ui/`. Charts in hand-written SVG.
 - **Server**: Node 24 with Hono. It serves the built app and `/api/*`, and `/healthz` for Qovery. The port comes from `PORT` (default 8080).
 - **Watch data**: `scripts/build-watch-summary.ts` turns the local Thryve files (`data/thryve/`, from the release `thryve-data`) into `server/data/watch-summary.json`, which is committed. It holds weekly means, not the raw files. The code keeps Thryve's data type IDs (1000 Steps, 2000 SleepDuration, 3030 VO2max) so that the live Thryve API can replace the file.
 - **Deployment**: a Dockerfile at the root, deployed by Qovery from the private GitHub repository.
@@ -136,7 +138,7 @@ Safe wordings: "Alan contracts include the 100 % Santé baskets" (not "contrats 
 - Memory or cognitive tests.
 - Caregiver mode.
 - The live Thryve API (the code is ready for it).
-- Accounts and login.
+- Real accounts on a server. The demo sign-in keeps accounts in the browser.
 - Calibrated audiometry, a separate test for each ear.
 - The pitch, for now.
 
