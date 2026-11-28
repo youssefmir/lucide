@@ -37,11 +37,13 @@ function HealthCheckCard({ title, description, onOpen }: HealthCheckCardProps) {
       <button
         type="button"
         onClick={onOpen}
-        className="group flex h-full w-full flex-col items-start rounded-[24px] border border-line bg-white p-6 text-left transition-colors hover:border-ink focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ink"
+        className="group flex h-full w-full items-center justify-between gap-4 rounded-[20px] border border-line bg-white px-5 py-4 text-left transition-colors hover:border-ink focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ink"
       >
-        <span className="text-2xl font-medium tracking-[-0.03em]">{title}</span>
-        <span className="mt-2 text-[15px] leading-relaxed font-light text-muted">{description}</span>
-        <span className="mt-auto self-end pt-6"><ArrowDisc /></span>
+        <span className="flex flex-col gap-1">
+          <span className="text-lg font-medium tracking-[-0.02em]">{title}</span>
+          <span className="text-sm leading-snug font-light text-muted">{description}</span>
+        </span>
+        <ArrowDisc />
       </button>
     </li>
   )
@@ -56,8 +58,11 @@ export function TestsPage() {
       <h1 className="text-[32px] leading-[1.08] font-medium tracking-[-0.04em] sm:text-[44px]">What you can change</h1>
       <p className="mt-4 max-w-xl text-base text-muted">Each check looks at one thing you can act on and ends with one next step.</p>
       <AvatarHub />
-      <h2 className="mt-16 text-2xl font-medium tracking-[-0.03em]">All checks</h2>
-      <ul className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+      <div className="mt-16 mb-5 flex items-center gap-4">
+        <Label className="text-ink">Every check</Label>
+        <span className="h-px flex-1 bg-line" />
+      </div>
+      <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
         <HealthCheckCard
           title="Memory and senses"
           description="Keep hearing and seeing well, and act on the factors linked to dementia."
