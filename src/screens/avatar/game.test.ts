@@ -1,0 +1,95 @@
+import { describe, expect, it } from 'vitest'
+import { initialStatuses } from '../../levers'
+import { emptyLog, level, nextCheckin, recordProgress, streak, totalXp, XP_FIRST_CHECK, XP_MONTHLY_CHECKIN } from './progress'
+import { dailyQuest, formatSleep, type DayValue } from './quest'
+import { zoneState, zoneStates, ZONES } from './zones'
+
+const base = { statuses: initialStatuses(), results: { answers: {} } }
+
+describe('zones', () => {
+  it('covers every check once', () => {
+    expect(new Set(ZONES.map((z) => z.id)).size).toBe(ZONES.length)
+  })
+
+  it('starts with every zone to do', () => {
+    expect(Object.values(zoneStates(base)).every((s) => s === 'todo')).toBe(true)
+  })
+
+  it('reads the lever of a test, and the note of a check', () => {
+    expect(zoneState('hearing', { ...base, results: { answers: {}, hearingSrt: -6 }, statuses: { ...base.statuses, hearing: 'orange' } })).toBe('act')
+    expect(zoneState('vision', { ...base, results: { answers: {}, visionLogMar: 0 }, statuses: { ...base.statuses, vision: 'green' } })).toBe('done')
+    expect(zoneState('falls', { ...base, preventionNotes: { falls: { action: 'x', details: [], savedAt: 1 } } })).toBe('done')
+    expect(zoneState('heart', { ...base, preventionNotes: { pressure: { action: 'x', details: [], savedAt: 1, urgent: true } } })).toBe('act')
+    expect(zoneState('memory', { ...base, statuses: { ...base.statuses, smoking: 'green' } })).toBe('done')
+  })
+})
+
+describe('progress', () => {
+  const states = { ...zoneStates(base), hearing: 'act' as const, vision: 'done' as const }
+
+  it('gives the same points for a fine result and a result with a step to take', () => {
+    const log = recordProgress(emptyLog(), states, '2026-11-28')
+    expect(totalXp(log)).toBe(2 * XP_FIRST_CHECK + XP_MONTHLY_CHECKIN)
+    expect(log.firstDone).toEqual({ hearing: '2026-11-28', vision: '2026-11-28' })
+  })
+
+  it('counts each zone and each month once', () => {
+    const log = recordProgress(emptyLog(), states, '2026-11-28')
+    expect(recordProgress(log, states, '2026-11-29')).toBe(log)
+    expect(recordProgress(log, states, '2026-12-02').checkins).toEqual(['2026-11', '2026-12'])
+  })
+
+  it('keeps a streak of months in a row, and restarts it without penalty', () => {
+    const log = { firstDone: {}, checkins: ['2026-08', '2026-10', '2026-11'] }
+    expect(streak(log, '2026-11-28')).toBe(2)
+    expect(streak(log, '2026-12-05')).toBe(2)
+    expect(streak(log, '2027-02-01')).toBe(0)
+    expect(streak({ firstDone: {}, checkins: ['2026-12', '2027-01'] }, '2027-01-03')).toBe(2)
+  })
+
+  it('computes levels and the next check-in', () => {
+    expect(level(0)).toMatchObject({ level: 1, into: 0 })
+    expect(level(350)).toMatchObject({ level: 2, into: 50, toNext: 250 })
+    expect(nextCheckin('2026-12-15')).toBe('2027-01-01')
+  })
+})
+
+function days(from: string, values: [number, number?][]): DayValue[] {
+  const start = new Date(`${from}T12:00:00Z`).getTime()
+  return values.map(([steps, sleepMinutes], i) => ({
+    day: new Date(start + i * 86_400_000).toISOString().slice(0, 10),
+    steps,
+    sleepMinutes,
+  }))
+}
+
+describe('dailyQuest', () => {
+  const steady = (n: number, steps: number, sleep = 450) => Array.from({ length: n }, () => [steps, sleep] as [number, number])
+
+  it('never pushes after a short night: rest counts', () => {
+    const quest = dailyQuest(days('2026-09-01', [...steady(30, 8000), [8000, 340]]))
+    expect(quest.kind).toBe('rest')
+    expect(quest.why).toContain('5 h 40')
+  })
+
+  it('spots walking that slipped over weeks, and turns it into a quest', () => {
+    const quest = dailyQuest(days('2026-08-01', [...steady(56, 9000), ...steady(28, 6000)]))
+    expect(quest.kind).toBe('drift')
+    expect(quest.why).toContain('33 % less')
+  })
+
+  it('brings a low day back to the usual, and nudges a usual day a little', () => {
+    expect(dailyQuest(days('2026-10-01', [...steady(27, 7000), [4000, 450]]))).toMatchObject({ kind: 'walk', steps: 6900 })
+    expect(dailyQuest(days('2026-10-01', steady(28, 7000)))).toMatchObject({ kind: 'keep', steps: 7400 })
+  })
+
+  it('waits for two weeks of data', () => {
+    expect(dailyQuest(days('2026-11-01', steady(5, 7000))).kind).toBe('none')
+  })
+
+  it('works on weekly means too', () => {
+    const weeks = Array.from({ length: 12 }, (_, i) => ({ day: `2025-${String(1 + Math.floor(i / 4)).padStart(2, '0')}-0${1 + (i % 4)}`, steps: 5000, sleepMinutes: 420 }))
+    expect(dailyQuest(weeks, 'week').kind).toBe('keep')
+    expect(formatSleep(420)).toBe('7 h')
+  })
+})
