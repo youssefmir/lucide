@@ -30,7 +30,7 @@ Il y a donc **8 heures de développement**, pas 12.
 
 - **Claude sur Amazon Bedrock** : Claude Sonnet et Claude Haiku (les deux lisent les images), embeddings Amazon Titan. Budget de 150 $ par équipe, payé par Qovery (en demander plus à Romaric ou Morgan sur place). La clé de l'équipe marche aussi dans Claude Code.
 - **Déploiement sur Qovery** : un cluster Amazon EKS partagé, un projet par équipe. Qovery déploie depuis un dépôt GitHub, GitLab ou Bitbucket.
-- **Données Thryve** : un an de données synthétiques de montres connectées pour 1 000 utilisateurs (pas, sommeil, fréquence cardiaque, VO2max), avec un README. Le lien et le mot de passe sont dans le mail. Usage limité au hackathon : ne pas partager, ne pas publier, supprimer après l'événement. Ne pas les commiter. Essai gratuit de l'API Thryve : https://www.thryve.health/free-trial
+- **Données Thryve** : un an de données synthétiques de montres connectées pour 1 000 utilisateurs (pas, sommeil, fréquence cardiaque, VO2max), avec un README. Le lien et le mot de passe sont dans le mail. Le zip complet (274 Mo, trop gros pour le dépôt lui-même) est attaché à la release privée [`thryve-data`](https://github.com/nassim-arifette/alan-hackathon/releases/tag/thryve-data) : voir « Récupérer les données Thryve » plus bas. Usage limité au hackathon : garder le dépôt privé, ne pas copier les données ailleurs, les supprimer après l'événement. Essai gratuit de l'API Thryve : https://www.thryve.health/free-trial
 - **Wi-Fi** : `alan-guest`, mot de passe affiché dans la salle.
 - **Aide sur place** : Romaric et Morgan (Qovery), Daniel et John (Thryve), les organisateurs d'Alan. Questions de setup avant : Discord ou rphilogene@qovery.com.
 
@@ -38,7 +38,7 @@ Il y a donc **8 heures de développement**, pas 12.
 
 - [ ] Se connecter sur https://hackathon2026.qovery.com avec l'e-mail donné à Luma (ou GitHub), puis créer ou rejoindre l'équipe.
 - [ ] Lancer les commandes de setup de l'espace d'équipe (agent de code, CLI Qovery, skill Qovery).
-- [ ] Créer un dépôt GitHub pour ce dossier : Qovery déploie depuis là.
+- [x] Créer un dépôt GitHub pour ce dossier : Qovery déploie depuis là ([nassim-arifette/alan-hackathon](https://github.com/nassim-arifette/alan-hackathon), privé).
 
 ## À faire samedi matin
 
@@ -50,10 +50,20 @@ Il y a donc **8 heures de développement**, pas 12.
 ## Critères de l'édition précédente (avril 2026)
 
 Quatre critères notés sur 10 : potentiel business, impact santé, innovation, pitch.
-Il y avait aussi deux prix spéciaux, « Best Play » et « Best Precision ». Thryve était déjà dans le jury.
+Il y avait aussi deux prix spéciaux, « Best Play » et « Best Precision ». Thryve était déjà dans le jury. Les gagnants et leurs points communs sont dans [IDEES.md](IDEES.md).
 
 ## Dans ce dossier
 
 - [IDEES.md](IDEES.md) : toutes les idées étudiées, avec leur verdict.
 - [PLAN.md](PLAN.md) : le projet retenu, les modules, le planning et le pitch.
-- [docs/PAPIERS.md](docs/PAPIERS.md) : les méthodes et API pour le pouls et le regard.
+- [docs/FAITS.md](docs/FAITS.md) : les chiffres médicaux vérifiés, avec leurs sources.
+- [docs/THRYVE.md](docs/THRYVE.md) : ce que contient le jeu de données Thryve.
+- [docs/PAPIERS.md](docs/PAPIERS.md) : les méthodes et API pour le pouls et le regard (idée précédente).
+
+## Récupérer les données Thryve
+
+```
+gh release download thryve-data --repo nassim-arifette/alan-hackathon --dir data
+```
+
+Puis décompresser le zip dans `data/` et renommer le dossier `hackathon_thryve_wearable_data_1k` en `thryve`. Le dossier `data/` est ignoré par git.

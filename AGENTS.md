@@ -1,4 +1,4 @@
-# Hackathon Alan : contrôle technique du corps
+# Hackathon Alan : les sens contre la démence
 
 Projet pour l'AI Health Hack #2 (Alan x Qovery x AWS, 28 novembre 2026). Le contexte est dans
 `README.md`, les idées étudiées dans `IDEES.md`, le projet retenu dans `PLAN.md`.
@@ -13,6 +13,10 @@ Projet pour l'AI Health Hack #2 (Alan x Qovery x AWS, 28 novembre 2026). Le cont
   ne pas les reprendre telles quelles.
 - Ce n'est pas un dispositif médical : chaque résultat oriente vers un professionnel, jamais vers
   un diagnostic.
+- Chaque chiffre médical affiché ou dit au pitch doit être confirmé dans `docs/FAITS.md`.
+- Les données Thryve sont réservées au hackathon : le zip est dans la release privée `thryve-data`,
+  la copie locale `data/thryve/` est ignorée par git. Ne les copier nulle part ailleurs, et les
+  supprimer après l'événement.
 
 ## Agent skills
 

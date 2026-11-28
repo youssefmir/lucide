@@ -1,86 +1,79 @@
-# Le projet : le contrôle technique du corps
+# Le projet : les sens contre la démence
 
-> « Les astronautes passent un contrôle technique de leur corps tous les 30 jours. Toi, jamais. »
+> « 45 % des démences pourraient être évitées ou retardées. Les deux leviers les plus simples, l'audition et la vue, aucune montre ne les mesure. »
 
-**On repart de zéro** (décision du 27 novembre). **Pulsar** (`C:/Users/nassi/Desktop/Projets/Health-Monitoring-Software`), notre application NASA Space Apps 2026, sert de source d'idées et de modules à reprendre au cas par cas, pas de base de code. Pour chaque mesure, on réimplémente la méthode du papier d'origine : dans Pulsar, le pouls par caméra et le suivi du regard n'étaient pas assez fiables. Le principe : **on te teste → on te montre ton futur → on te dit quoi faire, et ce qui est remboursé.**
+Décidé le 28 novembre, à la place du contrôle technique du corps. Pourquoi ce choix : voir les gagnants d'avril et la série 7 dans [IDEES.md](IDEES.md). Le nom du produit reste à trouver.
 
-La nouveauté face aux applications existantes, c'est la chaîne complète : les simulateurs existants montrent une maladie générique, nous on montre *ta* vue dans 20 ans, à partir de *ton* test, et ça débouche sur un rendez-vous.
+## Le problème
 
-## Modules de Pulsar dont on peut s'inspirer
+- La *Lancet Commission* de 2024 compte 14 facteurs de risque modifiables, qui pèsent ensemble environ 45 % des démences.
+- La perte d'audition est, avec le LDL-cholestérol, le plus gros de ces facteurs (7 % chacun). La perte de vision non traitée pèse 2 %, l'inactivité physique 2 %.
+- Aucune montre ne mesure l'audition ni la vue. Un test au casque et un test à l'écran, si.
+- En France, les appareils auditifs et les lunettes du panier 100 % Santé sont pris en charge sans reste à charge avec une complémentaire responsable : l'action est concrète, et remboursée par Alan.
 
-Voir `src/selftests/catalog.ts` dans Pulsar. À refaire avec la méthode d'un papier : le pouls par caméra (`restingPulse`, `pulseRecovery`) et le suivi du regard (WebGazer).
+Ces chiffres sont en cours de vérification dans [docs/FAITS.md](docs/FAITS.md). On n'affiche aucun chiffre qui n'y soit pas confirmé.
 
-| Module | Identifiant |
-|---|---|
-| Pouls au repos par caméra (rPPG) | `restingPulse` |
-| Test de Ruffier (flexions + pouls) | `pulseRecovery` |
-| Fréquence respiratoire par caméra | `breathingRate` |
-| Netteté + grille d'Amsler | `vision` |
-| Chiffres dans le bruit | `hearing` |
-| Équilibre (caméra ou téléphone) | `balance` |
-| Se lever 5 fois de la chaise | `sitToStand` |
-| Dextérité | `dexterity` |
-| Réaction, cognition | `reaction`, `cognition` |
-| Suivi du regard | WebGazer (`src/app/webgazer.ts`) |
-| Corps 3D, organes, visage | `src/body/` |
-| Coach vocal et démonstrations 3D | `src/selftests/coach/` |
+## Le produit en une phrase
 
-## Contraintes connues depuis le mail du 27 novembre
+Un check-up de 5 minutes dans l'application Alan : ton audition au casque, ta vue à l'écran, ton activité vue par ta montre, puis les soins à faire et ce qu'Alan rembourse.
 
-- **8 heures de développement** : de 10h à 18h, fin des soumissions à 18h.
-- **Claude sur Bedrock** (Sonnet et Haiku, lecture d'images) avec 150 $ de budget, embeddings Titan.
-- **Déploiement sur Qovery**, cluster EKS partagé. Aucun GPU n'est annoncé : on abandonne SAM 3, SAM 3D Body et HeAR.
-- **Données Thryve** : un an de données de montres pour 1 000 utilisateurs (pas, sommeil, fréquence cardiaque, VO2max). Thryve est sur place et était dans le jury en avril.
+## Les 14 leviers, et comment on les renseigne
 
-## Comment on utilise ce qui est fourni
+| Levier (Lancet 2024) | Part | Comment on le renseigne |
+|---|---|---|
+| Perte d'audition | 7 % | test de chiffres dans le bruit au casque (Smits 2004, version française de Jansen 2010) |
+| Perte de vision non traitée | 2 % | acuité avec des E, écran calibré avec une carte bancaire |
+| Inactivité physique | 2 % | pas par jour sur un an (Thryve), comparés aux seuils de del Pozo Cruz (JAMA Neurology 2022) |
+| Les 11 autres | 34 % | questionnaire d'une minute : études, LDL, dépression, traumatisme crânien, diabète, tabac, tension, obésité, alcool, isolement, pollution |
 
-- **Claude (vision)** remplace SAM 3 pour l'audit anti-chute : il lit les photos d'un logement et liste les dangers. Il rédige aussi le bilan final et le parcours de soins à partir des scores.
-- **Thryve** fournit l'historique de montre du membre. Dans la démo, on choisit un des 1 000 utilisateurs synthétiques comme « le membre connecté » : son pouls au repos sur un an (presque tous), son sommeil, ses pas, et son VO2max (309 utilisateurs seulement). Le contrôle technique croise la mesure du jour par caméra avec cette tendance : « ton pouls au repos est monté de 6 bpm en trois mois, et le test d'aujourd'hui le confirme ».
-  - **Pas de percentiles sur la population** : le README du jeu de données dit que sa composition est fixée par construction et que les parts entre utilisateurs n'ont aucun sens.
-  - On ne refait pas un coach sur données de montre : c'était le thème saturé d'avril.
-  - Extrait dans `data/thryve/` (ignoré par git), sans le dossier `epoch/` (2,5 Go décompressé, le disque C: n'a que 2 Go libres).
-- **Qovery** : l'application déployée dès la première heure, avec une URL publique pour la démo.
-
-## À construire (8 heures)
-
-Par ordre de priorité. Les quatre premiers font la démo, le reste est du bonus.
-
-1. **Squelette + déploiement Qovery** : le parcours des stations, en ligne à 11h.
-2. **Station cœur** : pouls au repos (VitalLens ou Shen AI, voir `docs/PAPIERS.md`), croisé avec la tendance sur un an du membre Thryve.
-3. **Station vue + simulateur personnalisé** : grille d'Amsler et netteté, puis la webcam filtrée selon les résultats (shaders WebGL).
-4. **Bilan final** : âge santé, radar, et parcours de soins rédigé par Claude (quel spécialiste, ce qui est remboursé).
-5. **Station équilibre** : tenir sur une jambe et se lever de la chaise (MediaPipe).
-6. **Bougie / souffle** par le micro.
-7. **Audit anti-chute du logement** avec Claude vision.
-8. **Station audition** : chiffres dans le bruit, puis conversation rejouée selon le score.
-9. **Test des yeux** : anti-saccades avec SaccadeJS.
-10. **Ruffier** avec le doigt sur la caméra du téléphone, **tremblement** par l'accéléromètre.
+Le sommeil ne fait pas partie des 14 leviers : on peut l'afficher à part, comme signal complémentaire.
 
 ## Parcours de démo (3 minutes, avec un juge)
 
-| Station | Test | Moment « wow » |
-|---|---|---|
-| 1. Cœur | pouls par la webcam | la courbe en direct, puis la tendance de ta montre sur un an |
-| 2. Vue | Amsler + netteté | la salle filtrée comme avec un glaucome |
-| 3. Équilibre | sur une jambe | le squelette en direct |
-| Résultat | âge santé | le radar, les actions, ce qui est remboursé |
+1. **Accueil** : un cercle dont 45 % sont les 14 leviers, chacun à la taille de sa part. « Ces 45 % sont entre tes mains. »
+2. **Ta montre** (Thryve) : tes pas sur un an, avec les deux seuils de l'étude sur la démence. Le levier « inactivité » se colore.
+3. **Ton audition** : 2 minutes de chiffres dans le bruit au casque. Le levier « audition » se colore.
+4. **Le moment wow** : le juge entend la salle comme il l'entendrait dans 15 ans sans appareil (presbyacousie simulée d'après la norme ISO 7029), puis « avec appareil ».
+5. **Ta vue** : acuité à l'écran, puis la salle vue à travers une cataracte.
+6. **Ton parcours** : les leviers colorés, et le parcours rédigé par Claude : bilan chez l'ORL, appareils 100 % Santé, objectif de pas, ce qu'Alan rembourse.
 
-## Planning (équipe de 4)
+## Ce qu'on utilise de ce qui est fourni
 
-| Créneau | Toi | Personne 2 | Personne 3 | Personne 4 |
-|---|---|---|---|---|
-| 9h–10h | former l'équipe, récupérer la clé IA et l'invitation Qovery | relever les défis annexes | faire valider le récit par les médecins d'Alan | parler à Thryve du jeu de données |
-| 10h–11h | squelette de l'application | déploiement Qovery | maquette des écrans | chargement des données Thryve |
-| 11h–14h30 | station vue + simulateur | station cœur | bilan final + radar | tendances Thryve, parcours de soins avec Claude |
-| 14h30–16h30 | station équilibre | bougie ou audit du logement | intégration dans le bilan | contenu médical + sources |
-| 16h30–17h30 | **gel du code**, tout brancher, vidéo de secours | | | pitch |
-| 17h30–18h | soumission | | | répétition |
-| 18h15 | premier tour de pitchs | | | |
+- **Claude sur Bedrock** rédige le parcours. Les seuils et les règles de remboursement sont dans le code : Claude ne décide rien, il raconte (la recette de Coach Spark, 3e en avril).
+- **Thryve** : l'historique de montre du membre de démo (pas, sommeil). On garde les identifiants de types de l'API Thryve (1000 Steps, 2000 SleepDuration…) pour pouvoir brancher l'API réelle ensuite. Les données sont dans la release `thryve-data` (voir [README.md](README.md)).
+- **Qovery** : déploiement depuis ce dépôt GitHub, avec une URL publique pour la démo.
+- Les embeddings Titan ne servent pas.
+
+## Les limites de l'idée
+
+- Pas de pourcentage de risque individuel : les parts du Lancet sont des parts de population.
+- Le test d'audition n'est pas calibré (casque inconnu, chiffres en synthèse vocale) : le résultat est indicatif et oriente vers un ORL.
+- Le test de vue dépend de la distance à l'écran.
+- Le jeu de données Thryve est synthétique.
+
+## Questions à trancher (au gril)
+
+- Le nom du produit.
+- L'équipe, et qui fait quoi.
+- Audition : chiffres dans le bruit ou sons purs, et d'où viennent les enregistrements des chiffres.
+- Simulateur : micro en direct ou extrait enregistré, et le bruit de la salle pendant la démo.
+- Vue : quelle distance, quel écran, et la garde-t-on si on manque de temps.
+- Le membre de démo dans les données Thryve.
+- La pile technique : frontend, serveur, Bedrock, Docker pour Qovery.
+- Qui fait valider le récit par un médecin d'Alan.
+
+## Ordre de construction
+
+1. Le squelette déployé sur Qovery, avec les données Thryve chargées.
+2. Le test d'audition et le simulateur : le cœur de la démo.
+3. L'écran de la montre (Thryve).
+4. Le résultat : les 14 leviers et le parcours rédigé par Claude.
+5. Le test de vue et le simulateur.
+6. Le contenu médical sourcé, validé par un médecin d'Alan.
+7. La vidéo de secours, le pitch, la soumission.
 
 ## Garde-fous à dire dans le pitch
 
-- Présenter chaque résultat comme « voici pourquoi aller voir un spécialiste », jamais comme un diagnostic.
-- Pouls par caméra : la mesure la plus solide. Ne pas parler de tension ni d'hémoglobine.
-- Dire ce qui sort du navigateur : les images envoyées à l'API de pouls et à Claude.
-- Les données Thryve sont synthétiques : le dire, et ne jamais les publier ni les commiter.
-- Préparer une vidéo de secours pour chaque station : lumière de la salle, bruit, micro.
+- Un dépistage qui oriente vers un professionnel, jamais un diagnostic.
+- Le micro et la webcam restent dans le navigateur : seuls les scores partent vers Claude.
+- Les données de montre sont synthétiques (Thryve) : le dire.
