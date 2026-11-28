@@ -51,7 +51,7 @@ So there are **8 hours of development**, not 12.
 
 - **Claude on Amazon Bedrock**: Claude Sonnet and Claude Haiku (both can read images), Amazon Titan embeddings. A budget of $150 per team, paid by Qovery (ask Romaric or Morgan on site for more). The team key also works in Claude Code.
 - **Deployment on Qovery**: a shared Amazon EKS cluster, one project per team. Qovery deploys from a GitHub, GitLab or Bitbucket repository.
-- **Thryve data**: one year of synthetic smartwatch data for 1,000 users (steps, sleep, heart rate, VO2max), with a README. The link and the password are in the email. The full zip (274 MB, too big for the repository itself) is attached to the private release [`thryve-data`](https://github.com/nassim-arifette/alan-hackathon/releases/tag/thryve-data): see "Getting the Thryve data" below. Use is limited to the hackathon: keep the repository private, do not copy the data anywhere else, and delete it after the event. Free trial of the Thryve API: https://www.thryve.health/free-trial
+- **Thryve data**: one year of synthetic smartwatch data for 1,000 users (steps, sleep, heart rate, VO2max), with a README. The link and the password are in the email. The full zip (274 MB, too big for the repository itself) is attached to the draft release [`thryve-data`](https://github.com/nassim-arifette/alan-hackathon/releases/tag/thryve-data), visible to the team only: see "Getting the Thryve data" below. Use is limited to the hackathon: never commit the data or anything built from it, do not copy it anywhere else, and delete it after the event. Free trial of the Thryve API: https://www.thryve.health/free-trial
 - **Wi-Fi**: `alan-guest`, password shown in the room.
 - **Help on site**: Romaric and Morgan (Qovery), Daniel and John (Thryve), the Alan organizers. Setup questions beforehand: Discord or rphilogene@qovery.com.
 
@@ -91,4 +91,6 @@ There were also two special prizes, "Best Play" and "Best Precision". Thryve was
 gh release download thryve-data --repo nassim-arifette/alan-hackathon --dir data
 ```
 
-Then unzip the file into `data/` and rename the folder `hackathon_thryve_wearable_data_1k` to `thryve`. The `data/` folder is ignored by git.
+Then unzip the file into `data/` and rename the folder `hackathon_thryve_wearable_data_1k` to `thryve`, and run `npm run data` to build `server/data/watch-summary.json`. Both are ignored by git: the repository is public, so no Thryve file or summary is ever committed.
+
+Without the data, `node scripts/watch/build-deploy-demo.ts` writes the same file with two made-up demo members (the deployed image does this).
