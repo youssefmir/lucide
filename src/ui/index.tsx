@@ -3,7 +3,7 @@
 // mono uppercase labels, hairline rules, pill-shaped controls, no shadows.
 
 import type { ButtonHTMLAttributes, CSSProperties, ReactNode } from 'react'
-import { SCREEN_IDS, type ScreenId } from '../navigation'
+import { SCREEN_IDS, useNavigation, type ScreenId } from '../navigation'
 import type { LeverStatus } from '../levers'
 
 export function cx(...classes: Array<string | false | null | undefined>): string {
@@ -127,6 +127,7 @@ export function Screen({
   footer?: ReactNode
 }) {
   const index = SCREEN_IDS.indexOf(id)
+  const { openTests } = useNavigation()
   // The hero waits a little longer, so the page has time to settle on first load.
   const start = index === 0 ? 120 : 60
   const heading = (
@@ -185,29 +186,29 @@ export function Screen({
     )
   }
 
+  // A test page looks like an app, not like the landing page: a white sheet on the grey page, a
+  // compact title, and the actions in a bar fixed to the bottom of the screen.
   return (
-    <section id={id} className="pt-16 pb-8 sm:pt-24">
-      <div {...reveal()} className="mb-12 flex items-center gap-4">
+    <section id={id} className="mx-auto w-full max-w-5xl pt-6 pb-36 sm:pt-10">
+      <div className="rounded-[28px] border border-line bg-white p-5 sm:p-10">
         <Label className="text-ink">{SECTION_LABELS[id]}</Label>
-        <span className="h-px flex-1 bg-line" />
-      </div>
-      <div className="flex flex-col gap-10 px-0 sm:px-6">
-        <div className="grid gap-6 lg:grid-cols-[1fr_22rem] lg:items-end">
-          {/* One screen per page now, so its title is the page's h1. */}
-          <h1 className={cx(titleClass, 'text-4xl leading-[1.08] sm:text-[54px]')}>{heading}</h1>
-          {lede && (
-            <p {...reveal(start + 260)} className={cx(ledeClass, 'text-base lg:pb-2')}>
-              {lede}
-            </p>
-          )}
-        </div>
-        {/* Cards and numbered rows inside arrive on their own (see Card, NumberedItem). */}
-        {children && <div className="flex flex-col gap-4">{children}</div>}
-        {footer && (
-          <footer {...reveal()} className="flex flex-wrap items-center gap-3">
-            {footer}
-          </footer>
+        {/* One screen per page, so its title is the page's h1. */}
+        <h1 className={cx(titleClass, 'mt-4 text-[32px] leading-[1.08] sm:text-[44px]')}>{heading}</h1>
+        {lede && (
+          <p {...reveal(start + 260)} className={cx(ledeClass, 'mt-4 max-w-2xl text-base')}>
+            {lede}
+          </p>
         )}
+        {/* Cards and numbered rows inside arrive on their own (see Card, NumberedItem). */}
+        {children && <div className="mt-8 flex flex-col gap-4">{children}</div>}
+      </div>
+      <div className="fixed inset-x-0 bottom-0 z-20 border-t border-line bg-white/90 backdrop-blur">
+        <div className="mx-auto flex max-w-5xl flex-wrap items-center justify-between gap-3 px-4 py-3 sm:px-6">
+          <Button variant="link" onClick={openTests}>
+            ← All tests
+          </Button>
+          {footer && <div className="flex flex-wrap items-center gap-3">{footer}</div>}
+        </div>
       </div>
     </section>
   )
