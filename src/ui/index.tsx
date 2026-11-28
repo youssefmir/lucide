@@ -2,7 +2,7 @@
 // The look: white page, Inter at weight 500 with tight tracking for titles, light body text,
 // mono uppercase labels, hairline rules, pill-shaped controls, no shadows.
 
-import type { ButtonHTMLAttributes, ReactNode } from 'react'
+import type { ButtonHTMLAttributes, CSSProperties, ReactNode } from 'react'
 import { SCREEN_IDS, type ScreenId } from '../navigation'
 import type { LeverStatus } from '../levers'
 
@@ -86,7 +86,7 @@ export function NumberedItem({ n, title, children }: { n: number; title: ReactNo
  * It should show what Lucide is for: people in their fifties or sixties, outdoors, together.
  * Pick a photo whose subject is on the right half: the left half fades behind the text.
  */
-export const HERO_IMAGE: string | null = null
+export const HERO_IMAGE: string | null = '/images/hero.webp'
 
 const titleClass = 'font-medium tracking-[-0.04em] text-balance'
 const ledeClass = 'max-w-xl text-lg leading-relaxed font-light tracking-[0.02em] text-muted'
@@ -124,20 +124,13 @@ export function Screen({
     return (
       <section
         id={id}
-        className="-mx-3 rounded-[24px] bg-page bg-cover bg-bottom px-6 pt-32 pb-14 sm:-mx-4 sm:px-14 sm:pt-56 sm:pb-20"
-        style={
-          HERO_IMAGE
-            ? {
-                // As on rio.vignemale.com: the photo shows on the right and at the bottom,
-                // and fades into the grey page behind the text on the left.
-                backgroundImage: [
-                  'linear-gradient(to right, var(--color-page) 30%, transparent 65%)',
-                  'linear-gradient(to bottom, var(--color-page) 15%, transparent 55%)',
-                  `url(${HERO_IMAGE})`,
-                ].join(', '),
-              }
-            : undefined
-        }
+        className={cx(
+          '-mx-3 overflow-hidden rounded-[24px] bg-page px-6 pt-32 sm:-mx-4 sm:px-14 sm:pt-56',
+          HERO_IMAGE ? 'hero-photo pb-0 md:pb-20' : 'pb-14 sm:pb-20',
+        )}
+        // On a wide screen the photo fills the hero, as on rio.vignemale.com, and fades into the
+        // grey page behind the text (see .hero-photo in index.css). On a phone it sits under the text.
+        style={HERO_IMAGE ? ({ '--hero-image': `url(${HERO_IMAGE})` } as CSSProperties) : undefined}
       >
         <div className="flex max-w-3xl flex-col gap-8">
           <h1 className={cx(titleClass, 'text-5xl leading-[1.02] sm:text-[70px]')}>{heading}</h1>
@@ -145,6 +138,13 @@ export function Screen({
           {children}
           {footer && <footer className="flex flex-wrap items-center gap-3">{footer}</footer>}
         </div>
+        {HERO_IMAGE && (
+          <img
+            src={HERO_IMAGE}
+            alt=""
+            className="-mx-6 mt-10 aspect-[4/3] w-[calc(100%+3rem)] max-w-none object-cover object-[75%_center] sm:-mx-14 sm:w-[calc(100%+7rem)] md:hidden"
+          />
+        )}
       </section>
     )
   }

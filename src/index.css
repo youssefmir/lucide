@@ -36,3 +36,12 @@ body {
   margin: 0;
   font-family: var(--font-sans);
 }
+
+/* The hero photo on wide screens: it fills the panel and fades into the grey behind the text. */
+@media (min-width: 48rem) {
+  .hero-photo {
+    background-image: linear-gradient(to right, var(--color-page) 20%, transparent 55%), var(--hero-image);
+    background-size: cover;
+    background-position: 70% bottom;
+  }
+}
