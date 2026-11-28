@@ -34,6 +34,18 @@ export interface CheckupResults {
   toneAge?: number
   /** FINDRISC points of the in-app type 2 diabetes check (Assurance Maladie's 8 items). */
   findriscScore?: number
+  /** Five chair rises with arms crossed, in seconds, from the falls check. */
+  chairRiseSeconds?: number
+  /** The member started the chair rises and could not do five. */
+  chairRiseUnfinished?: boolean
+  /** The chair rises were counted by the camera. */
+  chairRiseCamera?: boolean
+  /** Timed Up and Go, in seconds, from the falls check. */
+  tugSeconds?: number
+  /** Falls in the past year, from the falls check. */
+  fallsPastYear?: 'none' | 'once' | 'repeated'
+  /** A broken bone after a minor fall or bump, from the falls check. */
+  lowImpactFracture?: boolean
 }
 
 export interface CheckupState {

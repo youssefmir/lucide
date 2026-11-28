@@ -80,8 +80,13 @@ export function zoneState(id: ZoneId, { statuses, results, preventionNotes: note
       const states = [fromNote(notes?.sleep), fromNote(notes?.sleepBreathing)]
       return states.includes('act') ? 'act' : states.includes('done') ? 'done' : 'todo'
     }
-    case 'falls':
-      return fromNote(notes?.falls)
+    case 'falls': {
+      // The falls check keeps its answers in the results; a saved note can still ask for a step.
+      const note = fromNote(notes?.falls)
+      if (results.fallsPastYear === 'repeated' || results.lowImpactFracture || results.chairRiseUnfinished) return 'act'
+      const did = results.chairRiseSeconds !== undefined || results.fallsPastYear !== undefined
+      return note === 'act' ? 'act' : did ? 'done' : note
+    }
   }
 }
 

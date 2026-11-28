@@ -22,6 +22,13 @@ describe('zones', () => {
     expect(zoneState('heart', { ...base, preventionNotes: { pressure: { action: 'x', details: [], savedAt: 1, urgent: true } } })).toBe('act')
     expect(zoneState('memory', { ...base, statuses: { ...base.statuses, smoking: 'green' } })).toBe('done')
   })
+
+  it('lights the leg bones from the falls check itself', () => {
+    expect(zoneState('falls', { ...base, results: { answers: {}, chairRiseSeconds: 9.4 } })).toBe('done')
+    expect(zoneState('falls', { ...base, results: { answers: {}, chairRiseSeconds: 9.4, fallsPastYear: 'repeated' } })).toBe('act')
+    expect(zoneState('falls', { ...base, results: { answers: {}, chairRiseUnfinished: true } })).toBe('act')
+    expect(zoneState('falls', { ...base, results: { answers: {}, fallsPastYear: 'none' }, preventionNotes: { falls: { action: 'x', details: [], savedAt: 1, urgent: true } } })).toBe('act')
+  })
 })
 
 describe('progress', () => {
