@@ -14,6 +14,9 @@ export default defineConfig({
     },
   },
   test: {
+    // The hearing simulator fits its filter bank by least squares: a few seconds per test, longer
+    // when every test file runs in parallel.
+    testTimeout: 20_000,
     include: ['src/**/*.test.{ts,tsx}', 'server/**/*.test.ts', 'scripts/**/*.test.ts'],
   },
 })

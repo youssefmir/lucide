@@ -2,6 +2,7 @@
 // sleep as a side signal. Data from GET /api/members/:id (server/routes/members.ts).
 
 import { useEffect, useState } from 'react'
+import { DEMO_MEMBERS } from '../../members'
 import type { MemberDetail } from '../../../server/data/watch-summary.types'
 import { useNavigation } from '../../navigation'
 import { useCheckup } from '../../state/CheckupContext'
@@ -100,7 +101,8 @@ function Connection({ member, onLongPress }: { member: MemberDetail | null; onLo
         </span>
       </Chip>
       {member && <Chip>{COPY.member(member)}</Chip>}
-      {member && <Chip>{member.id}</Chip>}
+      {/* The demo members have names (spec): show the raw id only for the others. */}
+      {member && !DEMO_MEMBERS.some((d) => d.memberId === member.id) && <Chip>{member.id}</Chip>}
     </div>
   )
 }

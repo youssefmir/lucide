@@ -22,3 +22,12 @@ Spec: [../spec.md](../spec.md)
 - With a key, Claude writes the plan. Without one, the fallback shows the same structure.
 - The prompt builder and the fallback have unit tests.
 - Claude receives only scores and answers: no audio, no video.
+
+## Comments
+
+**28 November 2026, done**, with issue 09.
+
+- The gateway speaks the Anthropic Messages API: `POST $ANTHROPIC_BASE_URL/v1/messages` with `x-api-key`. `claude-sonnet` is Claude Sonnet on Bedrock (EU). The gateway rejects a forced `tool_choice`, so the call uses `auto` with a `write_plan` tool.
+- About 5 to 6 s and $0.02 per plan, cached per check-up. Past 40 calls in 10 minutes, the template takes over.
+- Every field Claude writes is checked: a figure that isn't in the facts, or wording like "your risk" or "prevents dementia", sends the field back to the template. Button labels and lever order come from the code.
+- Local runs: `server/index.ts` lets the project's `.env` win for the three gateway keys, because Claude Code's shell sets `ANTHROPIC_BASE_URL` and `--env-file` never overrides it. Checked: a real plan comes back with `source: "claude"`.

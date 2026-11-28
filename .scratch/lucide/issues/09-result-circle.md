@@ -25,3 +25,7 @@ Spec: [../spec.md](../spec.md)
 ## Notes
 
 Load the `dataviz` skill before drawing the circle.
+
+## Comments
+
+**28 November 2026, done**, with issue 10. Merged into main from `issue-09-10-result-pathway` (built in the home repo's worktree). The small grey circle (`MiniLeverCircle`) now sits on the landing page, under "How it works".

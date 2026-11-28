@@ -3,6 +3,7 @@
 import { useNavigation } from '../../navigation'
 import { Button, Label, NumberedItem, Screen, reveal } from '../../ui'
 import { SwapWords } from '../../ui/SwapWords'
+import { MiniLeverCircle } from '../result'
 
 /** What Lucide checks, in turn, in the hero title. The last one is what screen readers hear. */
 const CHECKS = ['your hearing.', 'your vision.', 'the rest.'] as const
@@ -40,7 +41,13 @@ export default function WelcomeScreen() {
                 One plan you can book.
               </span>
             </h2>
-            <div {...reveal(300)}>{start}</div>
+            <div {...reveal(300)} className="flex items-center gap-5">
+              <MiniLeverCircle className="shrink-0" />
+              <p className="max-w-56 text-[15px] leading-relaxed font-light text-muted">
+                45 % of dementia cases worldwide are linked to these 14 levers.
+              </p>
+            </div>
+            <div {...reveal(420)}>{start}</div>
           </div>
           <ol>
             <NumberedItem n={1} title="Check what your watch can't">
