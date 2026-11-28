@@ -620,3 +620,15 @@ Sleep duration has no comparison: the wearable source found (Jonasdottir 2021) s
 > **Say**: "Falls are the most common cause of head injuries (CDC), and head injury is one of the 14 dementia risk factors (Lancet 2024)."
 >
 > **Avoid**: "Preventing falls prevents dementia", or saying the Lancet Commission recommends fall prevention.
+
+---
+
+## 18. Breathing rate at rest (Confirmed from search excerpts)
+
+- [StatPearls, Vital Sign Assessment (NCBI Bookshelf)](https://www.ncbi.nlm.nih.gov/books/NBK537306/): a resting adult usually breathes **12 to 20 times a minute**. Other references give narrower ranges (Harvard Health: 12 to 16), so Lucide shows 12 to 20 as "the usual range at rest", never as a diagnosis.
+- The camera method: Wang W, den Brinker AC. [Algorithmic principles of camera-based respiratory motion extraction](https://pubmed.ncbi.nlm.nih.gov/35255488/). *Physiol. Meas.* 43(4), 2022, doi:10.1088/1361-6579/ac5b49. Chest motion from optical flow; on a programmable phantom, the recommended method reached a mean absolute error of **2.1 breaths a minute** in daylight (4.4 at night). Lucide's code comes from Pulsar (`src/screens/prevention/breathing/`), which implements it with extra checks: both chest halves must agree, and the head must not be the source of the rhythm.
+- Without a camera, the member counts their breaths for 30 seconds and Lucide doubles the count, as nurses do.
+
+> **Say**: "Lucide reads your breathing rate from the webcam, from the movement of your chest, with a published method. Adults at rest usually breathe 12 to 20 times a minute."
+>
+> **Avoid**: calling it a medical measurement, or saying a rate outside the range means an illness.
