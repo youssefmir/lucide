@@ -23,6 +23,7 @@ type Storage = Pick<globalThis.Storage, 'getItem' | 'setItem' | 'removeItem'>
 
 export const ACCOUNTS_KEY = 'lucide.accounts.v1'
 export const SESSION_KEY = 'lucide.session.v1'
+export const GUEST_USER: User = { name: 'Guest', email: '', memberId: 'guest', demo: false }
 
 function browserStorage(): Storage | undefined {
   try {

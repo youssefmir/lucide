@@ -8,9 +8,9 @@
     "node": ">=24"
   },
   "scripts": {
-    "dev": "concurrently -k -n server,web -c blue,green \"tsx watch server/index.ts\" \"vite\"",
+    "dev": "concurrently -k -n server,web -c blue,green \"node --watch server/index.ts --port 8787\" \"vite\"",
     "dev:web": "vite",
-    "dev:server": "tsx watch server/index.ts",
+    "dev:server": "node --watch server/index.ts --port 8787",
     "build": "tsc --noEmit && vite build",
     "data": "node scripts/watch/build-watch-summary.ts",
     "start": "tsx server/index.ts",

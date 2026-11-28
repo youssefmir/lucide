@@ -4,7 +4,7 @@ Status: ready-for-human
 Blocked by: 11, 12
 Spec: [../spec.md](../spec.md)
 
-Placeholder: the pitch comes later.
+A draft script, the lines to keep exactly and the likely jury questions are in `docs/PITCH.md`.
 
 ## What to do, when the time comes
 

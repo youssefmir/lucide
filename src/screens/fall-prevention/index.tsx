@@ -1,13 +1,18 @@
-import { useEffect, useRef, useState, type ChangeEvent } from 'react'
+import { useEffect, useId, useRef, useState, type ChangeEvent } from 'react'
 import { useNavigation } from '../../navigation'
 import { useCheckup } from '../../state/CheckupContext'
 import { Button, Card, Screen } from '../../ui'
+import { AlanLinks, ALAN_MO, ALAN_PHYSIO } from '../../ui/alan'
+import { AddToSummary } from '../../ui/AddToSummary'
 import { downloadText } from '../../ui/download'
-import { GP_GUIDE } from '../prevention/shared'
-import { EXAMPLES, HAZARD_GUIDANCE, PHOTO_HAZARD_TYPES, type Hazard, type Room, type ScanResponse } from './hazards'
+import { EXAMPLES, HAZARD_GUIDANCE, PHOTO_HAZARD_TYPES, PHOTO_LABELS, type Hazard, type Room, type ScanResponse } from './hazards'
 import { MobilityCheck } from './MobilityCheck'
+import { HomeFollowUp } from './HomeFollowUp'
 
 const FALL_ADVICE = 'Tell your GP about the falls and ask for a fall assessment.'
+const BONE_ADVICE = 'Tell your GP about the fracture. Ask whether a bone health assessment is appropriate.'
+const BONE_SOURCE = 'https://pubmed.ncbi.nlm.nih.gov/29254858/'
+const EXAMPLE_AFTER = '/images/fall-prevention-hallway-after.webp'
 const SOURCE = 'https://www.ameli.fr/assure/sante/bons-gestes/seniors/prevenir-chutes-personnes-agees'
 const SUPPORTED_TYPES = ['image/jpeg', 'image/png', 'image/webp']
 
@@ -21,12 +26,14 @@ const SCAN_MESSAGES: Record<Phase, string> = {
   failed: 'The photo check did not finish. Try another photo, or check your passage by hand.',
 }
 
-function ChecklistItem({ type, active, onChange }: {
+function ChecklistItem({ type, number, active, onChange }: {
   type: HazardType
+  number?: number
   active: boolean
   onChange: () => void
 }) {
-  const { label, action } = HAZARD_GUIDANCE[type]
+  const descriptionId = useId()
+  const { label, why, action } = HAZARD_GUIDANCE[type]
   return (
     <label className="flex cursor-pointer items-start gap-3 rounded-xl border border-line bg-white p-3">
       <input
@@ -35,10 +42,17 @@ function ChecklistItem({ type, active, onChange }: {
         onChange={onChange}
         className="mt-0.5 size-5 shrink-0 accent-ink"
         aria-label={label}
+        aria-describedby={descriptionId}
       />
-      <span>
-        <span className="block font-medium">{label}</span>
-        <span className="block text-sm text-muted">{action}</span>
+      <span className="space-y-1">
+        <span className="flex items-center gap-2 font-medium">
+          {number !== undefined && <span aria-hidden className="grid size-5 shrink-0 place-items-center rounded-full bg-ink text-xs text-white">{number}</span>}
+          {label}
+        </span>
+        <span id={descriptionId} className="block space-y-1 text-sm">
+          <span className="block text-muted">{why}</span>
+          <span className="block">{action}</span>
+        </span>
       </span>
     </label>
   )
@@ -81,9 +95,19 @@ function RoomPhoto({ src, alt, example, hazards, confirmed }: {
             />
           ))}
         </svg>
+        {hazards.map(({ type, box }, index) => (
+          <span
+            key={type}
+            aria-hidden
+            style={{ left: `${Math.min(box.xmin * 100, 72)}%`, top: `${Math.min(box.ymin * 100, 88)}%` }}
+            className="pointer-events-none absolute whitespace-nowrap rounded-full bg-ink px-2 py-1 text-[11px] leading-tight font-medium text-white shadow-sm sm:text-xs"
+          >
+            {index + 1} {PHOTO_LABELS[type]}
+          </span>
+        ))}
       </div>
       <figcaption className="mt-2 text-sm text-muted">
-        {example ? 'Example photo with marked obstacles.' : 'The boxes show objects to verify in person.'}
+        {example ? 'Match each label to the explanation beside the photo.' : 'The photo checker suggests objects. Confirm which ones are in your path.'}
       </figcaption>
     </figure>
   )
@@ -91,15 +115,19 @@ function RoomPhoto({ src, alt, example, hazards, confirmed }: {
 
 function FallPreventionCheck() {
   const { goTo } = useNavigation()
-  const { results } = useCheckup()
+  const { results, memberId } = useCheckup()
   const [room, setRoom] = useState<Room>('Hallway')
   const [photoUrl, setPhotoUrl] = useState<string>()
+  const [photoFile, setPhotoFile] = useState<File>()
+  const [before, setBefore] = useState<{ url: string; file: File }>()
+  const [showExampleAfter, setShowExampleAfter] = useState(false)
   const [hazards, setHazards] = useState<Hazard[]>([])
   const [phase, setPhase] = useState<Phase>('complete')
   const [fileError, setFileError] = useState('')
   const [confirmed, setConfirmed] = useState<Set<HazardType>>(() => new Set())
   const [repeatedFalls, setRepeatedFalls] = useState<boolean>()
-  const [mobilitySeconds, setMobilitySeconds] = useState<number>()
+  const [fracture, setFracture] = useState<boolean>()
+  const [mobilityTimes, setMobilityTimes] = useState<Partial<Record<'walk' | 'chair', number>>>({})
   const filePicker = useRef<HTMLInputElement>(null)
   const stopScan = useRef<() => void>(() => {})
 
@@ -107,6 +135,9 @@ function FallPreventionCheck() {
   useEffect(() => () => {
     if (photoUrl) URL.revokeObjectURL(photoUrl)
   }, [photoUrl])
+  useEffect(() => () => {
+    if (before) URL.revokeObjectURL(before.url)
+  }, [before])
 
   const example = !photoUrl
   const examplePhoto = EXAMPLES[room]
@@ -116,7 +147,9 @@ function FallPreventionCheck() {
   const busy = phase === 'loading' || phase === 'scanning'
   const actions: string[] = Array.from(confirmed, (type) => HAZARD_GUIDANCE[type].action)
   if (repeatedFalls) actions.push(FALL_ADVICE)
-  if (mobilitySeconds !== undefined) actions.push(`Timed Up and Go · ${mobilitySeconds.toFixed(1)} seconds`)
+  if (fracture) actions.push(BONE_ADVICE)
+  if (mobilityTimes.walk !== undefined) actions.push(`Timed Up and Go · ${mobilityTimes.walk.toFixed(1)} seconds`)
+  if (mobilityTimes.chair !== undefined) actions.push(`Five chair rises · ${mobilityTimes.chair.toFixed(1)} seconds`)
 
   function toggle(type: HazardType) {
     setConfirmed((previous) => {
@@ -133,6 +166,9 @@ function FallPreventionCheck() {
     setRoom(nextRoom)
     setPhase('complete')
     setPhotoUrl(undefined)
+    setPhotoFile(undefined)
+    setBefore(undefined)
+    setShowExampleAfter(false)
     setFileError('')
     setConfirmed(new Set())
   }
@@ -148,6 +184,7 @@ function FallPreventionCheck() {
 
     stopScan.current()
     setPhotoUrl(URL.createObjectURL(photo))
+    setPhotoFile(photo)
     setFileError('')
     setConfirmed(new Set())
     setHazards([])
@@ -190,6 +227,7 @@ function FallPreventionCheck() {
       id="fall-prevention"
       title="Prevent falls at home."
       lede="Choose a photo of a path you use often. Keep the floor in view, or ask someone to take a photo for you."
+      footer={<Button variant="secondary" onClick={() => goTo('result')}>My summary</Button>}
     >
       <Card className="grid gap-6 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
         <div className="min-w-0">
@@ -228,6 +266,18 @@ function FallPreventionCheck() {
             <Button onClick={() => filePicker.current?.click()}>Choose a photo</Button>
           </div>
           <p className="text-sm text-muted">Your photo stays in this browser.</p>
+          {example && room === 'Hallway' && (
+            <Button variant="secondary" onClick={() => setShowExampleAfter((open) => !open)}>
+              {showExampleAfter ? 'Hide the after photo' : 'See the hallway after changes'}
+            </Button>
+          )}
+          {photoFile && (
+            <div className="flex flex-wrap gap-3">
+              {!before && <Button variant="secondary" onClick={() => setBefore({ url: URL.createObjectURL(photoFile), file: photoFile })}>Set as before photo</Button>}
+              {before && <Button variant="link" onClick={() => setBefore(undefined)}>Clear comparison</Button>}
+            </div>
+          )}
+          {before && before.file === photoFile && <p className="text-sm">After making a change, choose another photo of the same path.</p>}
           <a className="self-start text-sm underline underline-offset-4" href="#mobility-check">Go to the mobility test</a>
           {fileError && <p role="alert" className="text-sm">{fileError}</p>}
           <div aria-live="polite">
@@ -238,9 +288,10 @@ function FallPreventionCheck() {
           </div>
           {visibleHazards.length > 0 && (
             <fieldset className="space-y-2">
-              <legend className="mb-2 font-medium">Which objects get in your way?</legend>
-              {visibleHazards.map(({ type }) => (
-                <ChecklistItem key={type} type={type} active={confirmed.has(type)} onChange={() => toggle(type)} />
+              <legend className="mb-2 font-medium">What the photo checker found</legend>
+              <p className="text-sm text-muted">Tick the objects that get in your way.</p>
+              {visibleHazards.map(({ type }, index) => (
+                <ChecklistItem key={type} type={type} number={index + 1} active={confirmed.has(type)} onChange={() => toggle(type)} />
               ))}
             </fieldset>
           )}
@@ -257,7 +308,25 @@ function FallPreventionCheck() {
         </div>
       </Card>
 
-      <MobilityCheck seconds={mobilitySeconds} onResult={setMobilitySeconds} />
+      {(example && room === 'Hallway' && showExampleAfter || before && photoUrl && before.file !== photoFile) && (
+        <Card className="space-y-3">
+          <h3 className="text-xl font-medium">{example ? 'Compare the example hallway' : 'Compare your photos'}</h3>
+          <div className="grid gap-4 sm:grid-cols-2">
+            {[
+              ['Before', example ? EXAMPLES.Hallway.src : before?.url],
+              ['After', example ? EXAMPLE_AFTER : photoUrl],
+            ].map(([label, src]) => <figure key={label}>
+              <img alt={`${label} photo of the walking path`} src={src} className="aspect-[4/3] w-full rounded-xl bg-white object-contain" />
+              <figcaption className="mt-1">{label}</figcaption>
+            </figure>)}
+          </div>
+          {example && <p className="text-sm text-muted">Illustrated example. The rug, cable and box have been removed.</p>}
+        </Card>
+      )}
+
+      <HomeFollowUp memberId={memberId} room={example ? room + ' example' : 'My room'} selected={confirmed} />
+
+      <MobilityCheck times={mobilityTimes} onResult={(test, seconds) => setMobilityTimes((prev) => ({ ...prev, [test]: seconds }))} />
 
       <div className="grid gap-4 lg:grid-cols-2">
         <Card>
@@ -290,12 +359,17 @@ function FallPreventionCheck() {
               ))}
             </div>
           </fieldset>
-          {repeatedFalls && (
-            <p className="mt-2">
-              {FALL_ADVICE}{' '}
-              <a className="underline underline-offset-4" href={GP_GUIDE}>How to find a GP in Alan</a>
-            </p>
-          )}
+          <fieldset className="mt-5">
+            <legend className="mb-2 font-medium">Have you broken a bone after a minor bump or a fall from standing height?</legend>
+            <div className="flex flex-wrap gap-5">
+              {[true, false].map((answer) => <label key={String(answer)} className="flex min-h-10 cursor-pointer items-center gap-2">
+                <input type="radio" name="low-impact-fracture" className="size-5 accent-ink" checked={fracture === answer}
+                  onChange={() => setFracture(answer)} />
+                {answer ? 'Yes' : 'No'}
+              </label>)}
+            </div>
+          </fieldset>
+          {fracture && <a className="text-sm underline underline-offset-4" href={BONE_SOURCE}>Evidence on fracture prevention</a>}
         </Card>
 
         <Card>
@@ -308,7 +382,13 @@ function FallPreventionCheck() {
             <p className="text-sm text-muted">Tick any items that apply to add them here.</p>
           )}
           {actions.length > 0 && (
-            <Button variant="secondary" className="mt-4" onClick={downloadChecklist}>Download checklist</Button>
+            <div className="mt-4 flex flex-wrap gap-3">
+              <AddToSummary topic="falls" note={{
+                action: repeatedFalls ? FALL_ADVICE : fracture ? BONE_ADVICE : 'Review the checklist with your helper, GP or physiotherapist.',
+                details: actions,
+              }} />
+              <Button variant="link" onClick={downloadChecklist}>Download checklist</Button>
+            </div>
           )}
           <h4 className="mt-5 font-medium">Vision and walking</h4>
           <p className="mt-1 text-sm text-muted">
@@ -324,6 +404,19 @@ function FallPreventionCheck() {
           </div>
         </Card>
       </div>
+      <Card className="space-y-3">
+        <h3 className="text-xl font-medium">Continue with Alan</h3>
+        {repeatedFalls && <p>{FALL_ADVICE}</p>}
+        {fracture && <p>{BONE_ADVICE}</p>}
+        {repeatedFalls || fracture ? (
+          <AlanLinks guide={ALAN_MO} label="Mo and the Alan Clinic" />
+        ) : (
+          <>
+            <p>If balance or walking is getting harder, Alan Map can help you find a physiotherapist and see the expected reimbursement.</p>
+            <AlanLinks guide={ALAN_PHYSIO} label="Finding a physiotherapist with Alan" />
+          </>
+        )}
+      </Card>
       <a className="self-start text-sm text-muted underline underline-offset-4" href={SOURCE}>
         Home safety advice from Assurance Maladie
       </a>

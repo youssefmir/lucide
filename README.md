@@ -17,10 +17,10 @@ Lucide needs Node 24 and npm.
 
 ```bash
 npm install
-npm run dev      # the app on http://localhost:5173, the API server on :8080 behind Vite's proxy
+npm run dev      # the app on http://localhost:5173, the API server on :8787 behind Vite's proxy
 npm test         # unit tests (Vitest)
 npm run build    # type-check, then build the app into dist/
-npm start        # the server alone: serves dist/, /api/* and /healthz on $PORT (default 8080)
+npm start        # the server alone: serves dist/, /api/* and /healthz on $PORT (default 8787 locally; the Docker image sets 8080)
 ```
 
 With Docker:
@@ -82,6 +82,7 @@ There were also two special prizes, "Best Play" and "Best Precision". Thryve was
 - [IDEES.md](IDEES.md) (history, kept in French): all the ideas we looked at, with their verdict.
 - [PLAN.md](PLAN.md) (history, kept in French): the chosen project, the modules, the schedule and the pitch.
 - [docs/THRYVE.md](docs/THRYVE.md) (history, kept in French): what the Thryve dataset contains.
+- [docs/PREVENTION-INTEGRATION.md](docs/PREVENTION-INTEGRATION.md): guest journeys, Alan links and optional Thryve staging setup.
 - [docs/PAPIERS.md](docs/PAPIERS.md) (history, kept in French): the methods and APIs for pulse and gaze tracking (previous idea).
 
 ## Getting the Thryve data

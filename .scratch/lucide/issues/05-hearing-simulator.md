@@ -24,3 +24,11 @@ The wow moment: the judge, wearing headphones, hears a dinner as the member woul
 - The slider clearly muffles the clip, and the toggle brings it back.
 - Live mic mode works with wired headphones in Chrome.
 - The filter gains have a unit test against the ISO formula.
+
+## Comments
+
+**28 November 2026, done.** Merged into main from `issue-05-hearing-simulator`; tests and build pass. `uv run scripts/audio-restaurant/build_restaurant.py` rebuilds the clip: two edge-tts voices (Ava, Andrew) over babble made of 12 more voices, synthetic cutlery and reverb.
+
+- Filter bank: a low shelf at 125 Hz, peaking filters from 250 Hz to 8 kHz, a high shelf at 3 kHz; gains fitted by least squares. In Chrome it matches the ISO targets within 0.35 dB.
+- "With hearing aids" gives back 80 % of the simulated loss: a demo choice; the screen only says "Hearing aids give back much of it".
+- **Still to do before the demo**: listen to the clip, and try the live mic with wired headphones.

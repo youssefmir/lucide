@@ -1,12 +1,44 @@
 export const HAZARD_GUIDANCE = {
-  rug: { label: 'Rug or mat', action: 'Remove a loose rug or replace it with a non-slip mat.' },
-  cable: { label: 'Cable on the floor', action: 'Route the cable along the baseboard and secure it with a cable cover.' },
-  object: { label: 'Object on the floor', action: 'Move it out of the walking path.' },
-  shoes: { label: 'Shoes or slippers in the way', action: 'Keep shoes and slippers to one side of the walking path.' },
-  lighting: { label: 'Hard to see at night', action: 'Add a light along the route you use at night.' },
-  slippery: { label: 'Slippery floor', action: 'Ask someone to help you secure a non-slip surface.' },
-  bathGrip: { label: 'Slippery shower or bath', action: 'Use a non-slip surface in the shower or bath.' },
-  bathSupport: { label: 'Hard to step in or out', action: 'Ask someone to fit a grab bar by the shower or bath.' },
+  rug: {
+    label: 'Rug or mat',
+    why: 'A loose mat can slide. A raised edge can catch your foot or walking aid.',
+    action: 'Remove a loose rug or replace it with a non-slip mat.',
+  },
+  cable: {
+    label: 'Cable on the floor',
+    why: 'A cable across the path can catch a foot or a walking-aid wheel.',
+    action: 'Route the cable along the baseboard and secure it with a cable cover.',
+  },
+  object: {
+    label: 'Object on the floor',
+    why: 'A box or other object can narrow the path and make you step around it.',
+    action: 'Move it out of the walking path.',
+  },
+  shoes: {
+    label: 'Shoes or slippers in the way',
+    why: 'Shoes left where you walk can catch your foot, especially in low light.',
+    action: 'Keep shoes and slippers to one side of the walking path.',
+  },
+  lighting: {
+    label: 'Hard to see at night',
+    why: 'In low light, it is easier to miss an obstacle or step.',
+    action: 'Add a light along the route you use at night.',
+  },
+  slippery: {
+    label: 'Slippery floor',
+    why: 'Your foot or a walking-aid tip can slide on a smooth or wet floor.',
+    action: 'Ask someone to help you secure a non-slip surface.',
+  },
+  bathGrip: {
+    label: 'Slippery shower or bath',
+    why: 'Wet surfaces can make your feet slip as you step in or out.',
+    action: 'Use a non-slip surface in the shower or bath.',
+  },
+  bathSupport: {
+    label: 'Hard to step in or out',
+    why: 'Stepping over the edge of a bath or shower can be harder without a stable handhold.',
+    action: 'Ask someone to fit a grab bar by the shower or bath.',
+  },
 } as const
 
 const OBJECT_QUERIES = [
@@ -29,6 +61,13 @@ export interface Detection {
   label: string
   score: number
   box: Box
+}
+
+export const PHOTO_LABELS: Record<PhotoHazard, string> = {
+  rug: 'Mat',
+  cable: 'Cable',
+  object: 'Box',
+  shoes: 'Shoes',
 }
 
 export interface Hazard {

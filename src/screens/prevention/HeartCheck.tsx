@@ -1,6 +1,7 @@
 import { useState, type FormEvent } from 'react'
 import { useCheckup } from '../../state/CheckupContext'
 import { Button, Card } from '../../ui'
+import { AddToSummary } from '../../ui/AddToSummary'
 import { downloadText } from '../../ui/download'
 import { choiceOf, leverStatus } from '../questionnaire/rules'
 import { HOME_PRESSURE_KEYS, pressureFollowUp, readHomePressure, validPressure, type HomePressure } from './rules'
@@ -120,7 +121,14 @@ export function HeartCheck() {
         {saved && (
           <>
             <PressureSummary pressure={saved} />
-            <Button variant="secondary" onClick={() => exportPressure(saved)}>Download summary</Button>
+            <div className="flex flex-wrap gap-3">
+              <AddToSummary topic="pressure" note={{
+                action: FOLLOW_UP[pressureFollowUp(saved)],
+                details: [`Home average reported by the member · ${saved.systolic}/${saved.diastolic} mmHg`],
+                ...(pressureFollowUp(saved) === 'urgent' && { urgent: true }),
+              }} />
+              <Button variant="link" onClick={() => exportPressure(saved)}>Download blood pressure summary</Button>
+            </div>
           </>
         )}
         {showSample && <PressureSummary pressure={SAMPLE} sample />}

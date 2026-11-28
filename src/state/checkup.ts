@@ -3,6 +3,8 @@
 
 import { initialStatuses, isLeverId, type LeverId, type LeverStatus, type LeverStatuses } from '../levers'
 
+import { loadPreventionNotes, type PreventionNote, type PreventionNotes, type PreventionTopic } from './preventionNotes'
+
 export const DEFAULT_MEMBER_ID = 'U0211'
 
 /** A questionnaire answer: a one-tap choice, or a number (PHQ-2 item score, height, weight). */
@@ -30,6 +32,7 @@ export interface CheckupState {
   memberId: string
   statuses: LeverStatuses
   results: CheckupResults
+  preventionNotes?: PreventionNotes
 }
 
 export function initialCheckup(memberId = DEFAULT_MEMBER_ID): CheckupState {
@@ -61,10 +64,12 @@ export function loadCheckup(storage: Storage | undefined = browserStorage()): Ch
     for (const [id, status] of Object.entries(saved.statuses ?? {})) {
       if (isLeverId(id) && STATUSES.includes(status as LeverStatus)) statuses[id] = status as LeverStatus
     }
+    const preventionNotes = loadPreventionNotes(saved.preventionNotes)
     return {
       memberId: typeof saved.memberId === 'string' && saved.memberId ? saved.memberId : fresh.memberId,
       statuses,
       results: { ...saved.results, answers: { ...saved.results?.answers } },
+      ...(preventionNotes && { preventionNotes }),
     }
   } catch {
     return fresh
@@ -103,6 +108,15 @@ export function withResults(state: CheckupState, results: Partial<Omit<CheckupRe
 
 export function withAnswers(state: CheckupState, answers: Record<string, Answer>): CheckupState {
   return { ...state, results: { ...state.results, answers: { ...state.results.answers, ...answers } } }
+}
+
+export function withPreventionNote(
+  state: CheckupState, topic: PreventionTopic, note: PreventionNote | null, savedAt: number,
+): CheckupState {
+  const preventionNotes = { ...state.preventionNotes }
+  if (note) preventionNotes[topic] = { ...note, savedAt }
+  else delete preventionNotes[topic]
+  return { ...state, preventionNotes }
 }
 
 /** Switching member starts a new check-up: the levers belong to the previous member. */

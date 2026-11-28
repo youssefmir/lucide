@@ -47,7 +47,7 @@ export function VisionResult({
           with you after the exam.
         </NumberedItem>
         <NumberedItem n={2} title="Your glasses are €0 at Alan Shop.">
-          Alan contracts include the 100&nbsp;% Santé baskets, France&apos;s zero out-of-pocket scheme, so class A
+          Alan contracts include the 100&nbsp;% Santé baskets (France&apos;s zero out-of-pocket scheme), so class A
           glasses cost you nothing. You can renew them every 2 years. Alan Shop has more than 100 frames in the app,
           most of them €0 with lenses. You need a valid prescription.
         </NumberedItem>

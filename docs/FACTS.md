@@ -543,7 +543,7 @@ The 24-hour values are 99th percentiles: 3 to 4 days above them per year are all
 ## 13. Questionnaire thresholds (standard definitions, not re-read for this file)
 
 - **Obesity**: a body mass index of 30 or more (WHO definition).
-- **Depression**: a PHQ-2 score of 3 or more (two questions scored 0 to 3) is the usual cut-off for a positive screen. Kroenke K, Spitzer RL, Williams JBW. "The Patient Health Questionnaire-2: validity of a two-item depression screener". *Medical Care* 2003;41(11):1284–1292.
+- **Depression**: a PHQ-2 score of 3 or more (two questions scored 0 to 3) is the usual cut-off for a positive screen. Kroenke K, Spitzer RL, Williams JBW. "The Patient Health Questionnaire-2: validity of a two-item depression screener". *Medical Care* 2003;41(11):1284–1292. https://pubmed.ncbi.nlm.nih.gov/14583691/
 
 These thresholds sit in the code; the app does not show them as figures.
 

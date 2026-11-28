@@ -2,17 +2,29 @@
 // The look: white page, Inter at weight 500 with tight tracking for titles, light body text,
 // mono uppercase labels, hairline rules, pill-shaped controls, no shadows.
 
-import type { ButtonHTMLAttributes, ReactNode } from 'react'
-import { SCREEN_IDS, type ScreenId } from '../navigation'
+import type { ButtonHTMLAttributes, CSSProperties, ReactNode } from 'react'
+import { SCREEN_IDS, useNavigation, type ScreenId } from '../navigation'
 import type { LeverStatus } from '../levers'
 
 export function cx(...classes: Array<string | false | null | undefined>): string {
   return classes.filter(Boolean).join(' ')
 }
 
+/**
+ * Props that make an element arrive out of a blur when it scrolls into view (see index.css).
+ * `ms` delays it, to stagger the lines of a title or the rows of a list.
+ */
+export function reveal(ms = 0): { 'data-reveal': ''; style: CSSProperties } {
+  return { 'data-reveal': '', style: { '--reveal-delay': `${ms}ms` } as CSSProperties }
+}
+
 /** A light grey panel with a hairline border. */
 export function Card({ children, className }: { children: ReactNode; className?: string }) {
-  return <div className={cx('rounded-[20px] border border-line bg-panel p-6', className)}>{children}</div>
+  return (
+    <div {...reveal()} className={cx('rounded-[20px] border border-line bg-panel p-6', className)}>
+      {children}
+    </div>
+  )
 }
 
 /** A small mono uppercase label: "01 / HEARING". */
@@ -50,7 +62,7 @@ export function Button({ variant = 'primary', plain, className, children, ...pro
       type="button"
       {...props}
       className={cx(
-        'inline-flex items-center gap-3 text-base transition-colors disabled:opacity-40',
+        'group inline-flex items-center gap-3 text-base transition-colors disabled:opacity-40',
         'focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ink',
         variant === 'primary' && cx('h-13 rounded-xl bg-ink pr-6 text-white hover:bg-ink/85', plain ? 'pl-6' : 'pl-1'),
         variant === 'secondary' && 'h-13 rounded-full border border-line bg-pill px-6 hover:border-ink',
@@ -60,7 +72,9 @@ export function Button({ variant = 'primary', plain, className, children, ...pro
     >
       {variant === 'primary' && !plain && (
         <span className="grid size-11 place-items-center rounded-[10px] bg-white text-ink">
-          <Arrow />
+          <span className="transition-transform duration-300 ease-out group-hover:translate-x-0.5">
+            <Arrow />
+          </span>
         </span>
       )}
       {children}
@@ -71,7 +85,7 @@ export function Button({ variant = 'primary', plain, className, children, ...pro
 /** A numbered row: "01  Title / text", between hairlines. */
 export function NumberedItem({ n, title, children }: { n: number; title: ReactNode; children?: ReactNode }) {
   return (
-    <li className="grid grid-cols-[2.5rem_1fr] border-t border-line py-6 last:border-b">
+    <li {...reveal((n - 1) * 90)} className="grid grid-cols-[2.5rem_1fr] border-t border-line py-6 last:border-b">
       <Label className="pt-1.5">{String(n).padStart(2, '0')}</Label>
       <div>
         <p className="text-xl font-medium tracking-[-0.02em]">{title}</p>
@@ -84,15 +98,8 @@ export function NumberedItem({ n, title, children }: { n: number; title: ReactNo
 export function HeroPicture({ className, imageClassName }: { className?: string; imageClassName?: string }) {
   return (
     <picture className={className}>
-      <source media="(width < 64rem)" srcSet="/images/hero-mobile.webp" />
-      <img
-        src="/images/hero.webp"
-        alt=""
-        width={1672}
-        height={941}
-        fetchPriority="high"
-        className={imageClassName}
-      />
+      <source media="(width < 48rem)" srcSet="/images/hero-mobile.webp" />
+      <img src="/images/hero.webp" alt="" width={1672} height={941} fetchPriority="high" className={imageClassName} />
     </picture>
   )
 }
@@ -122,43 +129,72 @@ export function Screen({
   footer?: ReactNode
 }) {
   const index = SCREEN_IDS.indexOf(id)
+  const { openTests, goTo } = useNavigation()
+  const prevention = id === 'prevention' || id === 'fall-prevention'
+  // The hero waits a little longer, so the page has time to settle on first load.
+  const start = index === 0 ? 120 : 60
   const heading = (
     <>
-      {quiet && <span className="block text-quiet">{quiet}</span>}
-      <span className="block">{title}</span>
+      {quiet && (
+        <span {...reveal(start)} className="block text-quiet">
+          {quiet}
+        </span>
+      )}
+      <span {...reveal(start + 120)} className="block">
+        {title}
+      </span>
     </>
   )
 
   if (index === 0) {
     return (
-      <section id={id} className="-mx-3 grid overflow-hidden rounded-[24px] bg-page sm:-mx-4 lg:min-h-[38rem]">
-        <div className="relative z-1 flex flex-col justify-center gap-5 px-6 pt-23 pb-7 sm:px-12 lg:col-start-1 lg:row-start-1 lg:w-[52%] lg:gap-8 lg:pt-28 lg:pb-18 xl:px-14">
+      <section id={id} className="relative -mx-3 overflow-hidden rounded-[24px] bg-page px-6 pt-24 sm:-mx-4 sm:px-14 md:min-h-[42rem] md:pt-36 md:pb-20">
+        <div className="relative z-10 flex max-w-3xl flex-col gap-6 md:max-w-[min(48rem,58%)] md:gap-8">
           <h1 className={cx(titleClass, 'text-[clamp(2.5rem,5vw,4.5rem)] leading-[1.04]')}>{heading}</h1>
-          {lede && <p className={cx(ledeClass, 'text-base lg:text-lg')}>{lede}</p>}
+          {lede && (
+            <p {...reveal(start + 260)} className={cx(ledeClass, 'text-base lg:text-lg')}>
+              {lede}
+            </p>
+          )}
           {children}
-          {footer && <footer className="flex flex-wrap items-center gap-3">{footer}</footer>}
+          {footer && (
+            <footer {...reveal(start + 380)} className="flex flex-wrap items-center gap-3">
+              {footer}
+            </footer>
+          )}
         </div>
+        <div aria-hidden className="hero-veil pointer-events-none absolute inset-0 z-[1] hidden md:block" />
         <HeroPicture
-          className="welcome-photo relative block lg:col-start-1 lg:row-start-1 lg:w-[57%] lg:justify-self-end"
-          imageClassName="block aspect-video w-full object-cover object-[center_58%] lg:absolute lg:inset-0 lg:aspect-auto lg:h-full lg:object-right"
+          className="hero-bg pointer-events-none relative -mx-6 mt-2 block h-72 select-none sm:-mx-14 sm:h-96 md:absolute md:inset-0 md:z-0 md:m-0 md:h-full"
+          imageClassName="block h-full w-full object-cover object-[50%_65%] md:object-[50%_100%]"
         />
       </section>
     )
   }
 
+  // A test page looks like an app, not like the landing page: a white sheet on the grey page, a
+  // compact title, and the actions in a bar fixed to the bottom of the screen.
   return (
-    <section id={id} className="pt-16 pb-8 sm:pt-24">
-      <div className="mb-12 flex items-center gap-4">
+    <section id={id} className="mx-auto w-full max-w-5xl pt-6 pb-36 sm:pt-10">
+      <div className="rounded-[28px] border border-line bg-white p-5 sm:p-10">
         <Label className="text-ink">{SECTION_LABELS[id]}</Label>
-        <span className="h-px flex-1 bg-line" />
+        {/* One screen per page, so its title is the page's h1. */}
+        <h1 className={cx(titleClass, 'mt-4 text-[32px] leading-[1.08] sm:text-[44px]')}>{heading}</h1>
+        {lede && (
+          <p {...reveal(start + 260)} className={cx(ledeClass, 'mt-4 max-w-2xl text-base')}>
+            {lede}
+          </p>
+        )}
+        {/* Cards and numbered rows inside arrive on their own (see Card, NumberedItem). */}
+        {children && <div className="mt-8 flex flex-col gap-4">{children}</div>}
       </div>
-      <div className="flex flex-col gap-10 px-0 sm:px-6">
-        <div className="grid gap-6 lg:grid-cols-[1fr_22rem] lg:items-end">
-          <h2 className={cx(titleClass, 'text-4xl leading-[1.08] sm:text-[54px]')}>{heading}</h2>
-          {lede && <p className={cx(ledeClass, 'text-base lg:pb-2')}>{lede}</p>}
+      <div className="fixed inset-x-0 bottom-0 z-20 border-t border-line bg-white/90 backdrop-blur">
+        <div className="mx-auto flex max-w-5xl flex-wrap items-center justify-between gap-3 px-4 py-3 sm:px-6">
+          <Button variant="link" onClick={prevention ? () => goTo(id === 'prevention' ? 'welcome' : 'prevention') : openTests}>
+            {id === 'prevention' ? '← Home' : id === 'fall-prevention' ? '← Health checks' : '← All tests'}
+          </Button>
+          {footer && <div className="flex flex-wrap items-center gap-3">{footer}</div>}
         </div>
-        {children && <div className="flex flex-col gap-4">{children}</div>}
-        {footer && <footer className="flex flex-wrap items-center gap-3">{footer}</footer>}
       </div>
     </section>
   )

@@ -4,6 +4,7 @@
 //   const { memberId, statuses, results, setStatus, setResults, setAnswers, reset } = useCheckup()
 
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react'
+import type { PreventionNote, PreventionTopic } from './preventionNotes'
 import type { LeverId, LeverStatus, LeverStatuses } from '../levers'
 import {
   initialCheckup,
@@ -11,6 +12,7 @@ import {
   saveCheckup,
   withAnswers,
   withMember,
+  withPreventionNote,
   withResults,
   withStatus,
   withStatuses,
@@ -25,6 +27,7 @@ export interface Checkup extends CheckupState {
   setStatuses: (statuses: Partial<LeverStatuses>) => void
   setResults: (results: Partial<Omit<CheckupResults, 'answers'>>) => void
   setAnswers: (answers: Record<string, Answer>) => void
+  setPreventionNote: (topic: PreventionTopic, note: PreventionNote | null) => void
   /** Starts the check-up again for the same member. */
   reset: () => void
 }
@@ -46,11 +49,15 @@ export function CheckupProvider({ children, initial }: { children: ReactNode; in
     [],
   )
   const setAnswers = useCallback((answers: Record<string, Answer>) => setState((s) => withAnswers(s, answers)), [])
+  const setPreventionNote = useCallback((topic: PreventionTopic, note: PreventionNote | null) => {
+    const savedAt = Date.now()
+    setState((state) => withPreventionNote(state, topic, note, savedAt))
+  }, [])
   const reset = useCallback(() => setState((s) => initialCheckup(s.memberId)), [])
 
   const value = useMemo<Checkup>(
-    () => ({ ...state, setMember, setStatus, setStatuses, setResults, setAnswers, reset }),
-    [state, setMember, setStatus, setStatuses, setResults, setAnswers, reset],
+    () => ({ ...state, setMember, setStatus, setStatuses, setResults, setAnswers, setPreventionNote, reset }),
+    [state, setMember, setStatus, setStatuses, setResults, setAnswers, setPreventionNote, reset],
   )
 
   return <CheckupContext.Provider value={value}>{children}</CheckupContext.Provider>

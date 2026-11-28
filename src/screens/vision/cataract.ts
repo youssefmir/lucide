@@ -30,6 +30,35 @@ export interface Severity {
 
 export const CATARACT: Severity = { blurPx: 2.4, tint: 0.55, contrast: 0.72, glare: 0.6 }
 const CLEAR: Severity = { blurPx: 0, tint: 0, contrast: 1, glare: 0 }
+/** The furthest stage the simulator shows. */
+const ADVANCED: Severity = { blurPx: 4, tint: 0.9, contrast: 0.58, glare: 0.9 }
+
+/** The three stages the member can pick, as a share of the advanced look. */
+export const STAGES = [
+  { id: 'early', label: 'Early', level: 0.35 },
+  { id: 'moderate', label: 'Moderate', level: 0.6 },
+  { id: 'advanced', label: 'Advanced', level: 1 },
+] as const
+
+export type StageId = (typeof STAGES)[number]['id']
+
+/** The cataract at a level from 0 (clear) to 1 (advanced), every setting in proportion. */
+export function severityAt(level: number): Severity {
+  const t = Math.min(1, Math.max(0, level))
+  const mix = (a: number, b: number) => round(a + (b - a) * t)
+  return {
+    blurPx: mix(CLEAR.blurPx, ADVANCED.blurPx),
+    tint: mix(CLEAR.tint, ADVANCED.tint),
+    contrast: mix(CLEAR.contrast, ADVANCED.contrast),
+    glare: mix(CLEAR.glare, ADVANCED.glare),
+  }
+}
+
+/** Slow, then fast, then slow: the pace of the sweep that removes the cataract. */
+export function easeInOut(t: number): number {
+  const x = Math.min(1, Math.max(0, t))
+  return x < 0.5 ? 2 * x * x : 1 - (-2 * x + 2) ** 2 / 2
+}
 
 /**
  * Keeps only the highlights for the bloom: brightness(0.55) then contrast(12) sends every channel

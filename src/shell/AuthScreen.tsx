@@ -21,7 +21,7 @@ function Field({ label, ...props }: InputHTMLAttributes<HTMLInputElement> & { la
 }
 
 export function AuthScreen() {
-  const { signIn, signUp, signInAsDemo } = useAuth()
+  const { signIn, signUp, signInAsDemo, continueAsGuest } = useAuth()
   const [mode, setMode] = useState<Mode>('sign-in')
   const [error, setError] = useState<string | null>(null)
   const [busy, setBusy] = useState(false)
@@ -62,6 +62,8 @@ export function AuthScreen() {
             className="block overflow-hidden rounded-2xl lg:hidden"
             imageClassName="block aspect-[2/1] w-full object-cover object-[center_58%]"
           />
+
+          <Button className="self-start" onClick={continueAsGuest}>Continue as guest</Button>
 
           <section className="flex flex-col gap-3" aria-label="Demo members">
             <Label>Try it with a demo member</Label>
@@ -121,7 +123,7 @@ export function AuthScreen() {
         </div>
 
         <p className="text-xs font-light text-muted">
-          Demo build: accounts stay in this browser and nothing is sent to a server.
+          Guest and demo profiles are kept in this browser.
         </p>
       </main>
 

@@ -56,7 +56,7 @@ export const PHQ2_OPTIONS: readonly { value: Phq2Item; label: string }[] = [
 
 export const SKIP_LABEL = "I'd rather not say"
 
-const ASK_FOR_A_BLOOD_TEST = 'Not sure? Ask for a blood test in a video consultation at Alan Clinic.'
+const ASK_FOR_A_BLOOD_TEST = 'Not sure? Book a video consultation at Alan Clinic and ask for a blood test.'
 
 export const CARDS: readonly Card[] = [
   {
@@ -93,8 +93,8 @@ export const CARDS: readonly Card[] = [
       { key: 'down', text: 'Feeling down, depressed, or hopeless' },
     ],
     linkedTo: 'depression',
-    why: 'Doctors use these two questions, the PHQ-2. Depression can be treated.',
-    fix: 'Thank you for telling us. A psychologist can help, and you can reach one through Alan Clinic.',
+    why: 'Doctors ask these two questions, called the PHQ-2.',
+    fix: 'Thank you for telling us. You can talk to a psychologist through Alan Clinic.',
   },
   {
     kind: 'yesno',
@@ -135,13 +135,13 @@ export const CARDS: readonly Card[] = [
     question: 'What are your height and weight?',
     linkedTo: 'obesity',
     why: 'We work out your BMI on this device.',
-    fix: "A dietitian can help you make a plan. Ask Mo, Alan's assistant, to find one.",
+    fix: "A dietitian can help you make a plan. Chat with one in the nutrition space of the Alan app.",
   },
   {
     kind: 'yesno',
     lever: 'alcohol',
-    question: 'Do you have more than 2 or 3 drinks a day, on average?',
-    note: "That's more than 21 UK units a week.",
+    question: 'Do you drink more than 21 UK units of alcohol a week?',
+    note: "That's 3 units a day, or 168 g of pure alcohol a week.",
     linkedTo: 'excessive alcohol',
     why: "It's the Lancet Commission's threshold for drinking too much.",
     fix: 'Talk to your GP about cutting down. Alan Clinic can see you by video.',

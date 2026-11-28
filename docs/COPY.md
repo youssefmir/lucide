@@ -63,3 +63,7 @@ From the humanizer skill, the tells we see most in product copy:
 3. Each result names the doctor to see and what Alan covers.
 4. Sentences under 25 words, buttons of 2 or 3 words.
 5. The humanizer pass is done.
+
+## Disclaimers
+
+None in the UI: no "not a diagnosis" or "not a medical device" lines. Decided with the user on 28 November 2026; say it out loud at the pitch if the jury asks.

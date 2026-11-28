@@ -1,11 +1,13 @@
 import { useState } from 'react'
 import { useCheckup } from '../../state/CheckupContext'
 import { Card } from '../../ui'
+import { AddToSummary } from '../../ui/AddToSummary'
 import { choiceOf, unroundedBmi } from '../questionnaire/rules'
 import { bmiPoints, diabetesBand, diabetesFields, diabetesScore, DIABETES_FIELDS, type DiabetesAnswers } from './rules'
 import { CareNote, fieldClass } from './shared'
 
 const SOURCE = 'https://www.ameli.fr/assure/evaluez-votre-risque-de-diabete'
+const FOLLOW_UP = 'Show this result to your GP. They can advise whether a fasting blood glucose test is appropriate.'
 const BMI_GUIDE = 'https://www.ameli.fr/assure/sante/themes/surpoids-obesite-adulte/calcul-imc-bilan-medical'
 
 export function DiabetesCheck() {
@@ -79,9 +81,12 @@ export function DiabetesCheck() {
         ) : (
           <CareNote>
             <p className="font-medium">FINDRISC result · {diabetesBand(score)} ({score} points)</p>
-            <p>Show this result to your GP. They can advise whether a fasting blood glucose test is appropriate.</p>
+            <p>{FOLLOW_UP}</p>
           </CareNote>
         )}
+        {score !== undefined && <AddToSummary topic="diabetes" note={{
+          action: FOLLOW_UP, details: [`FINDRISC from reported answers · ${diabetesBand(score)} (${score} points)`],
+        }} />}
         <a className="inline-block text-sm underline underline-offset-4" href={SOURCE}>FINDRISC from Assurance Maladie</a>
       </div>
     </div>

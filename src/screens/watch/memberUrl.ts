@@ -13,11 +13,11 @@ const savedAtLoad = typeof window === 'undefined' ? null : loadCheckup()
 let applied = false
 
 /** Opens the member of ?member= once per page load, after the sign-in has set its own member. */
-export function useMemberFromUrl(): void {
+export function useMemberFromUrl(enabled = true): void {
   const { setMember, setStatuses, setResults, setAnswers } = useCheckup()
 
   useEffect(() => {
-    if (applied) return
+    if (!enabled || applied) return
     const id = memberFromSearch(window.location.search)
     if (!id) return
     // A timeout runs after every effect of this render, the sign-in's included.
@@ -33,7 +33,7 @@ export function useMemberFromUrl(): void {
       }
     }, 0)
     return () => window.clearTimeout(timer)
-  }, [setMember, setStatuses, setResults, setAnswers])
+  }, [enabled, setMember, setStatuses, setResults, setAnswers])
 }
 
 function replaceSearch(search: string): void {

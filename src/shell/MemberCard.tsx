@@ -16,10 +16,11 @@ export function MemberCard() {
   const [picking, setPicking] = useState(false)
   const ref = useRef<HTMLDivElement>(null)
   const { handlers, consumeLongPress } = useLongPress(() => {
+    if (!user?.demo) return
     setOpen(false)
     setPicking(true)
   })
-  useMemberFromUrl()
+  useMemberFromUrl(!!user?.demo)
 
   useEffect(() => {
     if (!open) return
@@ -29,7 +30,7 @@ export function MemberCard() {
   }, [open])
 
   if (!user) return null
-  const device = DEMO_MEMBERS.find((m) => m.memberId === user.memberId)?.device
+  const device = user.demo ? DEMO_MEMBERS.find((m) => m.memberId === user.memberId)?.device : undefined
   // The picker can open another member's watch data than the account's own.
   const viewing = memberId !== user.memberId ? memberId : null
 
@@ -45,20 +46,20 @@ export function MemberCard() {
         <span className="grid size-8 place-items-center rounded-full bg-page text-xs font-medium">{initials(user.name)}</span>
         <span className="font-medium">{firstName(user.name)}</span>
         {viewing && <span className="font-mono text-xs text-muted">{viewing}</span>}
-        <span className="hidden items-center gap-1.5 text-muted sm:flex">
+        {user.demo && <span className="hidden items-center gap-1.5 text-muted sm:flex">
           <span aria-hidden className="size-1.5 rounded-full bg-lever-green" />
-          Watch connected via Thryve
-        </span>
+          Thryve demo data
+        </span>}
       </button>
       {open && (
         <div className="absolute right-0 mt-2 w-64 rounded-2xl border border-line bg-white p-4 text-sm">
           <p className="font-medium">{user.name}</p>
-          <p className="text-muted">{user.email}</p>
-          <p className="mt-3 text-muted">
+          {user.email && <p className="text-muted">{user.email}</p>}
+          {user.demo && <p className="mt-3 text-muted">
             {viewing
               ? `Watch data of member ${viewing}, from Thryve`
               : `${device ?? 'Your watch'} data from Thryve${user.demo ? ' · demo member' : ''}`}
-          </p>
+          </p>}
           <button
             type="button"
             onClick={() => {

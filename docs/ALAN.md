@@ -22,16 +22,18 @@ Rule: the Lucide care pathway only cites what is here. If something is not here,
 - 100 % Santé in all contracts: nothing to pay on class A equipment ([glasses guide](https://alan.com/fr-fr/assurance-sante/remboursements-sante/a/remboursement-lunettes-lentilles)).
 - **Alan Shop**: more than 100 frames in the app, with no reste à charge on most of them, lenses included. A valid prescription is needed ([app](https://alan.com/fr-fr/assurance-sante/pourquoi-alan/app-sante), [terms of sale](https://alan.com/fr-fr/cgv-lunettes)). Shop revenue up 80% over one year ([Q1 2026 letter](https://alan.com/en/blog/discover-alan/a/alan-2026-q1-letter-to-shareholders)).
 - **Partner opticians**: Krys, Optic 2000, Lissac and others, with a 15% discount on class B frames and up to 20% off lenses ([opticians page](https://alan.com/fr-fr/assurance-sante/pourquoi-alan/opticien-partenaire)). The number varies from page to page: more than 2,000 or 3,000.
-- **Acuity test on the phone**, launched in 2022 with an orthoptist (77% agreement on 61 patients). We do not know if it still exists ([article](https://alan.com/fr-fr/blog/etre-partenaire-sante/a/le-test-dacuite-visuelle-alan-quesaco)).
+- **Acuity test on the phone**, launched in 2022 with an orthoptist (77% agreement on 61 patients). Alan still lists the opt-in acuity check in its [privacy notice](https://alan.com/fr-fr/privacy). The [launch article](https://alan.com/fr-fr/blog/etre-partenaire-sante/a/le-test-dacuite-visuelle-alan-quesaco) describes the original test.
 - Mo follows up with the member after an eye exam ([Q3 2026 letter](https://alan.com/en/blog/discover-alan/a/alan-2026-q3-letter-to-shareholders)), and the app sends personalized reminders, including one for the ophthalmologist.
 
 ## Access to doctors
+
+- Alan lists the [member dashboard](https://alan.com/app/dashboard) as the account entry point.
 
 - **Alan Clinic** (Clinique Alan in French): chat and teleconsultation, 12 specialties, with the video partner LIVI. Prescriptions only come from a LIVI video teleconsultation, never from the chat.
 - The pages contradict each other on the opening hours and the number of care staff: **do not quote any figure**.
 - No page lists an ORL (ENT doctor) or an ophthalmologist among the Clinic's specialties.
 - **Mo** helps find the right specialist and books teleconsultations ([10th anniversary page](https://alan.com/fr-fr/l/alan10-annonces)).
-- **Alan Map** (la carte Alan in French) finds practitioners by specialty, shows their fees and estimates the reimbursement before the appointment.
+- **Alan Map** (la carte Alan in French) finds practitioners by specialty, shows their fees and estimates the reimbursement before the appointment. Alan describes [how it works for physiotherapy](https://alan.com/fr-fr/assurance-sante/remboursements-sante/a/remboursement-kine).
 - Nothing shows that you can book an in-person appointment with an ORL or an ophthalmologist from the app.
 
 ## Prevention

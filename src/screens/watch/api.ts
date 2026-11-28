@@ -78,11 +78,12 @@ export interface MemberState {
   retry: () => void
 }
 
-export function useMember(id: string): MemberState {
+export function useMember(id: string, enabled = true): MemberState {
   const [attempt, setAttempt] = useState(0)
   const [state, setState] = useState<Omit<MemberState, 'retry'>>({ member: null, pending: true, error: null })
 
   useEffect(() => {
+    if (!enabled) return
     let live = true
     setState((s) => (s.member?.id === id && !s.error ? s : { ...s, pending: true, error: null }))
     fetchMember(id).then(
@@ -92,9 +93,11 @@ export function useMember(id: string): MemberState {
     return () => {
       live = false
     }
-  }, [id, attempt])
+  }, [id, attempt, enabled])
 
-  return { ...state, retry: () => setAttempt((n) => n + 1) }
+  return enabled
+    ? { ...state, retry: () => setAttempt((n) => n + 1) }
+    : { member: null, pending: false, error: null, retry: () => {} }
 }
 
 export interface MembersState {
