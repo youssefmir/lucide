@@ -8,8 +8,9 @@ describe('navigation', () => {
     expect(nextScreen('result')).toBe('result')
     expect(previousScreen('welcome')).toBe('welcome')
     expect(previousScreen('watch')).toBe('welcome')
-    expect(SCREEN_IDS).toHaveLength(10)
+    expect(SCREEN_IDS).toHaveLength(11)
     expect(nextScreen('rewards')).toBe('rewards')
+    expect(nextScreen('profile')).toBe('profile')
     expect(nextScreen('prevention')).toBe('prevention')
   })
 
@@ -28,10 +29,11 @@ describe('navigation', () => {
     expect(previousPage('prevention')).toBe('tests')
     expect(previousPage('fall-prevention')).toBe('tests')
     expect(previousPage('tests')).toBe('welcome')
+    expect(previousPage('profile')).toBe('tests')
   })
 
   it('turns every page into a path and back', () => {
-    for (const page of ['welcome', 'tests', 'result', 'prevention', 'fall-prevention', ...TEST_IDS] as const) {
+    for (const page of ['welcome', 'tests', 'result', 'prevention', 'fall-prevention', 'rewards', 'profile', ...TEST_IDS] as const) {
       expect(pageOf(pathOf(page))).toBe(page)
     }
     expect(pathOf('hearing-test')).toBe('/tests/hearing-test')

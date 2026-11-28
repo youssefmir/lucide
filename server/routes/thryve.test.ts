@@ -11,6 +11,7 @@ function fixture() {
     token: vi.fn(async () => token),
     widget: vi.fn(async () => 'https://connect.thryve.de/?test=widget'),
     summary: vi.fn(async () => empty),
+    days: vi.fn(async () => [{ day: '2026-11-01', steps: 8000, sleepMinutes: 420 }]),
     remove: vi.fn(async () => {}),
   }
   const route = createThryveRoutes({ client, origin, secret: 'test-only-signing-key-at-least-32-characters' })
@@ -38,6 +39,9 @@ describe('Thryve connection', () => {
     expect(await connected.json()).toEqual({ url: 'https://connect.thryve.de/?test=widget' })
     const summary = await route.request('/summary', { headers: { cookie: cookie.split(';')[0] } })
     expect(await summary.json()).toEqual(empty)
+    expect((await route.request('/days')).status).toBe(401)
+    const days = await route.request('/days', { headers: { cookie: cookie.split(';')[0] } })
+    expect(await days.json()).toEqual({ source: 'your watch, through Thryve', days: [{ day: '2026-11-01', steps: 8000, sleepMinutes: 420 }] })
     expect(summary.headers.get('cache-control')).toBe('no-store')
 
     const disconnected = await route.request('/connection', {

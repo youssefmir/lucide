@@ -72,6 +72,18 @@ export function createThryveRoutes(config = thryveConfig(process.env)) {
     }
   })
 
+  // The member's own daily history, for today's quest and the habit changes (the avatar).
+  route.get('/days', async (c) => {
+    if (!config) return c.json({ error: 'Connection unavailable' }, 503)
+    const alias = await getSignedCookie(c, config.secret, COOKIE)
+    if (!alias) return c.json({ error: 'Open the connection first' }, 401)
+    try {
+      return c.json({ source: 'your watch, through Thryve', days: await config.client.days(await config.client.token(alias)) })
+    } catch {
+      return c.json({ error: 'Thryve history unavailable' }, 502)
+    }
+  })
+
   route.delete('/connection', async (c) => {
     if (!config) return c.json({ error: 'Connection unavailable' }, 503)
     const alias = await getSignedCookie(c, config.secret, COOKIE)

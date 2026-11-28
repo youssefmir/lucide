@@ -56,7 +56,7 @@ export function AvatarHub() {
   const { goTo, openMemoryChecks } = useNavigation()
   const { memberId, statuses, results, preventionNotes } = useCheckup()
   const states = useMemo(() => zoneStates({ statuses, results, preventionNotes }), [statuses, results, preventionNotes])
-  const { data, build } = useQuestData(memberId)
+  const { data, build, loading } = useQuestData(memberId)
   const [log, setLog] = useState<GameLog>(() => loadLog(memberId))
   const [shortNight, setShortNight] = useState(false)
   const [showData, setShowData] = useState(false)
@@ -167,9 +167,14 @@ export function AvatarHub() {
       <div className="flex flex-col lg:pt-4">
         {/* The line of the day: the page's main message */}
         <p className="text-[26px] leading-[1.18] font-medium tracking-[-0.03em] text-balance sm:text-[30px]" aria-live="polite">
-          {message?.message ?? quest?.title ?? 'Loading your day…'}
+          {message?.message ?? quest?.title ?? (loading ? 'Loading your day…' : 'Connect a watch, and Lucide sets you a quest each day from your own steps and sleep.')}
         </p>
         {message?.source === 'claude' && <p className="mt-2 text-sm text-muted">Written by Claude, from your check-up and your watch.</p>}
+        {!loading && !data && (
+          <Button className="mt-6 self-start" onClick={() => goTo('profile')}>
+            Connect a data source
+          </Button>
+        )}
 
         {/* Today's quest */}
         {quest && (
@@ -201,7 +206,10 @@ export function AvatarHub() {
                 <StepsTrend points={weeks} shadeLast={drift ? 4 : 0} shadeSince={stepsRupture?.since} before={before} />
                 <p className="mt-3 text-sm text-muted">
                   {data?.source}
-                  {data?.asOf && `, latest data ${formatDay(data.asOf, true)}`}.
+                  {data?.asOf && `, latest data ${formatDay(data.asOf, true)}`}.{' '}
+                  <button type="button" onClick={() => goTo('profile')} className="underline decoration-ink/25 underline-offset-4 hover:text-ink">
+                    Your data sources
+                  </button>
                 </p>
               </div>
             )}

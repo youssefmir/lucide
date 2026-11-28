@@ -4,7 +4,7 @@ import { useAuth } from '../../state/AuthContext'
 import { GUEST_USER } from '../../state/auth'
 import { Button, Screen } from '../../ui'
 import { useMember } from '../watch/api'
-import { HealthSourceCards } from '../watch/HealthSourceCards'
+import { DataSources } from '../profile/DataSources'
 import { DiabetesCheck } from './DiabetesCheck'
 import { HeartCheck } from './HeartCheck'
 import { SleepCheck } from './SleepCheck'
@@ -31,7 +31,7 @@ function PreventionChecks({ memberId }: { memberId: string }) {
       {check.id === 'sleep' && (
         <div className="space-y-12">
           <SleepCheck member={member?.id === memberId ? member : null} />
-          {user?.memberId === GUEST_USER.memberId && <HealthSourceCards sleepOnly />}
+          {user?.memberId === GUEST_USER.memberId && <DataSources sleepOnly returnTo="sleep" />}
           <SleepDiary memberId={memberId} />
         </div>
       )}

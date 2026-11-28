@@ -1,4 +1,5 @@
-// The member card in the top bar: the signed-in member, and a menu to sign out.
+// The member card in the top bar: the signed-in member, and a menu to the profile (with the data
+// sources) and to sign out.
 // Issue 03 adds the hidden member picker: a long press on the card, or ?member=U0123 in the URL.
 
 import { useEffect, useRef, useState } from 'react'
@@ -6,12 +7,14 @@ import { DEMO_MEMBERS, firstName, initials } from '../members'
 import { forgetMemberInUrl, useMemberFromUrl } from '../screens/watch/memberUrl'
 import { MemberPicker } from '../screens/watch/MemberPicker'
 import { useLongPress } from '../screens/watch/useLongPress'
+import { useNavigation } from '../navigation'
 import { useAuth } from '../state/AuthContext'
 import { useCheckup } from '../state/CheckupContext'
 
 export function MemberCard() {
   const { user, signOut } = useAuth()
   const { memberId } = useCheckup()
+  const { goTo } = useNavigation()
   const [open, setOpen] = useState(false)
   const [picking, setPicking] = useState(false)
   const ref = useRef<HTMLDivElement>(null)
@@ -63,10 +66,21 @@ export function MemberCard() {
           <button
             type="button"
             onClick={() => {
+              setOpen(false)
+              goTo('profile')
+            }}
+            className="mt-4 flex w-full items-center justify-between rounded-xl bg-page px-3 py-2.5 text-left font-medium hover:bg-line"
+          >
+            Profile and data sources
+            <span aria-hidden>→</span>
+          </button>
+          <button
+            type="button"
+            onClick={() => {
               forgetMemberInUrl()
               signOut()
             }}
-            className="mt-4 text-muted underline decoration-ink/25 underline-offset-4 hover:text-ink"
+            className="mt-3 text-muted underline decoration-ink/25 underline-offset-4 hover:text-ink"
           >
             Sign out
           </button>

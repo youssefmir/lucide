@@ -37,6 +37,7 @@ export const SCREEN_IDS = [
   'prevention',
   'fall-prevention',
   'rewards',
+  'profile',
 ] as const
 
 export type ScreenId = (typeof SCREEN_IDS)[number]
@@ -58,7 +59,7 @@ export function isTestId(value: unknown): value is TestId {
 }
 
 export function nextScreen(id: ScreenId): ScreenId {
-  if (id === 'result' || id === 'prevention' || id === 'rewards') return id
+  if (id === 'result' || id === 'prevention' || id === 'rewards' || id === 'profile') return id
   const i = SCREEN_IDS.indexOf(id)
   return SCREEN_IDS[Math.min(i + 1, SCREEN_IDS.length - 1)]
 }
@@ -78,7 +79,7 @@ export function nextPage(from: Page): Page {
 /** Where "Back" leads: a test goes to the one before, the first test and the result to the list. */
 export function previousPage(from: Page): Page {
   if (from === 'welcome' || from === 'tests') return 'welcome'
-  if (from === 'prevention' || from === 'fall-prevention' || from === 'rewards') return 'tests'
+  if (from === 'prevention' || from === 'fall-prevention' || from === 'rewards' || from === 'profile') return 'tests'
   if (from === 'result' || from === TEST_IDS[0]) return 'tests'
   return previousScreen(from)
 }
@@ -90,6 +91,7 @@ export function pathOf(page: Page): string {
   if (page === 'prevention') return '/prevention'
   if (page === 'fall-prevention') return '/prevention/falls'
   if (page === 'rewards') return '/rewards'
+  if (page === 'profile') return '/profile'
   return `/tests/${page}`
 }
 
@@ -100,6 +102,7 @@ export function pageOf(pathname: string): Page {
   if (path === '/prevention') return 'prevention'
   if (path === '/prevention/falls') return 'fall-prevention'
   if (path === '/rewards') return 'rewards'
+  if (path === '/profile') return 'profile'
   const test = /^\/tests\/([^/]+)$/.exec(path)?.[1]
   if (isTestId(test)) return test
   return 'welcome'

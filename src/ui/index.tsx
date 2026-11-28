@@ -245,6 +245,7 @@ const SECTION_LABELS: Record<ScreenId, string> = {
   prevention: 'Prevention',
   'fall-prevention': 'Fall prevention',
   rewards: 'Rewards',
+  profile: 'Profile',
 }
 
 /** The status dot of a lever. */

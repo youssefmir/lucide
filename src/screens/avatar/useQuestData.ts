@@ -1,5 +1,6 @@
-// The days behind today's quest: the Thryve data profile linked to the member, read live through
-// GET /api/thryve-profile/:memberId; otherwise the weekly means of the Thryve dataset summary.
+// The days behind today's quest: the member's own watch when they connected one (GET /api/thryve/days),
+// else the Thryve data profile linked to the member (GET /api/thryve-profile/:memberId), else the
+// weekly means of the Thryve dataset summary.
 
 import { useEffect, useState } from 'react'
 import { DEMO_MEMBERS } from '../../members'
@@ -28,6 +29,17 @@ export function useQuestData(memberId: string) {
     if (demo) setBuild(demo.sex)
 
     async function load(): Promise<QuestData | null> {
+      // The member's own watch, when they connected one in their profile.
+      try {
+        const response = await fetch('/api/thryve/days', { cache: 'no-store' })
+        if (response.ok) {
+          const body = (await response.json()) as { days?: DayValue[] }
+          const days = Array.isArray(body.days) ? body.days : []
+          if (days.length >= 14) return { days, granularity: 'day', source: 'Your watch, through Thryve', asOf: days.at(-1)?.day }
+        }
+      } catch {
+        // No connection: the demo profile or the summary file.
+      }
       try {
         const response = await fetch(`/api/thryve-profile/${encodeURIComponent(memberId)}`)
         if (response.ok) {

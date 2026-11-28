@@ -26,7 +26,7 @@ import {
 } from './rules'
 import { useLongPress } from './useLongPress'
 import { WeeklyChart } from './WeeklyChart'
-import { HealthSourceCards } from './HealthSourceCards'
+import { DataSources } from '../profile/DataSources'
 
 export default function WatchScreen() {
   const { user } = useAuth()
@@ -36,7 +36,7 @@ export default function WatchScreen() {
     <Screen id="watch" title="Your activity, if you have it." lede="Add watch history or continue with the tests you can do on your phone."
       footer={<Button onClick={() => next('watch')}>Continue to hearing</Button>}
     >
-      {user?.memberId === GUEST_USER.memberId && <HealthSourceCards />}
+      {user?.memberId === GUEST_USER.memberId && <DataSources returnTo="watch" />}
       <Card className="space-y-3">
         <p>If walking is suitable for you, Alan Play offers challenges you can try at your own pace.</p>
         <AlanLinks guide={ALAN_PLAY} label="About Alan Play" />

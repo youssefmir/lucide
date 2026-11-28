@@ -6,6 +6,7 @@ import FallPreventionScreen from './fall-prevention'
 import HearingSimulatorScreen from './hearing-simulator'
 import HearingTestScreen from './hearing-test'
 import PreventionScreen from './prevention'
+import ProfileScreen from './profile'
 import QuestionnaireScreen from './questionnaire'
 import ResultScreen from './result'
 import RewardsScreen from './rewards'
@@ -24,4 +25,5 @@ export const SCREENS: Record<ScreenId, { label: string; component: ComponentType
   prevention: { label: 'Prevention', component: PreventionScreen },
   'fall-prevention': { label: 'Fall prevention', component: FallPreventionScreen },
   rewards: { label: 'Rewards', component: RewardsScreen },
+  profile: { label: 'Profile', component: ProfileScreen },
 }

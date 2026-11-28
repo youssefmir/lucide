@@ -67,6 +67,8 @@ export interface ThryveClient {
   token(alias: string): Promise<string>
   widget(token: string): Promise<string>
   summary(token: string, range?: DateRange): Promise<WearableSummary>
+  /** One value a day for steps and sleep over the range (by default the last 730 days). */
+  days(token: string, range?: DateRange): Promise<DailyPoint[]>
   remove(token: string): Promise<void>
 }
 
@@ -76,10 +78,10 @@ export class ThryveRequestError extends Error {
   }
 }
 
-function recentDays(): DateRange {
+function recentDays(days = 28): DateRange {
   const now = Date.now()
   const day = (offset: number) => new Date(now - offset * 86_400_000).toISOString().slice(0, 10)
-  return { from: day(28), to: day(1) }
+  return { from: day(days), to: day(1) }
 }
 
 /** The credentials and end-user tokens stay on the server. */
@@ -125,6 +127,12 @@ export function createThryveClient(
         authenticationToken: token, startDay: from, endDay: to, valueTypes: '1000,2000',
       }))
       return summarizeWearable(await response.json(), from, to)
+    },
+    async days(token, { from, to } = recentDays(730)) {
+      const response = await call('/v5/dailyDynamicValues', new URLSearchParams({
+        authenticationToken: token, startDay: from, endDay: to, valueTypes: '1000,2000',
+      }))
+      return dailyPoints(await response.json(), from, to)
     },
     async remove(token) {
       await call('/v5/userInformation', new URLSearchParams({

@@ -47,7 +47,9 @@ function unseal(value: string | undefined, secret: string) {
   }
 }
 
-const destination = (target?: string) => target === 'sleep' ? '/prevention#sleep' : '/tests/watch'
+/** Where the member comes back after Google's consent screen: a fixed list of pages, nothing else. */
+const RETURN_PAGES: Record<string, string> = { watch: '/tests/watch', sleep: '/prevention#sleep', profile: '/profile' }
+const destination = (target?: string) => (target && Object.hasOwn(RETURN_PAGES, target) ? RETURN_PAGES[target] : RETURN_PAGES.watch)
 
 export function createGoogleHealthRoutes(config = configFrom(process.env)) {
   const routes = new Hono()
@@ -71,7 +73,7 @@ export function createGoogleHealthRoutes(config = configFrom(process.env)) {
     if (!config) return c.json({ error: 'Google Health unavailable' }, 503)
     const input = await c.req.json().catch(() => null)
     if (input?.allowActivityAndSleep !== true) return c.json({ error: 'Consent required' }, 400)
-    const target = input.returnTo === 'sleep' ? 'sleep' : 'watch'
+    const target = typeof input.returnTo === 'string' && Object.hasOwn(RETURN_PAGES, input.returnTo) ? input.returnTo : 'watch'
     const state = randomBytes(32).toString('base64url')
     const verifier = randomBytes(32).toString('base64url')
     const redirect = new URL('https://accounts.google.com/o/oauth2/v2/auth')
