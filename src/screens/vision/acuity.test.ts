@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { chartLines, decimalAcuity, formatTenths, letterMm, logMARof, snellen, tenths } from './acuity'
+import { acuityLabel, chartLines, decimalAcuity, formatTenths, letterMm, logMARof, snellen, tenths } from './acuity'
 
 describe('letter geometry (from Pulsar)', () => {
   it('sizes letters on the logMAR scale', () => {
@@ -51,5 +51,13 @@ describe('acuity in tenths', () => {
     expect(formatTenths(-0.11)).toBe('10/10')
     // Just worse than 5/10 never rounds up to it.
     expect(formatTenths(0.31)).toBe('4.9/10')
+  })
+
+  it('says when even the largest letters were missed', () => {
+    expect(acuityLabel(1)).toBe('1/10')
+    expect(acuityLabel(1.04)).toBe('0.9/10')
+    expect(acuityLabel(1.05)).toBe('Below 1/10')
+    expect(acuityLabel(1.1)).toBe('Below 1/10')
+    expect(acuityLabel(0.2)).toBe('6.3/10')
   })
 })

@@ -70,3 +70,13 @@ export function formatTenths(logMAR: number): string {
   const t = Math.min(10, tenths(logMAR))
   return `${Number.isInteger(t) ? t : t.toFixed(1)}/10`
 }
+
+/**
+ * The test scores a miss of its first line (about logMAR 1.0) one line above it, so a saved result
+ * from here up means that even the largest letters were missed.
+ */
+export const BELOW_CHART_LOGMAR = 1.05
+
+/** The result as the member reads it: "6.3/10", or "Below 1/10" when the largest letters were missed. */
+export const acuityLabel = (logMAR: number) =>
+  logMAR >= BELOW_CHART_LOGMAR - 1e-9 ? 'Below 1/10' : formatTenths(logMAR)
