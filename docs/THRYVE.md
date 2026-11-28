@@ -1,6 +1,6 @@
 # Analyse du jeu de données Thryve
 
-Analyse du 28 novembre 2026 sur `users.csv` et `daily/` (copie locale dans `data/thryve/`, voir le README) (1 000 utilisateurs, année 2025, 1,3 million de lignes). Le dossier `epoch/` (données par quart d'heure et phases de sommeil) n'a pas été analysé : il fait 2,5 Go décompressé, et il est dans le zip de la release `thryve-data`.
+Analyse du 28 novembre 2026 sur `users.csv` et `daily/` (1 000 utilisateurs, année 2025, 1,3 million de lignes ; copie locale dans `data/thryve/`, voir le README). Le dossier `epoch/` (données par quart d'heure et phases de sommeil) n'a pas été analysé : il fait 2,5 Go décompressé, et il est dans le zip de la release `thryve-data`.
 
 Rappel : les données sont synthétiques, sans aucun score ni diagnostic. La composition de la population est fixée par construction, donc les parts entre utilisateurs n'ont pas de sens. Ce qui a du sens, c'est l'évolution d'un utilisateur dans le temps.
 
