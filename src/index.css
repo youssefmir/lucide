@@ -37,11 +37,48 @@ body {
   font-family: var(--font-sans);
 }
 
-/* The hero photo on wide screens: it fills the panel and fades into the grey behind the text. */
-@media (min-width: 48rem) {
-  .hero-photo {
-    background-image: linear-gradient(to right, var(--color-page) 20%, transparent 55%), var(--hero-image);
-    background-size: cover;
-    background-position: 70% bottom;
+@media (width >= 64rem) {
+  .welcome-photo {
+    mask-image: linear-gradient(to right, transparent, black 26%);
+  }
+}
+
+.welcome-lines {
+  display: grid;
+  overflow: hidden;
+  color: #717171;
+}
+
+.welcome-lines > span {
+  grid-area: 1 / 1;
+  animation: welcome-line 13.5s ease-in-out infinite both;
+  animation-delay: -0.54s;
+}
+
+.welcome-lines > span:nth-child(2) {
+  animation-delay: 3.96s;
+}
+
+.welcome-lines > span:nth-child(3) {
+  animation-delay: 8.46s;
+}
+
+.welcome-lines[data-paused='true'] > span {
+  animation-play-state: paused;
+}
+
+@keyframes welcome-line {
+  0% { opacity: 0; transform: translateY(0.20em); }
+  4%, 29% { opacity: 1; transform: translateY(0); }
+  33.333%, 100% { opacity: 0; transform: translateY(-0.20em); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .welcome-lines > span {
+    animation: none;
+  }
+
+  .welcome-lines > span:not(:first-child) {
+    display: none;
   }
 }

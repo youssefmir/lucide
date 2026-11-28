@@ -537,3 +537,9 @@ The 24-hour values are 99th percentiles: 3 to 4 days above them per year are all
 > **Say**: "Air pollution is linked to 2.6% of dementia cases. Where you live, fine particles averaged 11.2 µg/m³ last year, more than twice the WHO guideline of 5."
 >
 > **Avoid**: presenting the 11 km grid value as the air at the member's address.
+
+## 13. Preventing falls at home
+
+- [Assurance Maladie: preventing falls in older people](https://www.ameli.fr/assure/sante/bons-gestes/seniors/prevenir-chutes-personnes-agees). Clear walking paths, secure loose cables, remove loose rugs or use non-slip mats, and light frequently used routes. In the bathroom, use a non-slip surface in the bath or shower and a properly installed grab bar where support is needed.
+- [HAS: assessment and care after repeated falls in older people](https://www.has-sante.fr/jcms/c_793371/fr/evaluation-et-prise-en-charge-des-personnes-agees-faisant-des-chutes-repetees). The guideline defines repeated falls as at least two in twelve months and recommends clinical assessment.
+- An image can help someone spot an object to check. Whether it blocks their usual path depends on how they use the room.

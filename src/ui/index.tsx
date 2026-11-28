@@ -2,7 +2,7 @@
 // The look: white page, Inter at weight 500 with tight tracking for titles, light body text,
 // mono uppercase labels, hairline rules, pill-shaped controls, no shadows.
 
-import type { ButtonHTMLAttributes, CSSProperties, ReactNode } from 'react'
+import type { ButtonHTMLAttributes, ReactNode } from 'react'
 import { SCREEN_IDS, type ScreenId } from '../navigation'
 import type { LeverStatus } from '../levers'
 
@@ -81,15 +81,24 @@ export function NumberedItem({ n, title, children }: { n: number; title: ReactNo
   )
 }
 
-/**
- * The photo of the hero. Put the file in public/images/ and set its path here, e.g. '/images/hero.jpg'.
- * It should show what Lucide is for: people in their fifties or sixties, outdoors, together.
- * Pick a photo whose subject is on the right half: the left half fades behind the text.
- */
-export const HERO_IMAGE: string | null = '/images/hero.webp'
+export function HeroPicture({ className, imageClassName }: { className?: string; imageClassName?: string }) {
+  return (
+    <picture className={className}>
+      <source media="(width < 64rem)" srcSet="/images/hero-mobile.webp" />
+      <img
+        src="/images/hero.webp"
+        alt=""
+        width={1672}
+        height={941}
+        fetchPriority="high"
+        className={imageClassName}
+      />
+    </picture>
+  )
+}
 
 const titleClass = 'font-medium tracking-[-0.04em] text-balance'
-const ledeClass = 'max-w-xl text-lg leading-relaxed font-light tracking-[0.02em] text-muted'
+const ledeClass = 'max-w-xl leading-relaxed font-light tracking-[0.02em] text-muted'
 
 /**
  * A section of the single page. Its id is the screen id, so the navigation can scroll to it.
@@ -122,29 +131,17 @@ export function Screen({
 
   if (index === 0) {
     return (
-      <section
-        id={id}
-        className={cx(
-          '-mx-3 overflow-hidden rounded-[24px] bg-page px-6 pt-32 sm:-mx-4 sm:px-14 sm:pt-56',
-          HERO_IMAGE ? 'hero-photo pb-0 md:pb-20' : 'pb-14 sm:pb-20',
-        )}
-        // On a wide screen the photo fills the hero, as on rio.vignemale.com, and fades into the
-        // grey page behind the text (see .hero-photo in index.css). On a phone it sits under the text.
-        style={HERO_IMAGE ? ({ '--hero-image': `url(${HERO_IMAGE})` } as CSSProperties) : undefined}
-      >
-        <div className="flex max-w-3xl flex-col gap-8">
-          <h1 className={cx(titleClass, 'text-5xl leading-[1.02] sm:text-[70px]')}>{heading}</h1>
-          {lede && <p className={ledeClass}>{lede}</p>}
+      <section id={id} className="-mx-3 grid overflow-hidden rounded-[24px] bg-page sm:-mx-4 lg:min-h-[38rem]">
+        <div className="relative z-1 flex flex-col justify-center gap-5 px-6 pt-23 pb-7 sm:px-12 lg:col-start-1 lg:row-start-1 lg:w-[52%] lg:gap-8 lg:pt-28 lg:pb-18 xl:px-14">
+          <h1 className={cx(titleClass, 'text-[clamp(2.5rem,5vw,4.5rem)] leading-[1.04]')}>{heading}</h1>
+          {lede && <p className={cx(ledeClass, 'text-base lg:text-lg')}>{lede}</p>}
           {children}
           {footer && <footer className="flex flex-wrap items-center gap-3">{footer}</footer>}
         </div>
-        {HERO_IMAGE && (
-          <img
-            src={HERO_IMAGE}
-            alt=""
-            className="-mx-6 mt-10 aspect-[4/3] w-[calc(100%+3rem)] max-w-none object-cover object-[75%_center] sm:-mx-14 sm:w-[calc(100%+7rem)] md:hidden"
-          />
-        )}
+        <HeroPicture
+          className="welcome-photo relative block lg:col-start-1 lg:row-start-1 lg:w-[57%] lg:justify-self-end"
+          imageClassName="block aspect-video w-full object-cover object-[center_58%] lg:absolute lg:inset-0 lg:aspect-auto lg:h-full lg:object-right"
+        />
       </section>
     )
   }
@@ -175,6 +172,7 @@ const SECTION_LABELS: Record<ScreenId, string> = {
   vision: '04 / Your vision',
   questionnaire: '05 / The rest',
   result: '06 / Your result',
+  'fall-prevention': 'Fall prevention',
 }
 
 /** The status dot of a lever. */

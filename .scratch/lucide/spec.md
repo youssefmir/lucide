@@ -70,6 +70,14 @@ The names are fictional. The app opens on a sign-in screen: one tap continues as
 
 A hidden picker opens any of the 1,000 members: `?member=U0123` in the URL, or a long press on the member card.
 
+## Fall prevention
+
+The welcome screen also opens an optional home check for older members. It reuses the vision check and any walking activity already in the member's check-up.
+
+The member reviews a photo of a route they use often. The demo shows annotated hallway and bathroom photos. For personal photos, OWL-ViT runs in the browser and suggests objects to verify in person. The member confirms what is in the way and can download a checklist. Lighting, slippery surfaces and the need for a grab bar are checked in person. The photo stays in browser memory.
+
+Members who report more than one fall in the past year are directed to their GP. Use the sources in `docs/FACTS.md` for the home checklist and the GP referral.
+
 ## Rules in code
 
 All are provisional, to review with an Alan doctor (issue 12). Each constant sits in a `rules.ts` next to its screen and cites its source.
