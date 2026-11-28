@@ -23,3 +23,11 @@ Air pollution is linked to 2.6 % of dementia cases. It depends on where the memb
 
 - Verified facts (`docs/FACTS.md`): the WHO 2021 guidelines for PM2.5 are 5 µg/m³ as an annual mean and 15 µg/m³ over 24 hours. The Lancet 2024 counts air pollution (mainly PM2.5 and PM10, long-term exposure) as a late-life factor, 2.6 % of cases, and supports the WHO guideline. Put the values in one constants file.
 - Open-Meteo's free tier is for non-commercial use: fine for the hackathon demo. A real Alan feature would need a paid plan, or the CAMS data directly.
+
+## Comments
+
+**28 November 2026, done**, with issue 07. Merged into main.
+
+- Paris, live: 10.2 µg/m³ over the last 12 months (orange), 22.5 today. With Open-Meteo blocked, the cached Paris sample (`paris-sample.json`, real daily means from 28 November 2025 to 28 November 2026) is used, and the card says so.
+- Results: `pm25Mean`, `pm25Today`, `pm25Place` (the town, "your location", or "Paris (saved sample)").
+- "Use current location" is not tested live, because it needs the browser's permission. Its 0.1° rounding is unit-tested.

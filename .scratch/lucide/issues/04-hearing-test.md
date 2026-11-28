@@ -33,3 +33,12 @@ Assertive and accurate: "An orientation test inspired by the digits-in-noise tes
 
 - A full run works with headphones in Chrome on a desktop, and sets the `hearing` lever.
 - The adaptive logic has unit tests.
+
+## Comments
+
+**28 November 2026, done.** Merged into main from `issue-04-hearing-test`; tests and build pass. `uv run --no-project scripts/audio-digits/build_audio.py` rebuilds the audio (edge-tts voice en-US-JennyNeural; the noise is shaped on the digits' average spectrum).
+
+- Demo mode: `?demo` in the URL, or a long press on the step label (8 triplets).
+- Checked in the browser: timing, levels, keypad and corrections, pause when the tab is hidden. A full run takes about 2 minutes; runs scored −9.0 dB (green), and +2.4 dB (orange) in demo mode.
+- **Still to do before the demo**: listen to the voice and noise levels with real headphones in desktop Chrome. Nobody has heard them yet.
+- "Find an ENT on Alan Map" is a mock-up. The demo flag isn't saved with the result.
