@@ -52,7 +52,7 @@ function MainNav() {
           type="button"
           aria-current={active ? 'page' : undefined}
           onClick={open}
-          className={cx('min-h-10 rounded-full px-2 sm:px-4', active ? 'bg-ink text-white' : 'text-ink hover:bg-panel')}
+          className={cx('min-h-10 rounded-full px-2.5 text-[13px] sm:px-4 sm:text-sm', active ? 'bg-ink text-white' : 'text-ink hover:bg-panel')}
         >
           {label}
         </button>
@@ -107,7 +107,7 @@ function Shell() {
         debug.tap()
         goTo('welcome')
       }}
-      className="h-11 shrink-0 rounded-full border border-line bg-white/80 px-5 text-lg font-medium tracking-[-0.03em] backdrop-blur select-none"
+      className="h-11 shrink-0 rounded-full border border-line bg-white/80 px-3.5 text-base font-medium tracking-[-0.03em] backdrop-blur select-none sm:px-5 sm:text-lg"
     >
       Lucide
     </button>

@@ -71,7 +71,7 @@ export default function RewardsScreen() {
               href={ALAN_PLAY}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex h-10 items-center gap-2 rounded-full bg-white px-4 text-sm font-semibold text-[#c2410c] transition-colors hover:bg-white/90"
+              className="inline-flex h-10 shrink-0 items-center gap-2 rounded-full bg-white px-4 text-sm font-semibold whitespace-nowrap text-[#c2410c] transition-colors hover:bg-white/90"
             >
               Open Alan Play <ArrowIcon className="size-3.5" />
               <span className="sr-only"> (opens in a new tab)</span>

@@ -41,10 +41,10 @@ export function MemberCard() {
         {...handlers}
         onClick={() => !consumeLongPress() && setOpen((o) => !o)}
         aria-expanded={open}
-        className="flex h-11 items-center gap-2.5 rounded-full border border-line bg-white/80 pr-4 pl-1.5 text-sm backdrop-blur select-none [-webkit-touch-callout:none]"
+        className="flex h-11 items-center gap-2.5 rounded-full border border-line bg-white/80 pr-1.5 pl-1.5 text-sm backdrop-blur select-none [-webkit-touch-callout:none] sm:pr-4"
       >
         <span className="grid size-8 place-items-center rounded-full bg-page text-xs font-medium">{initials(user.name)}</span>
-        <span className="font-medium">{firstName(user.name)}</span>
+        <span className="hidden font-medium sm:inline">{firstName(user.name)}</span>
         {viewing && <span className="font-mono text-xs text-muted">{viewing}</span>}
         {user.demo && <span className="hidden items-center gap-1.5 text-muted sm:flex">
           <span aria-hidden className="size-1.5 rounded-full bg-lever-green" />
