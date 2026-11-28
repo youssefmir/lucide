@@ -5,6 +5,7 @@ import { useNavigation } from '../../navigation'
 import { Button, Label, NumberedItem, Screen, reveal } from '../../ui'
 import { SwapWords } from '../../ui/SwapWords'
 import { MiniLeverCircle } from '../result'
+import { HeroAvatar } from './HeroAvatar'
 
 /** What Lucide checks, in turn, in the hero title. The last one is what screen readers hear. */
 const CHECKS = ['your hearing.', 'your vision.', 'your home.', 'your heart.', 'what you can change.'] as const
@@ -24,6 +25,7 @@ export default function WelcomeScreen() {
           </>
         }
         lede="Short checks on what you can act on: hearing, vision, falls at home, heart and blood sugar. Each one ends with one step, the doctor to see and what Alan pays for."
+        visual={<HeroAvatar />}
         footer={<>
           <Button onClick={openTests}>See what you can change</Button>
           <Button variant="link" className="motion-reduce:hidden" onClick={() => setPaused((value) => !value)}>
