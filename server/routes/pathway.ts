@@ -6,7 +6,8 @@
 //
 // Claude runs behind the Qovery AI gateway (LiteLLM in front of Claude Sonnet on Amazon
 // Bedrock), which speaks the Anthropic Messages API. Plain fetch, no SDK: the project adds no
-// npm package. Configuration (issue 02): ANTHROPIC_BASE_URL, ANTHROPIC_API_KEY (the App key)
+// npm package. Configuration (issue 02): ANTHROPIC_BASE_URL, ANTHROPIC_API_KEY (the App key), or
+// HACKATHON_AI_BASE_URL and HACKATHON_AI_KEY as in Qovery's guide,
 // and CLAUDE_MODEL (claude-sonnet). Locally, start the server with `--env-file=.env`.
 //
 // When the key is missing, the call fails, or Claude's text breaks a rule, the template of
@@ -39,13 +40,18 @@ export interface ClaudeConfig {
 
 type Env = Record<string, string | undefined>
 
-/** Null when there is no key. Tests never spend the gateway budget unless LUCIDE_LIVE_CLAUDE=1. */
+/**
+ * Null when there is no key. Tests never spend the gateway budget unless LUCIDE_LIVE_CLAUDE=1.
+ * Qovery's hackathon guide names the gateway HACKATHON_AI_BASE_URL and HACKATHON_AI_KEY: they are
+ * read when the ANTHROPIC_* names are not set.
+ */
 export function readClaudeConfig(env: Env = process.env): ClaudeConfig | null {
-  const apiKey = env.ANTHROPIC_API_KEY?.trim()
+  const apiKey = env.ANTHROPIC_API_KEY?.trim() || env.HACKATHON_AI_KEY?.trim()
   if (!apiKey) return null
   if (env.VITEST && env.LUCIDE_LIVE_CLAUDE !== '1') return null
+  const baseUrl = env.ANTHROPIC_BASE_URL?.trim() || env.HACKATHON_AI_BASE_URL?.trim()
   return {
-    baseUrl: (env.ANTHROPIC_BASE_URL?.trim() || 'https://api.anthropic.com').replace(/\/+$/, ''),
+    baseUrl: (baseUrl || 'https://api.anthropic.com').replace(/\/+$/, ''),
     apiKey,
     model: env.CLAUDE_MODEL?.trim() || 'claude-sonnet',
   }

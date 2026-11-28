@@ -80,6 +80,15 @@ describe('readClaudeConfig', () => {
     expect(readClaudeConfig({ ANTHROPIC_API_KEY: 'k', CLAUDE_MODEL: 'claude-haiku' })?.model).toBe('claude-haiku')
   })
 
+  it("reads the names of Qovery's hackathon guide when the Anthropic ones are not set", () => {
+    expect(readClaudeConfig({ HACKATHON_AI_KEY: 'h', HACKATHON_AI_BASE_URL: 'https://gw.qovery.dev/' })).toEqual({
+      baseUrl: 'https://gw.qovery.dev',
+      apiKey: 'h',
+      model: 'claude-sonnet',
+    })
+    expect(readClaudeConfig({ ANTHROPIC_API_KEY: 'k', HACKATHON_AI_KEY: 'h' })?.apiKey).toBe('k')
+  })
+
   it('never calls the gateway from the tests unless asked to', () => {
     expect(readClaudeConfig({ ANTHROPIC_API_KEY: 'k', VITEST: 'true' })).toBeNull()
     expect(readClaudeConfig({ ANTHROPIC_API_KEY: 'k', VITEST: 'true', LUCIDE_LIVE_CLAUDE: '1' })).not.toBeNull()
