@@ -5,9 +5,10 @@ import { DebugMenu } from './shell/DebugMenu'
 import { MemberCard } from './shell/MemberCard'
 import { AuthScreen } from './shell/AuthScreen'
 import { TestsPage } from './shell/TestsPage'
+import { useReveal } from './shell/useReveal'
 import { AuthProvider, useAuth } from './state/AuthContext'
 import { CheckupProvider } from './state/CheckupContext'
-import { Button, Label, cx } from './ui'
+import { Button, Label, cx, reveal } from './ui'
 
 function useDebugMenu() {
   const [open, setOpen] = useState(() => new URLSearchParams(window.location.search).has('debug'))
@@ -45,7 +46,7 @@ const NAV: { label: string; page: Page; active: (page: Page) => boolean }[] = [
 function PageBar({ page }: { page: Page }) {
   const { openTests } = useNavigation()
   return (
-    <div className="flex items-center justify-between gap-4 pt-24 sm:px-6 sm:pt-28">
+    <div {...reveal()} className="flex items-center justify-between gap-4 pt-24 sm:px-6 sm:pt-28">
       <Button variant="link" onClick={openTests}>
         ← All tests
       </Button>
@@ -70,10 +71,15 @@ function PageView({ page }: { page: Page }) {
 function Shell() {
   const { page, goTo, openTests } = useNavigation()
   const debug = useDebugMenu()
+  useReveal()
 
   return (
     <div className="min-h-dvh px-3 pt-3 sm:px-4 sm:pt-4">
-      <header className="pointer-events-none fixed inset-x-0 top-0 z-20 px-6 pt-6 sm:px-8 sm:pt-7">
+      {/* Its own view-transition name keeps the top bar still while the page changes beneath it. */}
+      <header
+        className="pointer-events-none fixed inset-x-0 top-0 z-20 px-6 pt-6 sm:px-8 sm:pt-7"
+        style={{ viewTransitionName: 'lucide-header' }}
+      >
         <div className="flex items-center justify-between gap-4 [&>*]:pointer-events-auto">
           <button
             type="button"

@@ -4,6 +4,22 @@
 // The Hono server and Vite both answer index.html on these paths, so a page can be reloaded or shared.
 
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react'
+import { flushSync } from 'react-dom'
+
+/** Changes the page inside a view transition when the browser has one (see index.css), else at once. */
+function withTransition(change: () => void) {
+  let reduced = false
+  try {
+    reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+  } catch {
+    // Old browsers: no transition anyway.
+  }
+  if (!reduced && typeof document.startViewTransition === 'function') {
+    document.startViewTransition(() => flushSync(change))
+  } else {
+    change()
+  }
+}
 
 /** The flow of the spec, in order. Each id is a folder in src/screens/. */
 export const SCREEN_IDS = [
@@ -96,15 +112,18 @@ export function NavigationProvider({ children }: { children: ReactNode }) {
     const url = `${pathOf(to)}${location.search}`
     if (mode === 'push') history.pushState(null, '', url)
     else history.replaceState(null, '', url)
-    setPage(to)
-    window.scrollTo({ top: 0, behavior: 'instant' })
+    withTransition(() => {
+      setPage(to)
+      window.scrollTo({ top: 0, behavior: 'instant' })
+    })
   }, [])
 
   useEffect(() => {
-    const onPop = () => {
-      setPage(pageOf(location.pathname))
-      window.scrollTo({ top: 0, behavior: 'instant' })
-    }
+    const onPop = () =>
+      withTransition(() => {
+        setPage(pageOf(location.pathname))
+        window.scrollTo({ top: 0, behavior: 'instant' })
+      })
     window.addEventListener('popstate', onPop)
     // Links from the single-page version (/#hearing-test) open the matching page.
     const hash = location.hash.slice(1)
