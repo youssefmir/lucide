@@ -23,6 +23,10 @@ describe('zones', () => {
     expect(zoneState('memory', { ...base, statuses: { ...base.statuses, smoking: 'green' } })).toBe('done')
   })
 
+  it('lights the heart once the resting pulse is taken', () => {
+    expect(zoneState('heart', { ...base, results: { answers: {}, restingPulse: 72 } })).toBe('done')
+  })
+
   it('lights the lungs once the breathing rate is taken', () => {
     expect(zoneState('breathing', { ...base, results: { answers: {}, breathsPerMinute: 15 } })).toBe('done')
     expect(zoneState('breathing', { ...base, results: { answers: {}, breathsPerMinute: 15 }, preventionNotes: { breathing: { action: 'x', details: [], savedAt: 1, urgent: true } } })).toBe('act')

@@ -69,8 +69,10 @@ export function zoneState(id: ZoneId, { statuses, results, preventionNotes: note
       if (known.length === 0) return 'todo'
       return known.some((lever) => statuses[lever] === 'orange') ? 'act' : 'done'
     }
-    case 'heart':
-      return fromNote(notes?.pressure)
+    case 'heart': {
+      const note = fromNote(notes?.pressure)
+      return note === 'todo' && results.restingPulse !== undefined ? 'done' : note
+    }
     case 'bloodSugar':
       // FINDRISC: from "Moderate" (12 points) up, the step is to see a GP (docs/FACTS.md, section 15).
       if (results.findriscScore !== undefined) return results.findriscScore >= 12 ? 'act' : 'done'

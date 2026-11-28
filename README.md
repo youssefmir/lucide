@@ -120,6 +120,7 @@ Anatomy from BodyParts3D and HuBMAP (CC BY 4.0) on a MakeHuman body (CC0). Heari
 - [docs/FACTS.md](docs/FACTS.md): the verified figures and their sources.
 - [docs/ALAN.md](docs/ALAN.md): Alan's services, and the checked links behind the buttons.
 - [docs/PITCH.md](docs/PITCH.md): the pitch and the demo path.
+- [docs/DEMO.md](docs/DEMO.md): what the demo accounts simulate, and what is always measured live.
 - [docs/PREVENTION-INTEGRATION.md](docs/PREVENTION-INTEGRATION.md): the prevention checks and the Alan hand-off.
 - [docs/HACKATHON.md](docs/HACKATHON.md): the event's logistics.
 - [IDEES.md](IDEES.md), [PLAN.md](PLAN.md), [docs/THRYVE.md](docs/THRYVE.md), [docs/PAPIERS.md](docs/PAPIERS.md): history, kept in French.

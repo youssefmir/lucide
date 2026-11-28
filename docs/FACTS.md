@@ -632,3 +632,15 @@ Sleep duration has no comparison: the wearable source found (Jonasdottir 2021) s
 > **Say**: "Lucide reads your breathing rate from the webcam, from the movement of your chest, with a published method. Adults at rest usually breathe 12 to 20 times a minute."
 >
 > **Avoid**: calling it a medical measurement, or saying a rate outside the range means an illness.
+
+---
+
+## 19. Resting heart rate (Confirmed from search excerpts)
+
+- [British Heart Foundation, checking your pulse](https://www.bhf.org.uk/informationsupport/tests/checking-your-pulse): a resting heart rate is usually **between 60 and 100 beats a minute**. Sit or lie down for five minutes first, count the beats at the wrist for 30 seconds and double the count. See a GP if it stays above **120** or below 60, though a low rate can be normal for you: fit people often sit lower, down to 40.
+- The camera method: Wang W, den Brinker AC, Stuijk S, de Haan G. Algorithmic principles of remote PPG. *IEEE Trans. Biomed. Eng.* 64(7):1479-1491, 2017 (POS). The pulse is read from tiny colour changes of the skin of the forehead and cheeks. Lucide's code comes from Pulsar (`src/screens/prevention/pulse/`).
+- The camera reading is for members without a watch, a smart ring or a blood pressure cuff.
+
+> **Say**: "No watch? Look at the camera for 20 seconds: Lucide reads your pulse from the colour of your skin, with a published method. A resting pulse is usually between 60 and 100 beats a minute."
+>
+> **Avoid**: calling it a medical measurement, or saying a rate outside the range means a heart problem.

@@ -1,4 +1,6 @@
 import { useState, type FormEvent } from 'react'
+import { StepNav } from '../../ui/StepNav'
+import { PulseRate } from './pulse/PulseRate'
 import { useCheckup } from '../../state/CheckupContext'
 import { Button } from '../../ui'
 import { AddToSummary } from '../../ui/AddToSummary'
@@ -24,8 +26,15 @@ function PressureSummary({ pressure, sample = false }: { pressure: HomePressure;
   )
 }
 
+type Step = 'pulse' | 'pressure'
+const STEPS: { id: Step; name: string }[] = [
+  { id: 'pulse', name: 'Resting pulse' },
+  { id: 'pressure', name: 'Blood pressure' },
+]
+
 export function HeartCheck() {
-  const { results, setAnswers, setStatus } = useCheckup()
+  const { results, setAnswers, setStatus, setResults } = useCheckup()
+  const [step, setStep] = useState<Step>('pulse')
   const saved = readHomePressure(results.answers)
   const [entry, setEntry] = useState<HomePressure>()
   const [error, setError] = useState('')
@@ -77,68 +86,80 @@ export function HeartCheck() {
   }
 
   return (
-    <div className="grid max-w-2xl gap-8">
-      <div className="space-y-4">
-        <h2 className="text-[26px] leading-[1.15] font-medium tracking-[-0.03em] text-balance sm:text-[32px]">What is your home average?</h2>
-        <p className="text-lg">From a home log taken with an upper-arm cuff, following your GP’s instructions.</p>
-        <p className="text-sm text-muted">The French home protocol uses three measurements each morning and evening for three days.</p>
-        <form className="space-y-3" onSubmit={savePressure}>
-          <div className="grid grid-cols-2 gap-3">
-            {(['systolic', 'diastolic'] as const).map((key) => (
-              <label className="grid gap-1.5" key={key}>
-                <span>{key === 'systolic' ? 'Top number (mmHg)' : 'Bottom number (mmHg)'}</span>
-                <input
-                  className={fieldClass}
-                  name={key}
-                  type="number"
-                  min="1"
-                  step="any"
-                  inputMode="decimal"
-                  required
-                  value={(entry ?? saved)?.[key] || ''}
-                  onChange={(event) => setEntry({
-                    ...(entry ?? saved ?? { systolic: 0, diastolic: 0 }),
-                    [key]: event.currentTarget.valueAsNumber || 0,
-                  })}
-                />
-              </label>
-            ))}
-          </div>
-          {error && <p role="alert" className="text-sm">{error}</p>}
-          <div className="flex flex-wrap gap-3">
-            <Button type="submit">Save home average</Button>
-            {saved && <Button variant="link" onClick={clearPressure}>Clear reading</Button>}
-          </div>
-        </form>
-        <div className="flex flex-wrap items-center gap-4">
-          <a className="text-sm underline underline-offset-4" href={SOURCE}>How to take readings</a>
-          <Button variant="link" onClick={() => setShowSample((visible) => !visible)}>
-            {showSample ? 'Hide sample' : 'See sample readings'}
-          </Button>
-        </div>
-      </div>
-      <div className="space-y-4">
-        {saved && (
-          <>
-            <PressureSummary pressure={saved} />
-            <div className="flex flex-wrap gap-3">
-              <AddToSummary topic="pressure" note={{
-                action: FOLLOW_UP[pressureFollowUp(saved)],
-                details: [`Home average reported by the member · ${saved.systolic}/${saved.diastolic} mmHg`],
-                ...(pressureFollowUp(saved) === 'urgent' && { urgent: true }),
-              }} />
-              <Button variant="link" onClick={() => exportPressure(saved)}>Download blood pressure summary</Button>
+    <div className="grid gap-8">
+      <StepNav label="Steps of the heart check" steps={STEPS} current={step} onSelect={setStep} />
+      {step === 'pulse' ? (
+        <PulseRate
+          value={results.restingPulse}
+          onDone={(bpm) => setResults({ restingPulse: bpm })}
+          onRedo={() => setResults({ restingPulse: undefined })}
+          onNext={() => setStep('pressure')}
+        />
+      ) : (
+        <div className="grid max-w-2xl gap-8">
+          <div className="space-y-4">
+            <h2 className="text-[26px] leading-[1.15] font-medium tracking-[-0.03em] text-balance sm:text-[32px]">What is your home average?</h2>
+            <p className="text-lg">From a home log taken with an upper-arm cuff, following your GP’s instructions.</p>
+            <p className="text-sm text-muted">The French home protocol uses three measurements each morning and evening for three days.</p>
+            <form className="space-y-3" onSubmit={savePressure}>
+              <div className="grid grid-cols-2 gap-3">
+                {(['systolic', 'diastolic'] as const).map((key) => (
+                  <label className="grid gap-1.5" key={key}>
+                    <span>{key === 'systolic' ? 'Top number (mmHg)' : 'Bottom number (mmHg)'}</span>
+                    <input
+                      className={fieldClass}
+                      name={key}
+                      type="number"
+                      min="1"
+                      step="any"
+                      inputMode="decimal"
+                      required
+                      value={(entry ?? saved)?.[key] || ''}
+                      onChange={(event) => setEntry({
+                        ...(entry ?? saved ?? { systolic: 0, diastolic: 0 }),
+                        [key]: event.currentTarget.valueAsNumber || 0,
+                      })}
+                    />
+                  </label>
+                ))}
+              </div>
+              {error && <p role="alert" className="text-sm">{error}</p>}
+              <div className="flex flex-wrap gap-3">
+                <Button type="submit">Save home average</Button>
+                {saved && <Button variant="link" onClick={clearPressure}>Clear reading</Button>}
+              </div>
+            </form>
+            <div className="flex flex-wrap items-center gap-4">
+              <a className="text-sm underline underline-offset-4" href={SOURCE}>How to take readings</a>
+              <Button variant="link" onClick={() => setShowSample((visible) => !visible)}>
+                {showSample ? 'Hide sample' : 'See sample readings'}
+              </Button>
             </div>
-          </>
-        )}
-        {showSample && <PressureSummary pressure={SAMPLE} sample />}
-        {(reported.length > 0 || typeof results.dailySteps === 'number') && (
-          <p className="text-sm text-muted">
-            {reported.length > 0 && `From your memory check: ${reported.join(', ').toLowerCase()}. `}
-            {typeof results.dailySteps === 'number' && `Your watch: ${Math.round(results.dailySteps).toLocaleString('en')} steps a day on average.`}
-          </p>
-        )}
-      </div>
+          </div>
+          <div className="space-y-4">
+            {saved && (
+              <>
+                <PressureSummary pressure={saved} />
+                <div className="flex flex-wrap gap-3">
+                  <AddToSummary topic="pressure" note={{
+                    action: FOLLOW_UP[pressureFollowUp(saved)],
+                    details: [`Home average reported by the member · ${saved.systolic}/${saved.diastolic} mmHg`],
+                    ...(pressureFollowUp(saved) === 'urgent' && { urgent: true }),
+                  }} />
+                  <Button variant="link" onClick={() => exportPressure(saved)}>Download blood pressure summary</Button>
+                </div>
+              </>
+            )}
+            {showSample && <PressureSummary pressure={SAMPLE} sample />}
+            {(reported.length > 0 || typeof results.dailySteps === 'number') && (
+              <p className="text-sm text-muted">
+                {reported.length > 0 && `From your memory check: ${reported.join(', ').toLowerCase()}. `}
+                {typeof results.dailySteps === 'number' && `Your watch: ${Math.round(results.dailySteps).toLocaleString('en')} steps a day on average.`}
+              </p>
+            )}
+          </div>
+        </div>
+      )}
     </div>
   )
 }

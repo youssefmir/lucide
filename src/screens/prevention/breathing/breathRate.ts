@@ -3,7 +3,7 @@
 // minute. It counts only when both halves agree, the head is not the source, and the rhythm repeats.
 // Copied from Pulsar (github.com/4woken/Health-Monitoring-Software), src/camera/respiration/breathRate.ts.
 
-import { detrend, spectralPeak } from './signal'
+import { detrend, spectralPeak } from '../pulse/rppg'
 import type { FrameFlow } from './opticalFlow'
 
 const HZ = 10

@@ -50,6 +50,8 @@ export interface CheckupResults {
   breathsPerMinute?: number
   /** How the breathing rate was taken: the camera, or the member counting for 30 seconds. */
   breathingMethod?: 'camera' | 'count'
+  /** Resting pulse in beats a minute, from the heart check's camera reading. */
+  restingPulse?: number
 }
 
 export interface CheckupState {

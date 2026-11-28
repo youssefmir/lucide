@@ -149,6 +149,7 @@ Every button opens a real Alan page in a new tab (`src/ui/alan.tsx`, checked in 
 | tumbling E drawing | `src/selftests/vision/parts.tsx:58-97` | reuse, switched to black on white |
 | sparkline | `src/ui/index.tsx:232-297` | reuse (needs `motion`) |
 | camera breathing rate (chest optical flow after Wang and den Brinker 2022, rate window, spectral peak) | `src/camera/respiration/opticalFlow.ts`, `breathRate.ts`, `breathingSession.ts`, `src/camera/pulse/rppg.ts` (detrend, FFT, spectral peak), tests in `src/camera/respiration/respiration.test.ts` | reuse as is in `src/screens/prevention/breathing/`; the face tracker loads from the CDN, the hints and the screen are Lucide's |
+| camera pulse (POS, Wang et al. 2017; skin of the forehead and cheeks) | `src/camera/pulse/rppg.ts`, `skinRegions.ts`, `pulseSession.ts`, tests in `rppg.test.ts`, `skinRegions.test.ts` | reuse in `src/screens/prevention/pulse/`; one session per reading on the visible video; demo accounts fall back to a reading around 103 after 10 seconds without a pulse (docs/DEMO.md) |
 | 3D human models | `public/human/` | rebuilt without the skin by `scripts/build-avatar.mjs` (see `public/avatar/SOURCES.md`) |
 
   Not reused: the hearing audio (browser speech synthesis, not mixable), the iris distance measurement (fragile), the results storage (tied to Pulsar's missions).
