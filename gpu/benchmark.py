@@ -98,6 +98,14 @@ def benchmark(device, images, detection_processor, detector, mask_processor, seg
     return results
 
 
+def load_models():
+    detection_processor = AutoProcessor.from_pretrained(DETECTOR)
+    detector = AutoModelForZeroShotObjectDetection.from_pretrained(DETECTOR, disable_custom_kernels=True).eval()
+    mask_processor = Sam2Processor.from_pretrained(SEGMENTER)
+    segmenter = Sam2Model.from_pretrained(SEGMENTER).eval()
+    return detection_processor, detector, mask_processor, segmenter
+
+
 def run():
     global REPORT
     try:
@@ -111,13 +119,10 @@ def run():
             with Image.open(Path(__file__).parent / "images" / f"fall-prevention-{scene}.webp") as source:
                 images[scene] = source.convert("RGB")
                 images[scene].thumbnail((768, 768))
-        detection_processor = AutoProcessor.from_pretrained(DETECTOR)
-        detector = AutoModelForZeroShotObjectDetection.from_pretrained(DETECTOR, disable_custom_kernels=True).eval()
-        mask_processor = Sam2Processor.from_pretrained(SEGMENTER)
-        segmenter = Sam2Model.from_pretrained(SEGMENTER).eval()
-        cuda = benchmark("cuda", images, detection_processor, detector, mask_processor, segmenter)
+        models = load_models()
+        cuda = benchmark("cuda", images, *models)
         print(f"CUDA results: {json.dumps(cuda)}", flush=True)
-        cpu = benchmark("cpu", images, detection_processor, detector, mask_processor, segmenter)
+        cpu = benchmark("cpu", images, *models)
         REPORT = {"status": "ready", "gpu": gpu_name, "samples_per_scene": SAMPLES, "cpu_threads": CPU_THREADS,
                   "models": [DETECTOR, SEGMENTER], "cuda": cuda, "cpu": cpu}
         print(json.dumps(REPORT), flush=True)
