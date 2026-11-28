@@ -94,7 +94,6 @@ export const COPY = {
     // ALAN, Access to doctors: Alan Map shows fees and estimates the reimbursement.
     map: 'Find an ENT on Alan Map',
     mapNote: "Alan Map shows each ENT's fees and estimates your reimbursement before you book.",
-    mapDemo: 'In the Alan app, this button opens Alan Map.',
     retake: 'Retake the test',
   },
 

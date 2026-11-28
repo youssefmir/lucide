@@ -2,12 +2,9 @@
 // Alan covers. Figures come from docs/FACTS.md, Alan services from docs/ALAN.md.
 
 import type { LeverStatus } from '../../levers'
-import { Button, Chip, Label, NumberedItem, StatusDot } from '../../ui'
+import { Button, Chip, Label, LinkButton, NumberedItem, StatusDot } from '../../ui'
+import { ALAN_OPTICIANS, ALAN_SHOP, NEW_TAB } from '../../ui/alan'
 import { acuityLabel } from './acuity'
-
-// Public Alan pages, as listed in docs/ALAN.md (section Vision).
-const ALAN_SHOP_URL = 'https://alan.com/fr-fr/assurance-sante/pourquoi-alan/app-sante'
-const PARTNER_OPTICIANS_URL = 'https://alan.com/fr-fr/assurance-sante/pourquoi-alan/opticien-partenaire'
 
 export function VisionResult({
   logMAR,
@@ -54,32 +51,14 @@ export function VisionResult({
       </ol>
 
       <div className="flex flex-col gap-3">
-        <a
-          href={ALAN_SHOP_URL}
-          target="_blank"
-          rel="noreferrer"
-          className="inline-flex h-13 items-center gap-3 self-start rounded-xl bg-ink pr-6 pl-1 text-base text-white transition-colors hover:bg-ink/85 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ink"
-        >
-          <span className="grid size-11 place-items-center rounded-[10px] bg-white text-ink">
-            <svg viewBox="0 0 16 16" className="size-4" aria-hidden="true">
-              <path
-                d="M3 8h9M8.5 4.5 12 8l-3.5 3.5"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="1.6"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-              />
-            </svg>
-          </span>
+        <LinkButton href={ALAN_SHOP} className="self-start">
           Shop €0 glasses at Alan Shop
-        </a>
+        </LinkButton>
         <p className="text-[15px] leading-relaxed font-light text-muted">
           Prefer to try frames on?{' '}
           <a
-            href={PARTNER_OPTICIANS_URL}
-            target="_blank"
-            rel="noreferrer"
+            {...NEW_TAB}
+            href={ALAN_OPTICIANS}
             className="text-ink underline decoration-line underline-offset-4 hover:decoration-ink"
           >
             Alan&apos;s partner opticians

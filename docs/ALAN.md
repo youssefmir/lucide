@@ -45,6 +45,17 @@ Rule: the Lucide care pathway only cites what is here. If something is not here,
 - **Alan Precision**: a blood test of more than 80 biomarkers, with a personal plan and medical follow-up, from €249. More than 500 members have done it, and 17,000 are on the waiting list ([10th anniversary page](https://alan.com/fr-fr/l/alan10-annonces), Q3 2026 letter).
 - **Estimating a reste à charge**: searching for a treatment in the app, Alan Map, sending a quote, or asking Mo.
 
+## Links behind the buttons
+
+Checked on 28 November 2026. alan.com answers any unknown path with the same catch-all page, so a short link is used only when its page has its own content. The list lives in `src/ui/alan.tsx`, and every link opens in a new tab.
+
+- **Alan Map**: https://alan.com/map. It is an app link (alan.com's `apple-app-site-association` lists `/map`): on a phone with the Alan app, it opens the map in the app. On a computer it redirects to the [app page](https://alan.com/fr-fr/assurance-sante/pourquoi-alan/app-sante).
+- **Member account**: https://alan.com/app/dashboard, also an app link.
+- **Alan Play**: https://alan.com/play, the Alan Play page.
+- **Alan Clinic** (https://alan.com/clinique) and **Alan Shop glasses** (https://alan.com/eyewear): Alan's own short links, which redirect to the app page.
+- No public page lists ENT doctors or ophthalmologists, so "Find an ENT on Alan Map" opens Alan Map itself.
+- Catch-all, not used: `/mo`, `/precision`, `/mental`, `/nutrition`, `/lunettes`. `/shop` answers 410.
+
 ## Contrats responsables
 
 No Alan page says that its contracts are "responsables" (a contrat responsable is a top-up insurance contract that meets rules set by law). Alan writes that 100 % Santé is included in all its contracts, and that 100 % Santé is reserved for contrats responsables. Safe wording: "Alan contracts include the 100 % Santé baskets." To be confirmed with the Alan team.

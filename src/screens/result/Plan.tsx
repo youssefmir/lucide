@@ -1,11 +1,12 @@
 // The priority actions (issue 10): Claude's text on the coded facts of each pathway.
 // Each action ends with the doctor to see and what Alan covers, then the button of the Alan
-// service. The account link opens the documented member entry point.
+// service, which opens its page (Alan Map opens in the Alan app on a phone), and a link to the
+// member's Alan account.
 
 import type { Ref } from 'react'
 import { getLever, type LeverStatuses } from '../../levers'
-import { Chip, cx, Label, NumberedItem, StatusDot } from '../../ui'
-import { AlanLinks, ALAN_SERVICE_GUIDES } from '../../ui/alan'
+import { Chip, cx, Label, LinkButton, NumberedItem, StatusDot } from '../../ui'
+import { ALAN_ACCOUNT, ALAN_SERVICE_GUIDES, NEW_TAB } from '../../ui/alan'
 import { formatShare, PATHWAYS, type PathwayAction, type PathwayPlan } from '../../../server/pathways'
 
 export function Plan({
@@ -95,7 +96,18 @@ function PlanItem({ n, action, statuses }: { n: number; action: PathwayAction; s
             <p className="mt-1.5">{action.alanCovers}</p>
           </div>
           {action.cta && guide && (
-            <AlanLinks guide={guide} label={`About ${pathway.service}`} />
+            <div className="flex flex-col items-start gap-3">
+              <LinkButton href={guide} className="h-auto! min-h-13 py-1 text-left">
+                {action.cta}
+              </LinkButton>
+              <a
+                {...NEW_TAB}
+                href={ALAN_ACCOUNT}
+                className="text-sm text-muted underline decoration-line underline-offset-4 hover:text-ink"
+              >
+                Open my Alan account
+              </a>
+            </div>
           )}
         </div>
       </div>

@@ -5,7 +5,7 @@
 import { useNavigation } from '../../navigation'
 import { useCheckup } from '../../state/CheckupContext'
 import { Button, Card, Screen } from '../../ui'
-import { AlanLinks, ALAN_MAP, ALAN_SHOP, ALAN_VISION } from '../../ui/alan'
+import { AlanLinks, ALAN_MAP, ALAN_SHOP, ALAN_VISION, NEW_TAB } from '../../ui/alan'
 import { CataractSimulator } from './CataractSimulator'
 import { VisionTest } from './VisionTest'
 
@@ -41,7 +41,7 @@ export default function VisionScreen() {
           </div>
         )}
         <p>If you have a valid prescription, you can explore the optical offer in Alan Shop and check your cover.</p>
-        <a className="inline-block underline underline-offset-4" href={ALAN_SHOP}>Alan Shop optical offer</a>
+        <a {...NEW_TAB} className="inline-block underline underline-offset-4" href={ALAN_SHOP}>Alan Shop optical offer</a>
       </Card>
     </Screen>
   )

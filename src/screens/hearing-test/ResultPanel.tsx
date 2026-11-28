@@ -1,5 +1,5 @@
-import { useState } from 'react'
-import { Button, Label, cx } from '../../ui'
+import { Button, Label, LinkButton, cx } from '../../ui'
+import { ALAN_MAP } from '../../ui/alan'
 import type { LeverStatus } from './adapter'
 import { COPY } from './copy'
 import { formatDb, gaugeFraction, gaugeThreshold } from './gauge'
@@ -41,7 +41,6 @@ function SrtGauge({ srt }: { srt: number }) {
 
 /** The threshold, the `hearing` lever, the doctor to see and what Alan covers. */
 export function ResultPanel({ srt, status, onRetake }: { srt: number; status: LeverStatus; onRetake: () => void }) {
-  const [mapTapped, setMapTapped] = useState(false)
   const orange = status === 'orange'
   return (
     <div className="flex flex-col gap-8">
@@ -75,12 +74,10 @@ export function ResultPanel({ srt, status, onRetake }: { srt: number; status: Le
       </dl>
 
       <div className="flex flex-col items-start gap-3">
-        <Button variant={orange ? 'primary' : 'secondary'} onClick={() => setMapTapped(true)}>
+        <LinkButton variant={orange ? 'primary' : 'secondary'} href={ALAN_MAP}>
           {COPY.result.map}
-        </Button>
-        <p role="status" className="text-sm leading-relaxed font-light text-muted">
-          {mapTapped ? COPY.result.mapDemo : COPY.result.mapNote}
-        </p>
+        </LinkButton>
+        <p className="text-sm leading-relaxed font-light text-muted">{COPY.result.mapNote}</p>
       </div>
 
       <div className="border-t border-line pt-6">

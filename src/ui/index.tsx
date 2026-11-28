@@ -2,7 +2,7 @@
 // The look: white page, Inter at weight 500 with tight tracking for titles, light body text,
 // mono uppercase labels, hairline rules, pill-shaped controls, no shadows.
 
-import type { ButtonHTMLAttributes, CSSProperties, ReactNode } from 'react'
+import type { AnchorHTMLAttributes, ButtonHTMLAttributes, CSSProperties, ReactNode } from 'react'
 import { SCREEN_IDS, useNavigation, type ScreenId } from '../navigation'
 import type { LeverStatus } from '../levers'
 
@@ -49,36 +49,70 @@ function Arrow() {
   )
 }
 
+type Variant = 'primary' | 'secondary' | 'link'
+
 type ButtonProps = ButtonHTMLAttributes<HTMLButtonElement> & {
-  variant?: 'primary' | 'secondary' | 'link'
+  variant?: Variant
   /** Hide the arrow square of the primary button. */
   plain?: boolean
+}
+
+function buttonClass(variant: Variant, plain: boolean | undefined, className: string | undefined): string {
+  return cx(
+    'group inline-flex items-center gap-3 text-base transition-colors disabled:opacity-40',
+    'focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ink',
+    variant === 'primary' && cx('h-13 rounded-xl bg-ink pr-6 text-white hover:bg-ink/85', plain ? 'pl-6' : 'pl-1'),
+    variant === 'secondary' && 'h-13 rounded-full border border-line bg-pill px-6 hover:border-ink',
+    variant === 'link' && 'text-muted underline decoration-line underline-offset-4 hover:text-ink',
+    className,
+  )
+}
+
+/** The white square of the primary button. On a link to another site, the arrow points up and out. */
+function ArrowSquare({ out }: { out?: boolean }) {
+  return (
+    <span className="grid size-11 shrink-0 place-items-center rounded-[10px] bg-white text-ink">
+      <span
+        className={cx(
+          'transition-transform duration-300 ease-out',
+          out ? '-rotate-45 group-hover:translate-x-0.5 group-hover:-translate-y-0.5' : 'group-hover:translate-x-0.5',
+        )}
+      >
+        <Arrow />
+      </span>
+    </span>
+  )
 }
 
 /** Primary: black, with a white square holding an arrow. Secondary: a white pill with a hairline. */
 export function Button({ variant = 'primary', plain, className, children, ...props }: ButtonProps) {
   return (
-    <button
-      type="button"
-      {...props}
-      className={cx(
-        'group inline-flex items-center gap-3 text-base transition-colors disabled:opacity-40',
-        'focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ink',
-        variant === 'primary' && cx('h-13 rounded-xl bg-ink pr-6 text-white hover:bg-ink/85', plain ? 'pl-6' : 'pl-1'),
-        variant === 'secondary' && 'h-13 rounded-full border border-line bg-pill px-6 hover:border-ink',
-        variant === 'link' && 'text-muted underline decoration-line underline-offset-4 hover:text-ink',
-        className,
-      )}
-    >
-      {variant === 'primary' && !plain && (
-        <span className="grid size-11 place-items-center rounded-[10px] bg-white text-ink">
-          <span className="transition-transform duration-300 ease-out group-hover:translate-x-0.5">
-            <Arrow />
-          </span>
-        </span>
-      )}
+    <button type="button" {...props} className={buttonClass(variant, plain, className)}>
+      {variant === 'primary' && !plain && <ArrowSquare />}
       {children}
     </button>
+  )
+}
+
+type LinkButtonProps = AnchorHTMLAttributes<HTMLAnchorElement> & {
+  variant?: Variant
+  plain?: boolean
+}
+
+/** A link with the look of a Button. A link to another site opens in a new tab, so the check-up stays open. */
+export function LinkButton({ variant = 'primary', plain, className, children, href, ...props }: LinkButtonProps) {
+  const out = href !== undefined && /^https?:\/\//.test(href)
+  return (
+    <a
+      href={href}
+      {...(out && { target: '_blank', rel: 'noopener noreferrer' })}
+      {...props}
+      className={buttonClass(variant, plain, className)}
+    >
+      {variant === 'primary' && !plain && <ArrowSquare out={out} />}
+      {children}
+      {out && <span className="sr-only"> (opens in a new tab)</span>}
+    </a>
   )
 }
 

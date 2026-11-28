@@ -58,7 +58,7 @@ export interface PathwayAction {
   why: string
   steps: string[]
   alanCovers: string
-  /** The button label. A mock-up: no deep link. Empty when there is no Alan service to open. */
+  /** The button label. The result screen links it to the service's page (src/ui/alan.tsx). Empty when there is no Alan service to open. */
   cta: string
 }
 
@@ -82,7 +82,7 @@ export interface Pathway {
   whoToSee: string
   /** The Alan service behind the button, as docs/ALAN.md names it. Empty when there is none. */
   service: string
-  /** The button label, a mock-up. Empty when there is no Alan service to open. */
+  /** The button label, linked to the service's page on the result screen. Empty when there is no Alan service to open. */
   cta: string
   /** What Alan covers or offers, from docs/ALAN.md and docs/FACTS.md. */
   covers: string
