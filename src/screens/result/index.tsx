@@ -95,7 +95,7 @@ export default function ResultScreen() {
       id="result"
       quiet="Your result."
       title={title}
-      lede="What to do first, who to see and what Alan pays for. Your memory result comes after the plan."
+      lede="What to do first, who to see and what Alan pays for. The checks you added come first, then your memory result."
       footer={
         <Button
           variant="secondary"
@@ -145,13 +145,15 @@ export default function ResultScreen() {
         <Button variant="link" className="self-start" onClick={() => setMemoryOpen(true)}>Show the memory check and its 14 factors</Button>
       ) : (
         <>
-          <Plan plan={plan} loading={loading} statuses={statuses} listRef={planRef} />
           <div className="mt-10 flex flex-col gap-2 border-t border-line pt-10 sm:mt-14">
             <h2 className="text-2xl font-medium tracking-[-0.03em]">Your memory</h2>
             <p className="max-w-2xl text-[15px] leading-relaxed font-light text-muted">
-              {LEVERS_SHARE} of dementia cases are linked to 14 factors you can change. The circle is every case, and each
-              coloured arc is one factor: tap it to see what Lucide measured.
+              {LEVERS_SHARE} of dementia cases are linked to 14 factors you can change. Start with the plan. In the circle
+              under it, each coloured arc is one factor: tap it to see what Lucide measured.
             </p>
+          </div>
+          <div className="mt-6">
+            <Plan plan={plan} loading={loading} statuses={statuses} listRef={planRef} />
           </div>
           <div className="grid items-start gap-10 lg:grid-cols-[minmax(0,26rem)_minmax(0,1fr)] lg:gap-16">
             <div ref={circleRef} className="flex scroll-mt-24 flex-col items-center gap-6">
