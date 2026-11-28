@@ -7,6 +7,13 @@ import { useCheckup } from '../state/CheckupContext'
 import { Button, Chip, Label, StatusDot, cx, reveal } from '../ui'
 import { STEPS, isStepDone, progress } from './steps'
 
+const PREVENTION_ART = {
+  heart: '/images/health-checks/heart.webp',
+  diabetes: '/images/health-checks/diabetes.webp',
+  sleep: '/images/health-checks/sleep.webp',
+  breathing: '/images/health-checks/breathing.webp',
+} satisfies Record<(typeof PREVENTION_CHECKS)[number]['id'], string>
+
 function ArrowDisc({ dark }: { dark?: boolean }) {
   return (
     <span
@@ -23,16 +30,30 @@ function ArrowDisc({ dark }: { dark?: boolean }) {
   )
 }
 
-function HealthCheckCard({ title, description, onOpen }: { title: string; description: string; onOpen: () => void }) {
+interface HealthCheckCardProps {
+  title: string
+  description: string
+  artwork: string
+  onOpen: () => void
+}
+
+function HealthCheckCard({ title, description, artwork, onOpen }: HealthCheckCardProps) {
   return (
     <li {...reveal()}>
       <button
         type="button"
         onClick={onOpen}
-        className="group flex min-h-48 w-full flex-col items-start rounded-[24px] border border-line bg-white p-6 text-left hover:border-ink focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ink"
+        className="health-check-card group relative isolate flex h-full min-h-52 w-full flex-col items-start overflow-hidden rounded-[24px] border border-line p-6 text-left transition-colors hover:border-ink focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ink"
       >
-        <span className="text-2xl font-medium tracking-[-0.03em]">{title}</span>
-        <span className="mt-2 text-base leading-relaxed text-muted">{description}</span>
+        <img
+          src={artwork}
+          alt=""
+          decoding="async"
+          className="pointer-events-none absolute inset-0 -z-20 h-full w-full select-none object-cover object-right motion-safe:transition-transform motion-safe:duration-500 motion-safe:group-hover:scale-105"
+        />
+        <span aria-hidden className="health-check-card-veil pointer-events-none absolute inset-0 -z-10" />
+        <span className="max-w-[62%] text-2xl font-medium tracking-[-0.03em]">{title}</span>
+        <span className="mt-2 max-w-[58%] text-base leading-snug text-muted">{description}</span>
         <span className="mt-auto self-end pt-3"><ArrowDisc /></span>
       </button>
     </li>
@@ -51,15 +72,17 @@ export function TestsPage() {
         <HealthCheckCard
           title="Memory and senses"
           description="Check hearing, vision and other factors linked to dementia."
+          artwork="/images/health-checks/memory.webp"
           onOpen={openMemoryChecks}
         />
         <HealthCheckCard
           title="Falls and mobility"
           description="Check your home for obstacles and try a movement test."
+          artwork="/images/health-checks/mobility.webp"
           onOpen={() => goTo('fall-prevention')}
         />
         {PREVENTION_CHECKS.map(({ id, title, description }) => (
-          <HealthCheckCard key={id} title={title} description={description} onOpen={() => goTo('prevention', id)} />
+          <HealthCheckCard key={id} title={title} description={description} artwork={PREVENTION_ART[id]} onOpen={() => goTo('prevention', id)} />
         ))}
       </ul>
     </section>

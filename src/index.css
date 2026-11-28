@@ -55,6 +55,14 @@ body {
   background: linear-gradient(90deg, rgb(237 237 237 / 0.86), rgb(237 237 237 / 0.48) 39%, rgb(237 237 237 / 0) 64%);
 }
 
+.health-check-card {
+  background-color: #f4efe7;
+}
+
+.health-check-card-veil {
+  background: linear-gradient(90deg, #f4efe7 13%, rgb(244 239 231 / 0.96) 42%, rgb(244 239 231 / 0.9) 56%, transparent 80%);
+}
+
 @media (prefers-reduced-motion: no-preference) {
   .hero-bg {
     animation: hero-in 1.6s cubic-bezier(0.2, 0.7, 0.2, 1) both;
