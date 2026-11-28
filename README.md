@@ -17,10 +17,10 @@ Lucide needs Node 24 and npm.
 
 ```bash
 npm install
-npm run dev      # the app on http://localhost:5173, the API server on :8080 behind Vite's proxy
+npm run dev      # the app on http://localhost:5173, the API server on :8787 behind Vite's proxy
 npm test         # unit tests (Vitest)
 npm run build    # type-check, then build the app into dist/
-npm start        # the server alone: serves dist/, /api/* and /healthz on $PORT (default 8080)
+npm start        # the server alone: serves dist/, /api/* and /healthz on $PORT (default 8787 locally; the Docker image sets 8080)
 ```
 
 With Docker:

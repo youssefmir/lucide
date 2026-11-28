@@ -1,12 +1,13 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
-import { NavigationProvider, SCREEN_IDS, useNavigation } from './navigation'
+import { NavigationProvider, TEST_IDS, isTestId, useNavigation, type Page } from './navigation'
 import { SCREENS } from './screens'
 import { DebugMenu } from './shell/DebugMenu'
 import { MemberCard } from './shell/MemberCard'
 import { AuthScreen } from './shell/AuthScreen'
+import { TestsPage } from './shell/TestsPage'
 import { AuthProvider, useAuth } from './state/AuthContext'
 import { CheckupProvider } from './state/CheckupContext'
-import { Label, cx } from './ui'
+import { Button, Label, cx } from './ui'
 
 function useDebugMenu() {
   const [open, setOpen] = useState(() => new URLSearchParams(window.location.search).has('debug'))
@@ -33,8 +34,41 @@ function useDebugMenu() {
   return { open, tap, close: useCallback(() => setOpen(false), []) }
 }
 
+/** The pages in the top bar. The tests item stays lit on every test page. */
+const NAV: { label: string; page: Page; active: (page: Page) => boolean }[] = [
+  { label: 'Home', page: 'welcome', active: (p) => p === 'welcome' },
+  { label: 'Tests', page: 'tests', active: (p) => p === 'tests' || isTestId(p) },
+  { label: 'Result', page: 'result', active: (p) => p === 'result' },
+]
+
+/** The row above a test or the result: back to the list, and where the member is. */
+function PageBar({ page }: { page: Page }) {
+  const { openTests } = useNavigation()
+  return (
+    <div className="flex items-center justify-between gap-4 pt-24 sm:px-6 sm:pt-28">
+      <Button variant="link" onClick={openTests}>
+        ← All tests
+      </Button>
+      <Label>{isTestId(page) ? `Step ${TEST_IDS.indexOf(page) + 1} of ${TEST_IDS.length}` : 'Your result'}</Label>
+    </div>
+  )
+}
+
+function PageView({ page }: { page: Page }) {
+  if (page === 'tests') return <TestsPage />
+  const Screen = SCREENS[page].component
+  if (page === 'welcome') return <Screen />
+  return (
+    <>
+      <PageBar page={page} />
+      {/* A new key per page, so a test starts fresh when you open it again. */}
+      <Screen key={page} />
+    </>
+  )
+}
+
 function Shell() {
-  const { screen, goTo } = useNavigation()
+  const { page, goTo, openTests } = useNavigation()
   const debug = useDebugMenu()
 
   return (
@@ -43,26 +77,30 @@ function Shell() {
         <div className="flex items-center justify-between gap-4 [&>*]:pointer-events-auto">
           <button
             type="button"
-            onClick={debug.tap}
+            onClick={() => {
+              debug.tap()
+              goTo('welcome')
+            }}
             className="h-11 rounded-full border border-line bg-white/80 px-5 text-lg font-medium tracking-[-0.03em] backdrop-blur select-none"
           >
             Lucide
           </button>
           <nav
-            aria-label="Sections"
-            className="hidden h-11 items-center gap-1 rounded-full border border-line bg-white/80 px-2 text-sm backdrop-blur lg:flex"
+            aria-label="Pages"
+            className="hidden h-11 items-center gap-1 rounded-full border border-line bg-white/80 px-2 text-sm backdrop-blur sm:flex"
           >
-            {SCREEN_IDS.slice(1).map((id) => (
+            {NAV.map((item) => (
               <button
-                key={id}
+                key={item.page}
                 type="button"
-                onClick={() => goTo(id)}
+                aria-current={item.active(page) ? 'page' : undefined}
+                onClick={() => (item.page === 'tests' ? openTests() : goTo(item.page as Exclude<Page, 'tests'>))}
                 className={cx(
                   'rounded-full px-3.5 py-1.5 tracking-[0.02em] transition-colors',
-                  id === screen ? 'bg-panel text-ink' : 'text-muted hover:text-ink',
+                  item.active(page) ? 'bg-panel text-ink' : 'text-muted hover:text-ink',
                 )}
               >
-                {SCREENS[id].label}
+                {item.label}
               </button>
             ))}
           </nav>
@@ -70,10 +108,7 @@ function Shell() {
         </div>
       </header>
       <main className="mx-auto w-full max-w-[90rem]">
-        {SCREEN_IDS.map((id) => {
-          const Section = SCREENS[id].component
-          return <Section key={id} />
-        })}
+        <PageView page={page} />
       </main>
       <footer className="mx-auto mt-16 flex w-full max-w-[90rem] flex-col gap-1 border-t border-line py-10 sm:px-6">
         <Label>An orientation check-up, not a diagnosis</Label>

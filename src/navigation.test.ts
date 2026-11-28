@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { SCREEN_IDS, nextScreen, previousScreen } from './navigation'
+import { SCREEN_IDS, TEST_IDS, nextPage, nextScreen, pageOf, pathOf, previousPage, previousScreen } from './navigation'
 
 describe('navigation', () => {
   it('walks the flow in order and stops at both ends', () => {
@@ -9,5 +9,30 @@ describe('navigation', () => {
     expect(previousScreen('welcome')).toBe('welcome')
     expect(previousScreen('watch')).toBe('welcome')
     expect(SCREEN_IDS).toHaveLength(7)
+  })
+
+  it('goes from the landing page to the tests, then test by test to the result', () => {
+    expect(nextPage('welcome')).toBe('tests')
+    expect(nextPage('tests')).toBe('watch')
+    expect(nextPage('watch')).toBe('hearing-test')
+    expect(nextPage('questionnaire')).toBe('result')
+    expect(nextPage('result')).toBe('result')
+  })
+
+  it('goes back to the list from the first test and from the result', () => {
+    expect(previousPage('watch')).toBe('tests')
+    expect(previousPage('vision')).toBe('hearing-simulator')
+    expect(previousPage('result')).toBe('tests')
+    expect(previousPage('tests')).toBe('welcome')
+  })
+
+  it('turns every page into a path and back', () => {
+    for (const page of ['welcome', 'tests', 'result', ...TEST_IDS] as const) {
+      expect(pageOf(pathOf(page))).toBe(page)
+    }
+    expect(pathOf('hearing-test')).toBe('/tests/hearing-test')
+    expect(pageOf('/tests/')).toBe('tests')
+    expect(pageOf('/tests/welcome')).toBe('welcome')
+    expect(pageOf('/nowhere')).toBe('welcome')
   })
 })

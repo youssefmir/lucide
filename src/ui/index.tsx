@@ -157,7 +157,8 @@ export function Screen({
       </div>
       <div className="flex flex-col gap-10 px-0 sm:px-6">
         <div className="grid gap-6 lg:grid-cols-[1fr_22rem] lg:items-end">
-          <h2 className={cx(titleClass, 'text-4xl leading-[1.08] sm:text-[54px]')}>{heading}</h2>
+          {/* One screen per page now, so its title is the page's h1. */}
+          <h1 className={cx(titleClass, 'text-4xl leading-[1.08] sm:text-[54px]')}>{heading}</h1>
           {lede && <p className={cx(ledeClass, 'text-base lg:pb-2')}>{lede}</p>}
         </div>
         {children && <div className="flex flex-col gap-4">{children}</div>}

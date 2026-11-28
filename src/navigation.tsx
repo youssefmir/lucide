@@ -1,10 +1,11 @@
-// Navigation on the single page: every screen is a section, in the order of the flow.
-// next() and goTo() scroll to a section; `screen` is the section in view.
-// Shared module: final after issue 01, read-only for the other issues.
+// Navigation between the pages of Lucide: the landing page, the list of tests, one page per test,
+// and the result. Paths: / (welcome), /tests (the list), /tests/<screen id> (a test), /result.
+// next() and back() walk the flow in order; goTo() opens a screen; openTests() opens the list.
+// The Hono server and Vite both answer index.html on these paths, so a page can be reloaded or shared.
 
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react'
 
-/** The flow of the spec, in order. Each id is a folder in src/screens/ and the anchor of its section. */
+/** The flow of the spec, in order. Each id is a folder in src/screens/. */
 export const SCREEN_IDS = [
   'welcome',
   'watch',
@@ -17,8 +18,20 @@ export const SCREEN_IDS = [
 
 export type ScreenId = (typeof SCREEN_IDS)[number]
 
+/** The steps listed on the tests page, in the order of the flow. */
+export const TEST_IDS = ['watch', 'hearing-test', 'hearing-simulator', 'vision', 'questionnaire'] as const
+
+export type TestId = (typeof TEST_IDS)[number]
+
+/** A page of the app: a screen, or the list of tests. */
+export type Page = ScreenId | 'tests'
+
 export function isScreenId(value: unknown): value is ScreenId {
   return typeof value === 'string' && (SCREEN_IDS as readonly string[]).includes(value)
+}
+
+export function isTestId(value: unknown): value is TestId {
+  return typeof value === 'string' && (TEST_IDS as readonly string[]).includes(value)
 }
 
 export function nextScreen(id: ScreenId): ScreenId {
@@ -31,47 +44,84 @@ export function previousScreen(id: ScreenId): ScreenId {
   return SCREEN_IDS[Math.max(i - 1, 0)]
 }
 
+/** Where "Next" leads: the landing page opens the tests, each test the next one, the last test the result. */
+export function nextPage(from: Page): Page {
+  if (from === 'welcome') return 'tests'
+  if (from === 'tests') return TEST_IDS[0]
+  return nextScreen(from)
+}
+
+/** Where "Back" leads: a test goes to the one before, the first test and the result to the list. */
+export function previousPage(from: Page): Page {
+  if (from === 'welcome' || from === 'tests') return 'welcome'
+  if (from === 'result' || from === TEST_IDS[0]) return 'tests'
+  return previousScreen(from)
+}
+
+export function pathOf(page: Page): string {
+  if (page === 'welcome') return '/'
+  if (page === 'tests') return '/tests'
+  if (page === 'result') return '/result'
+  return `/tests/${page}`
+}
+
+export function pageOf(pathname: string): Page {
+  const path = pathname.replace(/\/+$/, '') || '/'
+  if (path === '/tests') return 'tests'
+  if (path === '/result') return 'result'
+  const test = /^\/tests\/([^/]+)$/.exec(path)?.[1]
+  if (isTestId(test)) return test
+  return 'welcome'
+}
+
 export interface Navigation {
-  /** The section in view. */
+  /** The page shown. */
+  page: Page
+  /** The screen shown, or 'welcome' on the list of tests. */
   screen: ScreenId
-  /** Scrolls to the section after `from` (by default the one in view). */
+  /** Opens the page after `from` (by default the page shown). */
   next: (from?: ScreenId) => void
   back: (from?: ScreenId) => void
   goTo: (id: ScreenId) => void
+  openTests: () => void
 }
 
 const NavigationContext = createContext<Navigation | null>(null)
 
-function scrollToSection(id: ScreenId) {
-  document.getElementById(id)?.scrollIntoView({ behavior: 'smooth', block: 'start' })
-  history.replaceState(null, '', `#${id}`)
-}
-
 export function NavigationProvider({ children }: { children: ReactNode }) {
-  const [screen, setScreen] = useState<ScreenId>('welcome')
+  const [page, setPage] = useState<Page>(() => pageOf(location.pathname))
 
-  // Track the section in view.
-  useEffect(() => {
-    const sections = SCREEN_IDS.map((id) => document.getElementById(id)).filter((el): el is HTMLElement => !!el)
-    const observer = new IntersectionObserver(
-      (entries) => {
-        const visible = entries.filter((e) => e.isIntersecting && isScreenId(e.target.id))
-        if (visible.length) setScreen(visible[0].target.id as ScreenId)
-      },
-      { rootMargin: '-40% 0px -55% 0px' },
-    )
-    sections.forEach((s) => observer.observe(s))
-    // Open on the anchor of the URL, if any.
-    const hash = location.hash.slice(1)
-    if (isScreenId(hash)) document.getElementById(hash)?.scrollIntoView()
-    return () => observer.disconnect()
+  const open = useCallback((to: Page, mode: 'push' | 'replace' = 'push') => {
+    // Keep the query string: ?member=, ?demo and ?debug live there.
+    const url = `${pathOf(to)}${location.search}`
+    if (mode === 'push') history.pushState(null, '', url)
+    else history.replaceState(null, '', url)
+    setPage(to)
+    window.scrollTo({ top: 0, behavior: 'instant' })
   }, [])
 
-  const goTo = useCallback((id: ScreenId) => scrollToSection(id), [])
-  const next = useCallback((from?: ScreenId) => scrollToSection(nextScreen(from ?? screen)), [screen])
-  const back = useCallback((from?: ScreenId) => scrollToSection(previousScreen(from ?? screen)), [screen])
+  useEffect(() => {
+    const onPop = () => {
+      setPage(pageOf(location.pathname))
+      window.scrollTo({ top: 0, behavior: 'instant' })
+    }
+    window.addEventListener('popstate', onPop)
+    // Links from the single-page version (/#hearing-test) open the matching page.
+    const hash = location.hash.slice(1)
+    if (location.pathname === '/' && isTestId(hash)) open(hash, 'replace')
+    else if (location.pathname === '/' && hash === 'result') open('result', 'replace')
+    return () => window.removeEventListener('popstate', onPop)
+  }, [open])
 
-  const value = useMemo(() => ({ screen, next, back, goTo }), [screen, next, back, goTo])
+  const goTo = useCallback((id: ScreenId) => open(id), [open])
+  const next = useCallback((from?: ScreenId) => open(nextPage(from ?? page)), [open, page])
+  const back = useCallback((from?: ScreenId) => open(previousPage(from ?? page)), [open, page])
+  const openTests = useCallback(() => open('tests'), [open])
+
+  const value = useMemo(
+    () => ({ page, screen: page === 'tests' ? ('welcome' as const) : page, next, back, goTo, openTests }),
+    [page, next, back, goTo, openTests],
+  )
   return <NavigationContext.Provider value={value}>{children}</NavigationContext.Provider>
 }
 
