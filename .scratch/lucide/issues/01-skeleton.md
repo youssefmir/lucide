@@ -47,3 +47,5 @@ Every other issue builds on this one. Keep it small, but make the shared API fin
   - `src/ui/`: `Screen` (a section: `id`, `quiet` grey line, `title`, `lede`, `footer`), `Button`, `Card`, `Label`, `Chip`, `NumberedItem`, `StatusDot`, `cx`. Status colours: `bg-lever-green`, `bg-lever-orange`, `bg-lever-unknown`.
   - Server routes in their own files: `server/routes/members.ts` (issue 03), `server/routes/pathway.ts` (issue 10).
 - `docker build .` was checked in the cloud sandbox with its proxy certificate added to a test copy of the Dockerfile; the real Dockerfile needs nothing extra.
+
+**28 November 2026, added with the user.** A sign-in screen with real names: one tap continues as Marc Dubois (U0211) or Claire Moreau (U0875), or the visitor signs in or creates an account (stored in the browser, password hashed). Shared: `src/members.ts` (`DEMO_MEMBERS`, `memberIdForEmail`, `firstName`, `initials`) and `src/state/AuthContext.tsx` (`useAuth()`: `user`, `signIn`, `signUp`, `signInAsDemo`, `signOut`). Signing in sets the check-up member.

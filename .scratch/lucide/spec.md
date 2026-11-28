@@ -63,8 +63,10 @@ Sleep is not one of the 14 levers. It appears on the watch screen as a side sign
 | 6 | Your result | the coloured circle and the 3 priority actions, written by Claude | |
 
 The demo members, from the Thryve data:
-- **U0211**, the default: a man aged 50 to 59 (Garmin), 3,372 steps a day on average.
-- **U0875**: a woman aged 50 to 59 (Fitbit), 3,796 steps a day, 6.1 h of sleep, 41 % short nights.
+- **Marc Dubois** (U0211), the default: a man aged 50 to 59 (Garmin), 3,372 steps a day on average.
+- **Claire Moreau** (U0875): a woman aged 50 to 59 (Fitbit), 3,796 steps a day, 6.1 h of sleep, 41 % short nights.
+
+The names are fictional. The app opens on a sign-in screen: one tap continues as Marc or Claire, or the visitor signs in or creates an account. Accounts stay in the browser (no backend), and a new account gets a Thryve watch profile picked from its email (`src/members.ts`). The UI shows names, never member ids.
 
 A hidden picker opens any of the 1,000 members: `?member=U0123` in the URL, or a long press on the member card.
 
@@ -136,7 +138,7 @@ Safe wordings: "Alan contracts include the 100 % Santé baskets" (not "contrats 
 - Memory or cognitive tests.
 - Caregiver mode.
 - The live Thryve API (the code is ready for it).
-- Accounts and login.
+- Real accounts on a server. The demo sign-in keeps accounts in the browser.
 - Calibrated audiometry, a separate test for each ear.
 - The pitch, for now.
 

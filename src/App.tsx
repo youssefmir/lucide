@@ -3,6 +3,8 @@ import { NavigationProvider, SCREEN_IDS, useNavigation } from './navigation'
 import { SCREENS } from './screens'
 import { DebugMenu } from './shell/DebugMenu'
 import { MemberCard } from './shell/MemberCard'
+import { AuthScreen } from './shell/AuthScreen'
+import { AuthProvider, useAuth } from './state/AuthContext'
 import { CheckupProvider } from './state/CheckupContext'
 import { Label, cx } from './ui'
 
@@ -85,12 +87,22 @@ function Shell() {
   )
 }
 
+function Gate() {
+  const { user } = useAuth()
+  if (!user) return <AuthScreen />
+  return (
+    <NavigationProvider>
+      <Shell />
+    </NavigationProvider>
+  )
+}
+
 export default function App() {
   return (
     <CheckupProvider>
-      <NavigationProvider>
-        <Shell />
-      </NavigationProvider>
+      <AuthProvider>
+        <Gate />
+      </AuthProvider>
     </CheckupProvider>
   )
 }
