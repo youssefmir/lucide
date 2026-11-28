@@ -6,7 +6,7 @@
 Short checks on what you can still change: your hearing, your vision, your home, your heart, your sleep.
 Each one ends with one next step, the doctor to see, and what Alan pays for.
 
-[**Open Lucide**](https://p8080-z3ddee365-z61020fa3-gtw.z3bfa4a28.rustrocks.me/) · Built in a day at the AI Health Hack #2 (Alan × Qovery × AWS, Paris, 28 November 2026)
+[**Open Lucide**](https://lucide-youssefmir.vercel.app/) · Built in a day at the AI Health Hack #2 (Alan × Qovery × AWS, Paris, 28 November 2026)
 
 ![Lucide's landing page: the 3D body, organ by organ](docs/screenshots/landing.webp)
 
@@ -14,7 +14,7 @@ Each one ends with one next step, the doctor to see, and what Alan pays for.
 
 ## Try it in two minutes
 
-1. Open [the live app](https://p8080-z3ddee365-z61020fa3-gtw.z3bfa4a28.rustrocks.me/) on a laptop and pick **Marc Dubois** under *Try it with a demo member*: a man in his fifties with a Garmin watch.
+1. Open [the live app](https://lucide-youssefmir.vercel.app/) on a laptop and pick **Marc Dubois** under *Try it with a demo member*: a man in his fifties with a Garmin watch.
 2. Put on headphones for the hearing checks. The vision check asks for a bank card, to size the screen.
 3. Tap any organ on the body to open its check, or go straight to **Summary** for the plan.
 
