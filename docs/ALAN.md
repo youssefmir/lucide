@@ -1,54 +1,54 @@
-# Ce qu'Alan propose à ses membres (sources publiques)
+# What Alan offers its members (public sources)
 
-Recherche du 28 novembre 2026, sur les pages d'alan.com, les FAQ des contrats publics hébergées par Alan, les lettres aux actionnaires et un peu de presse. Le centre d'aide français d'Alan n'est pas public. Plusieurs pages d'Alan donnent des chiffres différents : c'est signalé à chaque fois.
+Research done on 28 November 2026, using alan.com pages, the FAQs of public-sector contracts hosted by Alan, the letters to shareholders and a little press coverage. Alan's French help center is not public. Several Alan pages give different figures: this is flagged each time.
 
-Règle : le parcours de Sense Check ne cite que ce qui est ici. Ce qui n'y est pas, on le demande à l'équipe Alan sur place.
+Rule: the Lucide care pathway only cites what is here. If something is not here, we ask the Alan team on site.
 
-## La mission et les membres
+## Mission and members
 
-- Mission, en anglais : « Our mission remains to help people live in good health to 100 » ([lettre du T3 2025](https://alan.com/en/blog/discover-alan/a/alan-2025-q3-letter-to-shareholders)). La [page mission](https://alan.com/en/about/a/mission) ajoute : faire de la prévention la norme du soin.
-- En 2026 : « devenir la nouvelle référence de l'assurance prévention » ([lettre du T2 2026](https://alan.com/en/blog/discover-alan/a/alan-2026-q2-letter-to-shareholders)).
-- Environ 1,18 million de membres fin septembre 2026 ([lettre du T3 2026](https://alan.com/en/blog/discover-alan/a/alan-2026-q3-letter-to-shareholders)), et 35 000 à 41 000 entreprises selon les pages.
-- L'âge des membres n'est publié nulle part. Alan dit seulement que ses membres sont représentatifs de la population active.
+- Mission, in Alan's own words: "Our mission remains to help people live in good health to 100" ([Q3 2025 letter](https://alan.com/en/blog/discover-alan/a/alan-2025-q3-letter-to-shareholders)). The [mission page](https://alan.com/en/about/a/mission) adds: make prevention the norm in care.
+- In 2026: "become the new reference in prevention insurance" ([Q2 2026 letter](https://alan.com/en/blog/discover-alan/a/alan-2026-q2-letter-to-shareholders)).
+- About 1.18 million members at the end of September 2026 ([Q3 2026 letter](https://alan.com/en/blog/discover-alan/a/alan-2026-q3-letter-to-shareholders)), and 35,000 to 41,000 companies depending on the page.
+- Members' ages are not published anywhere. Alan only says that its members are representative of the working population.
 
-## Audition
+## Hearing
 
-- 100 % Santé : appareils de classe I plafonnés à 950 € par oreille, sans reste à charge. Classe II à prix libre : la Sécu paie 240 € par oreille, la complémentaire complète dans la limite de 1 700 €. Renouvellement tous les 4 ans ([page retraite](https://alan.com/fr-fr/assurance-sante/retraite)).
-- Un réseau d'audioprothésistes partenaires (450 centres, prix plafonnés chez Krys Audition et Audio 2000) n'apparaît **que** dans les FAQ de contrats publics ([ministères économiques](https://alan.com/fr-fr/l/alan-faq-agents-ministeres-economiques-et-financiers), [Cour des comptes](https://alan.com/fr-fr/l/faq-agents-retraites-cour-des-comptes)).
-- **Aucun test d'audition** dans l'application Alan, d'après toutes les sources trouvées.
+- 100 % Santé (France's zero out-of-pocket scheme for glasses, hearing aids and dentures): class I hearing aids capped at €950 per ear, with no reste à charge (out-of-pocket cost). Class II, freely priced: the Sécurité sociale (French public health insurance) pays €240 per ear, and the top-up insurance adds to it up to a limit of €1,700. Renewal every 4 years ([retirement page](https://alan.com/fr-fr/assurance-sante/retraite)).
+- A network of partner hearing aid specialists (450 centers, capped prices at Krys Audition and Audio 2000) appears **only** in the FAQs of public-sector contracts ([economic ministries](https://alan.com/fr-fr/l/alan-faq-agents-ministeres-economiques-et-financiers), [Cour des comptes](https://alan.com/fr-fr/l/faq-agents-retraites-cour-des-comptes)).
+- **No hearing test** in the Alan app, according to all the sources found.
 
-## Vue
+## Vision
 
-- 100 % Santé dans tous les contrats : rien à payer sur les équipements de classe A ([guide lunettes](https://alan.com/fr-fr/assurance-sante/remboursements-sante/a/remboursement-lunettes-lentilles)).
-- **Alan Shop** : plus de 100 montures dans l'application, sans reste à charge sur la plupart, verres compris. Il faut une ordonnance valide ([application](https://alan.com/fr-fr/assurance-sante/pourquoi-alan/app-sante), [conditions de vente](https://alan.com/fr-fr/cgv-lunettes)). Chiffre d'affaires du Shop en hausse de 80 % sur un an ([lettre du T1 2026](https://alan.com/en/blog/discover-alan/a/alan-2026-q1-letter-to-shareholders)).
-- **Opticiens partenaires** : Krys, Optic 2000, Lissac et d'autres, avec 15 % de remise sur les montures de classe B et jusqu'à 20 % sur les verres ([page opticiens](https://alan.com/fr-fr/assurance-sante/pourquoi-alan/opticien-partenaire)). Le nombre varie selon les pages : plus de 2 000 ou 3 000.
-- **Test d'acuité sur téléphone** lancé en 2022 avec un orthoptiste (77 % d'accord sur 61 patients). On ne sait pas s'il existe encore ([article](https://alan.com/fr-fr/blog/etre-partenaire-sante/a/le-test-dacuite-visuelle-alan-quesaco)).
-- Mo relance le membre après un examen des yeux ([lettre du T3 2026](https://alan.com/en/blog/discover-alan/a/alan-2026-q3-letter-to-shareholders)), et l'application envoie des rappels personnalisés, dont l'ophtalmologiste.
+- 100 % Santé in all contracts: nothing to pay on class A equipment ([glasses guide](https://alan.com/fr-fr/assurance-sante/remboursements-sante/a/remboursement-lunettes-lentilles)).
+- **Alan Shop**: more than 100 frames in the app, with no reste à charge on most of them, lenses included. A valid prescription is needed ([app](https://alan.com/fr-fr/assurance-sante/pourquoi-alan/app-sante), [terms of sale](https://alan.com/fr-fr/cgv-lunettes)). Shop revenue up 80% over one year ([Q1 2026 letter](https://alan.com/en/blog/discover-alan/a/alan-2026-q1-letter-to-shareholders)).
+- **Partner opticians**: Krys, Optic 2000, Lissac and others, with a 15% discount on class B frames and up to 20% off lenses ([opticians page](https://alan.com/fr-fr/assurance-sante/pourquoi-alan/opticien-partenaire)). The number varies from page to page: more than 2,000 or 3,000.
+- **Acuity test on the phone**, launched in 2022 with an orthoptist (77% agreement on 61 patients). We do not know if it still exists ([article](https://alan.com/fr-fr/blog/etre-partenaire-sante/a/le-test-dacuite-visuelle-alan-quesaco)).
+- Mo follows up with the member after an eye exam ([Q3 2026 letter](https://alan.com/en/blog/discover-alan/a/alan-2026-q3-letter-to-shareholders)), and the app sends personalized reminders, including one for the ophthalmologist.
 
-## Accès aux médecins
+## Access to doctors
 
-- **Clinique Alan** (Alan Clinic en anglais) : chat et téléconsultation, 12 spécialités, avec le partenaire vidéo LIVI. Les ordonnances ne viennent que d'une téléconsultation vidéo LIVI, jamais du chat.
-- Les pages se contredisent sur les horaires et le nombre de soignants : **ne citer aucun chiffre**.
-- Aucune page ne cite un ORL ni un ophtalmologiste parmi les spécialités de la Clinique.
-- **Mo** aide à trouver le bon spécialiste et réserve des téléconsultations ([page des 10 ans](https://alan.com/fr-fr/l/alan10-annonces)).
-- **La carte Alan** (Alan Map) cherche les praticiens par spécialité, affiche leurs tarifs et estime le remboursement avant le rendez-vous.
-- Rien ne montre une prise de rendez-vous en cabinet chez un ORL ou un ophtalmologiste depuis l'application.
+- **Alan Clinic** (Clinique Alan in French): chat and teleconsultation, 12 specialties, with the video partner LIVI. Prescriptions only come from a LIVI video teleconsultation, never from the chat.
+- The pages contradict each other on the opening hours and the number of care staff: **do not quote any figure**.
+- No page lists an ORL (ENT doctor) or an ophthalmologist among the Clinic's specialties.
+- **Mo** helps find the right specialist and books teleconsultations ([10th anniversary page](https://alan.com/fr-fr/l/alan10-annonces)).
+- **Alan Map** (la carte Alan in French) finds practitioners by specialty, shows their fees and estimates the reimbursement before the appointment.
+- Nothing shows that you can book an in-person appointment with an ORL or an ophthalmologist from the app.
 
-## Prévention
+## Prevention
 
-- **Mo**, l'assistant IA : ouvert à tous les adultes assurés en France depuis le T2 2026. Ce n'est pas un dispositif médical, et il est encore en bêta ([FAQ de Mo](https://alan.com/fr-fr/trust-center/mo-faq)).
-- **Espace Mental** : un programme anti-stress d'une semaine, et des psychologues joignables par la Clinique.
-- **Alan Play** : défis quotidiens et nombre de pas, avec des points à dépenser dans l'Alan Shop. Plus de 30 % des membres participent chaque semaine ([page mission](https://alan.com/en/about/a/mission)).
-- **Alan Precision** : un bilan sanguin de plus de 80 biomarqueurs, avec un plan personnel et un suivi médical, à partir de 249 €. Plus de 500 membres l'ont fait, et 17 000 sont en liste d'attente ([page des 10 ans](https://alan.com/fr-fr/l/alan10-annonces), lettre du T3 2026).
-- **Estimer un reste à charge** : recherche d'un soin dans l'application, carte Alan, envoi d'un devis, ou question à Mo.
+- **Mo**, the AI assistant: open to all insured adults in France since Q2 2026. It is not a medical device, and it is still in beta ([Mo FAQ](https://alan.com/fr-fr/trust-center/mo-faq)).
+- **Espace Mental**: a one-week anti-stress program, and psychologists you can reach through the Clinic.
+- **Alan Play**: daily challenges and step counts, with points to spend in the Alan Shop. More than 30% of members take part each week ([mission page](https://alan.com/en/about/a/mission)).
+- **Alan Precision**: a blood test of more than 80 biomarkers, with a personal plan and medical follow-up, from €249. More than 500 members have done it, and 17,000 are on the waiting list ([10th anniversary page](https://alan.com/fr-fr/l/alan10-annonces), Q3 2026 letter).
+- **Estimating a reste à charge**: searching for a treatment in the app, Alan Map, sending a quote, or asking Mo.
 
 ## Contrats responsables
 
-Aucune page d'Alan ne dit que ses contrats sont « responsables ». Alan écrit que le 100 % Santé est inclus dans tous ses contrats, et que le 100 % Santé est réservé aux contrats responsables. Formulation sûre : « Alan contracts include the 100 % Santé baskets. » À confirmer avec l'équipe Alan.
+No Alan page says that its contracts are "responsables" (a contrat responsable is a top-up insurance contract that meets rules set by law). Alan writes that 100 % Santé is included in all its contracts, and that 100 % Santé is reserved for contrats responsables. Safe wording: "Alan contracts include the 100 % Santé baskets." To be confirmed with the Alan team.
 
-## À ne pas dire au pitch
+## Do not say in the pitch
 
-- Qu'Alan a déjà un test d'audition : il n'en a pas, c'est notre nouveauté.
-- Qu'Alan a un réseau d'audioprothésistes pour tous ses membres.
-- Un chiffre unique sur la Clinique (horaires, nombre de soignants).
-- Que notre test de vue est une première : Alan a lancé le sien en 2022.
+- That Alan already has a hearing test: it does not, and that is what we bring.
+- That Alan has a network of hearing aid specialists for all its members.
+- Any single figure about the Clinic (opening hours, number of care staff).
+- That our vision test is a first: Alan launched its own in 2022.

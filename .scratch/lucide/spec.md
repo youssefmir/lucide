@@ -14,7 +14,7 @@ Alan members aged 45 to 65. A caregiver mode comes later.
 
 ## Principles
 
-1. **Prevention, not diagnosis.** Lucide acts on risk factors (primary prevention). No memory test: spotting early decline is for later, with a doctor in the loop.
+1. **Prevention, not diagnosis.** Lucide acts on risk factors (primary prevention). No memory test: spotting early decline is for later, with a doctor in the loop. Neither the HAS (2011) nor the USPSTF (2020) recommends screening people without symptoms (`docs/FACTS.md`).
 2. **Every result ends with two things**: the doctor to see, and what Alan reimburses.
 3. **Assertive tone.** We sell Alan's products with confidence: "Your glasses are €0 at Alan Shop", "Find an ENT on Alan Map". Two accuracy rules only: every figure comes from `docs/FACTS.md`, every Alan service from `docs/ALAN.md`. We never claim a service Alan doesn't have.
 4. **The code decides, Claude writes.** Thresholds, lever statuses, priorities and reimbursements are computed in code. Claude only turns these facts into text.
@@ -77,7 +77,7 @@ All are provisional, to review with an Alan doctor (issue 12). Each constant sit
 | `inactivity` | mean daily steps over the member's last 90 days below 3,826. Label "optimal" from 9,826 | del Pozo Cruz, JAMA Neurology 2022 (FACTS 4) |
 | `hearing` | threshold (SRT) above −7.5 dB SNR: 3 dB worse than the French reference for normal hearing (−10.5 dB). Our own rule | Jansen 2010 (FACTS 6b) |
 | `vision` | acuity worse than 5/10 (logMAR above 0.3) | WHO definition of visual impairment (FACTS 8a) |
-| `pollution` | mean PM2.5 of the past months above the WHO annual guideline (5 µg/m³, to confirm in FACTS) | WHO 2021 |
+| `pollution` | mean PM2.5 over the last 12 months above 5 µg/m³, the WHO annual guideline (Open-Meteo, CAMS data) | WHO 2021; Lancet 2024 (FACTS) |
 | `obesity` | BMI of 30 or more | WHO definition |
 | `alcohol` | more than 21 UK units a week, about 2 to 3 drinks a day | Lancet 2024 (FACTS 1) |
 | `depression` | PHQ-2 score of 3 or more (2 questions) | Kroenke 2003 |
@@ -107,7 +107,7 @@ Safe wordings: "Alan contracts include the 100 % Santé baskets" (not "contrats 
 
 - `POST /api/pathway` receives the member (age band, sex), the lever statuses and the 3 priority actions. The server adds the coded pathway facts and calls Claude Sonnet on Amazon Bedrock with a structured output: `{ headline, actions: [{ leverId, title, why, steps, alanCovers, cta }] }`.
 - English, assertive, short. No figure that is not in the input. No personal risk percentage.
-- Configuration from the environment: the team's Bedrock key, `AWS_REGION`, `BEDROCK_MODEL_ID` (issue 02).
+- Configuration from the environment (issue 02): `ANTHROPIC_BASE_URL`, the Qovery AI gateway that serves Claude on Bedrock; `ANTHROPIC_API_KEY`, the team's **App key** (its own $30 budget, kept for the deployed app; the Coding key is for Claude Code on laptops); `CLAUDE_MODEL`, the gateway's model alias (`claude-sonnet`, or `claude-haiku` for speed).
 - If the key is missing or the call fails, a template built from the same facts is used, so the demo never breaks.
 
 ## Tech
@@ -143,7 +143,7 @@ Safe wordings: "Alan contracts include the 100 % Santé baskets" (not "contrats 
 ## Still to check on site
 
 - Whether Alan's contracts are "responsables", and whether our thresholds are acceptable: ask an Alan doctor (issue 12).
-- The WHO PM2.5 values and the Open-Meteo API details: being verified, then added to `docs/FACTS.md`.
+- Open-Meteo's free tier is for non-commercial use: fine for the demo. A real Alan feature needs a paid plan, or the CAMS data directly.
 
 ## Issues
 
@@ -152,7 +152,7 @@ One file per ticket in `issues/`. Issue 01 blocks all the others. After it, issu
 | # | Issue | For |
 |---|---|---|
 | 01 | [Skeleton: app, server, shared lever model, Dockerfile](issues/01-skeleton.md) | agent |
-| 02 | [Qovery deployment and Bedrock key](issues/02-qovery-and-bedrock.md) | human |
+| 02 | [Qovery deployment and AI gateway key](issues/02-qovery-and-bedrock.md) | human |
 | 03 | [Watch data: summary file, watch screen, hidden member picker](issues/03-watch-data.md) | agent |
 | 04 | [Hearing test](issues/04-hearing-test.md) | agent |
 | 05 | [Hearing simulator](issues/05-hearing-simulator.md) | agent |
