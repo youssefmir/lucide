@@ -136,7 +136,7 @@ export function HeartCheck() {
           <h4 className="font-medium">From your memory check</h4>
           {reported.length > 0 && <p className="text-sm">You reported {reported.join(', ').toLowerCase()}.</p>}
           {typeof results.dailySteps === 'number' && (
-            <p className="text-sm">Thryve demo history shows {Math.round(results.dailySteps).toLocaleString('en')} steps a day on average.</p>
+            <p className="text-sm">Demo watch history shows {Math.round(results.dailySteps).toLocaleString('en')} steps a day on average.</p>
           )}
           <p className="text-sm text-muted">A saved high home average also flags blood pressure for review in the memory check.</p>
         </Card>

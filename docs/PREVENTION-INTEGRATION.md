@@ -8,7 +8,7 @@
 - The supervised Timed Up and Go and five chair rises use the same timer. Both times and any fracture referral appear in the downloadable checklist. Ask the member to take this to their GP or physiotherapist.
 - On **Sleep**, answer the breathing questions and add a morning to the diary. The diary can be downloaded and stays on this browser across visits.
 - On **Breathing**, record recurring symptoms and exposures. The summary can be taken to a GP to discuss spirometry.
-- The two named demo profiles use the synthetic Thryve summary already in the repository. Guest and local accounts do not load synthetic readings as their own.
+- The deployed Docker image uses an independently generated watch fixture for the two named demo profiles. The hackathon dataset and its summary stay outside the public image. Guest and local accounts do not load synthetic readings as their own.
 
 ## Alan hand-off
 

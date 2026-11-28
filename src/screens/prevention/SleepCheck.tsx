@@ -59,7 +59,7 @@ export function SleepCheck({ member }: { member: MemberDetail | null }) {
         <Card className="space-y-2">
           <h4 className="font-medium">Sleep duration and breathing</h4>
           {typeof minutes === 'number' && member && (
-            <p>Thryve demo history averaged {(minutes / 60).toFixed(1)} hours of sleep across {member.sleep.nights} recorded nights in {member.year}.</p>
+            <p>Demo watch history averaged {(minutes / 60).toFixed(1)} hours of sleep across {member.sleep.nights} recorded nights in {member.year}.</p>
           )}
           <p className="text-sm text-muted">Use your observations to answer these questions. A sleep study measures breathing.</p>
           {member && <Button variant="link" onClick={() => goTo('watch')}>View demo sleep history</Button>}

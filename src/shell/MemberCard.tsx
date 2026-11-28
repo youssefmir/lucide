@@ -48,7 +48,7 @@ export function MemberCard() {
         {viewing && <span className="font-mono text-xs text-muted">{viewing}</span>}
         {user.demo && <span className="hidden items-center gap-1.5 text-muted sm:flex">
           <span aria-hidden className="size-1.5 rounded-full bg-lever-green" />
-          Thryve demo data
+          Demo watch data
         </span>}
       </button>
       {open && (
@@ -57,8 +57,8 @@ export function MemberCard() {
           {user.email && <p className="text-muted">{user.email}</p>}
           {user.demo && <p className="mt-3 text-muted">
             {viewing
-              ? `Watch data of member ${viewing}, from Thryve`
-              : `${device ?? 'Your watch'} data from Thryve${user.demo ? ' · demo member' : ''}`}
+              ? `Demo watch data for ${viewing}`
+              : `${device ?? 'Watch'} history · demo member`}
           </p>}
           <button
             type="button"

@@ -134,7 +134,7 @@ function Shell() {
 
       {!app && (
         <footer className="mx-auto mt-16 flex w-full max-w-[90rem] flex-wrap items-center justify-between gap-4 border-t border-line py-8 text-sm font-light text-muted sm:px-6">
-          <p>{user?.demo && 'The demo uses synthetic watch data from Thryve. '}Your mic and camera stay in your browser.</p>
+          <p>{user?.demo && 'The demo uses illustrative watch data. '}Your mic and camera stay in your browser.</p>
           <Button variant="link" onClick={() => setSourcesOpen(true)}>
             Sources
           </Button>

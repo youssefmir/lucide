@@ -166,8 +166,8 @@ export const SOURCE_GROUPS: readonly SourceGroup[] = [
     sources: [
       {
         // FACTS 10
-        usedFor: 'The steps and sleep of the demo members',
-        citation: 'Thryve, a synthetic data set of one year of wearable data for 1,000 people.',
+        usedFor: 'Wearable history shown in Lucide',
+        citation: 'Thryve provides the optional wearable connection. Demo profiles use illustrative readings.',
         url: 'https://www.thryve.health/',
       },
     ],
