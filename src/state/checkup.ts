@@ -46,6 +46,10 @@ export interface CheckupResults {
   fallsPastYear?: 'none' | 'once' | 'repeated'
   /** A broken bone after a minor fall or bump, from the falls check. */
   lowImpactFracture?: boolean
+  /** Breaths a minute at rest, from the breathing check. */
+  breathsPerMinute?: number
+  /** How the breathing rate was taken: the camera, or the member counting for 30 seconds. */
+  breathingMethod?: 'camera' | 'count'
 }
 
 export interface CheckupState {

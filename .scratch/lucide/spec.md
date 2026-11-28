@@ -139,7 +139,7 @@ Every button opens a real Alan page in a new tab (`src/ui/alan.tsx`, checked in 
 - **Shared code** (final after issue 01, then read-only for the other issues):
   - `src/levers.ts`: the 14 levers, the `LeverStatus` type, `priorityActions()`;
   - the check-up state: a React context with the member, the statuses and the raw results, saved in `localStorage`.
-- **Reused from Pulsar** (`C:/Users/nassi/Desktop/Projets/Health-Monitoring-Software`), copied with a credit comment:
+- **Reused from Pulsar** (`C:/Users/nassi/Desktop/Projets/Health-Monitoring-Software`, github.com/4woken/Health-Monitoring-Software), copied with a credit comment:
 
 | What | Where in Pulsar | Verdict of the audit |
 |---|---|---|
@@ -148,6 +148,8 @@ Every button opens a real Alan page in a new tab (`src/ui/alan.tsx`, checked in 
 | bank-card screen calibration | `src/selftests/vision/screen.ts` | reuse as is |
 | tumbling E drawing | `src/selftests/vision/parts.tsx:58-97` | reuse, switched to black on white |
 | sparkline | `src/ui/index.tsx:232-297` | reuse (needs `motion`) |
+| camera breathing rate (chest optical flow after Wang and den Brinker 2022, rate window, spectral peak) | `src/camera/respiration/opticalFlow.ts`, `breathRate.ts`, `breathingSession.ts`, `src/camera/pulse/rppg.ts` (detrend, FFT, spectral peak), tests in `src/camera/respiration/respiration.test.ts` | reuse as is in `src/screens/prevention/breathing/`; the face tracker loads from the CDN, the hints and the screen are Lucide's |
+| 3D human models | `public/human/` | rebuilt without the skin by `scripts/build-avatar.mjs` (see `public/avatar/SOURCES.md`) |
 
   Not reused: the hearing audio (browser speech synthesis, not mixable), the iris distance measurement (fragile), the results storage (tied to Pulsar's missions).
 

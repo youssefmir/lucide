@@ -75,8 +75,10 @@ export function zoneState(id: ZoneId, { statuses, results, preventionNotes: note
       // FINDRISC: from "Moderate" (12 points) up, the step is to see a GP (docs/FACTS.md, section 15).
       if (results.findriscScore !== undefined) return results.findriscScore >= 12 ? 'act' : 'done'
       return fromNote(notes?.diabetes)
-    case 'breathing':
-      return fromNote(notes?.breathing)
+    case 'breathing': {
+      const note = fromNote(notes?.breathing)
+      return note === 'todo' && results.breathsPerMinute !== undefined ? 'done' : note
+    }
     case 'sleep': {
       const states = [fromNote(notes?.sleep), fromNote(notes?.sleepBreathing)]
       return states.includes('act') ? 'act' : states.includes('done') ? 'done' : 'todo'
