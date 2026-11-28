@@ -4,11 +4,9 @@
 //
 // Sources: the "Care pathways" table of the spec, itself drawn from docs/ALAN.md (Alan's
 // services) and docs/FACTS.md (figures). Every Alan service named here is in docs/ALAN.md,
-// every figure in docs/FACTS.md. Two changes from the spec table, to follow those rules:
-// - obesity: docs/ALAN.md has no nutrition space or dietitian chat, so the pathway goes
-//   through Alan Clinic and Mo;
-// - depression and isolation: the button names what docs/ALAN.md says, psychologists
-//   reached through Alan Clinic.
+// every figure in docs/FACTS.md. One change from the spec table, to follow that rule: for
+// depression and isolation, the button names what docs/ALAN.md says, psychologists reached
+// through Alan Clinic.
 //
 // Pure module, no Node API: the result screen imports it for the cards and its own fallback.
 // At runtime the server may only import from server/ and src/levers.ts (see the Dockerfile).
@@ -372,18 +370,20 @@ export const PATHWAYS: Record<LeverId, Pathway> = {
     },
   },
   obesity: {
-    whoToSee: 'A GP, or a dietitian.',
-    service: 'Alan Clinic',
-    cta: 'Book a video consultation at Alan Clinic',
-    covers: 'Alan Clinic is in your Alan app, and Mo helps you find the right specialist.',
-    facts: [CLINIC, MO, 'Alan Play has daily challenges and counts your steps, with points to spend in the Alan Shop.'],
+    whoToSee: 'A dietitian.',
+    service: 'the nutrition space',
+    cta: 'Chat with a dietitian',
+    covers: 'The nutrition space of your Alan app offers a chat with dietitians.',
+    facts: [
+      'The nutrition space, one of the themed spaces of the Alan app, offers a chat with dietitians.',
+      'Alan Play has daily challenges and counts your steps, with points to spend in the Alan Shop.',
+    ],
     template: {
       orange: {
         topic: 'your weight',
         title: 'Work towards a healthy weight',
         steps: [
-          'Book a video consultation at Alan Clinic to set a plan with a doctor.',
-          'Ask Mo to help you find the right specialist, such as a dietitian.',
+          'Chat with a dietitian in the nutrition space of your Alan app.',
           'Move more with an Alan Play step challenge.',
         ],
       },
@@ -392,7 +392,7 @@ export const PATHWAYS: Record<LeverId, Pathway> = {
         title: 'Check your BMI',
         steps: [
           'Enter your height and weight in Lucide.',
-          'Questions about your weight? Book a video consultation at Alan Clinic.',
+          'Questions about your weight? Chat with a dietitian in your Alan app.',
         ],
       },
     },

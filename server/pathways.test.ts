@@ -72,12 +72,13 @@ describe('the coded pathways', () => {
   })
 
   it('only name Alan services found in docs/ALAN.md', () => {
-    const alan = readFileSync('docs/ALAN.md', 'utf8')
+    const alan = readFileSync('docs/ALAN.md', 'utf8').toLowerCase()
     for (const pathway of Object.values(PATHWAYS)) {
-      if (pathway.service) expect(alan).toContain(pathway.service)
+      if (pathway.service) expect(alan).toContain(pathway.service.toLowerCase())
     }
-    // docs/ALAN.md has no nutrition space: the spec's dietitian chat is left out.
-    expect(JSON.stringify(PATHWAYS)).not.toMatch(/nutrition|dietitian chat/i)
+    // The spec's dietitian chat, now in docs/ALAN.md (themed spaces).
+    expect(PATHWAYS.obesity.cta).toBe('Chat with a dietitian')
+    expect(alan).toContain('the nutrition space offers a chat with dietitians')
   })
 })
 

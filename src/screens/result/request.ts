@@ -4,35 +4,19 @@
 
 import { priorityActions, type LeverStatuses } from '../../levers'
 import { DEMO_MEMBERS } from '../../members'
-import type { Answer, CheckupResults } from '../../state/checkup'
+import type { CheckupResults } from '../../state/checkup'
 import type { PathwayMember, PathwayRequest, PathwayResults } from '../../../server/pathways'
+import { bmi, phq2Score } from '../questionnaire/rules'
 
-/** BMI from the height and weight answers (issue 07), when both are there. */
-export function bmiFromAnswers(answers: Record<string, Answer>): number | undefined {
-  const height = answers.height_cm
-  const weight = answers.weight_kg
-  if (typeof height !== 'number' || typeof weight !== 'number' || height <= 0) return undefined
-  return Math.round((weight / (height / 100) ** 2) * 10) / 10
-}
-
-/** PHQ-2 score from its two item scores (issue 07: "phq2_…" answers, 0 to 3 each). */
-export function phq2FromAnswers(answers: Record<string, Answer>): number | undefined {
-  const items = Object.entries(answers)
-    .filter(([key]) => key.startsWith('phq2'))
-    .map(([, value]) => value)
-  if (items.length !== 2 || !items.every((v): v is number => typeof v === 'number')) return undefined
-  return items[0] + items[1]
-}
-
-/** The raw results the pathway may use, from the check-up results. */
+/** The raw results the pathway may use, from the check-up results. BMI and PHQ-2 as issue 07 computes them. */
 export function pathwayResults(results: CheckupResults): PathwayResults {
   const out: PathwayResults = {
     hearingSrt: results.hearingSrt,
     visionLogMar: results.visionLogMar,
     dailySteps: results.dailySteps,
     pm25Mean: results.pm25Mean,
-    bmi: bmiFromAnswers(results.answers),
-    phq2: phq2FromAnswers(results.answers),
+    bmi: bmi(results.answers) ?? undefined,
+    phq2: phq2Score(results.answers) ?? undefined,
   }
   for (const key of Object.keys(out) as (keyof PathwayResults)[]) {
     if (out[key] === undefined) delete out[key]

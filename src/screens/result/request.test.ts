@@ -1,19 +1,19 @@
 import { describe, expect, it } from 'vitest'
 import { initialStatuses } from '../../levers'
 import { parsePathwayRequest } from '../../../server/pathways'
-import { bmiFromAnswers, buildPathwayRequest, memberOf, pathwayResults, phq2FromAnswers } from './request'
+import { buildPathwayRequest, memberOf, pathwayResults } from './request'
 
 describe('the pathway request', () => {
-  it('computes the BMI from height and weight', () => {
-    expect(bmiFromAnswers({ height_cm: 180, weight_kg: 81 })).toBe(25)
-    expect(bmiFromAnswers({ height_cm: 180 })).toBeUndefined()
-    expect(bmiFromAnswers({ height_cm: 'unknown', weight_kg: 81 })).toBeUndefined()
+  it('takes the BMI and the PHQ-2 score from the questionnaire answers', () => {
+    expect(pathwayResults({ answers: { height_cm: 180, weight_kg: 81, phq2_down: 2, phq2_interest: 1 } })).toEqual({
+      bmi: 25,
+      phq2: 3,
+    })
   })
 
-  it('adds up the two PHQ-2 items', () => {
-    expect(phq2FromAnswers({ phq2_down: 2, phq2_interest: 1, ldl: 'yes' })).toBe(3)
-    expect(phq2FromAnswers({ phq2_down: 2 })).toBeUndefined()
-    expect(phq2FromAnswers({ phq2_down: 2, phq2_interest: 'unknown' })).toBeUndefined()
+  it('leaves them out when the member skipped the questions', () => {
+    const answers = { height_cm: 180, weight_kg: 81, body_skip: 'yes', phq2_down: 2, phq2_skip: 'yes' } as const
+    expect(pathwayResults({ answers })).toEqual({})
   })
 
   it('keeps numbers only', () => {
