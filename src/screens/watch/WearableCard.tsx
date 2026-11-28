@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import type { WearableSummary } from '../../../server/thryve'
 import { Button, Card } from '../../ui'
+import { WearableReadings } from './WearableReadings'
 
 async function wearableRequest(path: string, options?: RequestInit) {
   const response = await fetch('/api/thryve/' + path, { cache: 'no-store', ...options })
@@ -87,9 +88,6 @@ export function WearableCard({ sleepOnly = false }: { sleepOnly?: boolean }) {
     }
   }
 
-  const sleep = summary?.sleepMinutes
-  const steps = summary?.steps
-
   return (
     <Card className="space-y-3">
       <h3 className="text-lg font-medium">Optional watch history</h3>
@@ -113,9 +111,7 @@ export function WearableCard({ sleepOnly = false }: { sleepOnly?: boolean }) {
           <Button variant="link" disabled={busy} onClick={disconnect}>Disconnect and remove data</Button>
         </div>
       )}
-      {summary && !sleep && (!steps || sleepOnly) && <p className="text-sm">No readings are available yet. Finish connecting your device and check again after it syncs.</p>}
-      {steps && !sleepOnly && <p>{Math.round(steps.mean).toLocaleString('en')} steps/day · {steps.source} · {steps.days} recorded days, {steps.firstDay} to {steps.lastDay}</p>}
-      {sleep && <p>{(sleep.mean / 60).toFixed(1)} h asleep/night · {sleep.source} · {sleep.days} recorded nights, {sleep.firstDay} to {sleep.lastDay}</p>}
+      {summary && <WearableReadings data={summary} sleepOnly={sleepOnly} />}
       {message && <p role="status" className="text-sm">{message}</p>}
     </Card>
   )

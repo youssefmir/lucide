@@ -25,8 +25,13 @@ export { CircleLegend, LeverCircle, MiniLeverCircle } from './LeverCircle'
 const COUNT_WORDS = ['', 'this one', 'these 2', 'these 3'] as const
 
 function savedNotesInOrder(notes?: PreventionNotes) {
+  const contextOnly = (topic: PreventionTopic) => topic === 'wearableActivity' || topic === 'wearableSleep'
   return (Object.entries(notes ?? {}) as Array<[PreventionTopic, SavedPreventionNote]>)
-    .sort(([, a], [, b]) => Number(!!b.urgent) - Number(!!a.urgent) || b.savedAt - a.savedAt)
+    .sort(([topicA, a], [topicB, b]) =>
+      Number(!!b.urgent) - Number(!!a.urgent)
+      || Number(contextOnly(topicA)) - Number(contextOnly(topicB))
+      || b.savedAt - a.savedAt,
+    )
 }
 
 export default function ResultScreen() {

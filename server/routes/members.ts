@@ -1,5 +1,4 @@
-// GET /api/members and GET /api/members/:id: the 1,000 members of the synthetic Thryve dataset,
-// served from server/data/watch-summary.json (built by scripts/watch/build-watch-summary.ts).
+// Serve illustrative demo profiles by default. The local Thryve file is for event development.
 //
 //   GET /api/members      [{ id, sex, ageBand, source }]
 //   GET /api/members/:id  { id, sex, ageBand, source, daysWithData, weeklySteps, weeklySleep,
@@ -30,13 +29,15 @@ export function createMemberStore(summary: WatchSummary): MemberStore {
   }
 }
 
-const SUMMARY_FILE = new URL('../data/watch-summary.json', import.meta.url)
+const DEMO_FILE = new URL('../data/demo-summary.json', import.meta.url)
+const EVENT_FILE = new URL('../data/watch-summary.json', import.meta.url)
 
 let store: MemberStore | undefined
 
 /** The store behind the routes, read from the summary file on first use. */
 export function memberStore(): MemberStore {
-  store ??= createMemberStore(JSON.parse(readFileSync(SUMMARY_FILE, 'utf8')) as WatchSummary)
+  const localEventData = process.env.NODE_ENV !== 'production' && process.env.LUCIDE_USE_LOCAL_THYRVE === '1'
+  store ??= createMemberStore(JSON.parse(readFileSync(localEventData ? EVENT_FILE : DEMO_FILE, 'utf8')) as WatchSummary)
   return store
 }
 

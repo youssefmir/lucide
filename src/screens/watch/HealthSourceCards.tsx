@@ -4,16 +4,7 @@ import { Button, Card } from '../../ui'
 import { APPLE_EXPORT_LIMIT } from './appleHealth'
 import { WearableCard } from './WearableCard'
 
-export function WearableReadings({ data, sleepOnly }: { data: WearableSummary; sleepOnly: boolean }) {
-  const { steps, sleepMinutes: sleep } = data
-  return (
-    <div className="space-y-2" aria-live="polite">
-      {!sleep && (!steps || sleepOnly) && <p>No relevant readings were found in the last 28 complete days.</p>}
-      {steps && !sleepOnly && <p>{Math.round(steps.mean).toLocaleString('en')} steps/day · {steps.source} · {steps.days} recorded days, {steps.firstDay} to {steps.lastDay}</p>}
-      {sleep && <p>{(sleep.mean / 60).toFixed(1)} h asleep/night · {sleep.source} · {sleep.days} recorded nights, {sleep.firstDay} to {sleep.lastDay}</p>}
-    </div>
-  )
-}
+import { WearableReadings } from './WearableReadings'
 
 function AppleHealthCard({ sleepOnly }: { sleepOnly: boolean }) {
   const worker = useRef<Worker | null>(null)
@@ -53,7 +44,7 @@ function AppleHealthCard({ sleepOnly }: { sleepOnly: boolean }) {
   return (
     <Card className="space-y-3">
       <h3 className="text-lg font-medium">Apple Health export</h3>
-      <p>In Health on your iPhone, open your profile and choose Export All Health Data. Select the ZIP or XML below. Your file stays in this browser.</p>
+      <p>In Health on your iPhone, open your profile and choose Export All Health Data. Select the ZIP or XML below. Your file stays in this browser. Only your summary is saved if you add it.</p>
       <input type="file" accept=".xml,.zip" aria-label="Import Apple Health export" onChange={chooseFile}
         className="block w-full text-sm file:mr-3 file:rounded-full file:border file:border-line file:bg-white file:px-4 file:py-2" />
       {loading && <p role="status">Reading your export…</p>}

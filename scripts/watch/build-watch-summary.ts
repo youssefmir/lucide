@@ -289,7 +289,7 @@ function main(args: string[]): void {
   if (!existsSync(usersFile)) {
     console.error(
       `No Thryve data in ${thryveDir}.\n` +
-        'Unzip the private release "thryve-data" into data/thryve/ (see README), or pass its path:\n' +
+        'Unzip the hackathon archive into data/thryve/ (see README), or pass its path:\n' +
         '  node scripts/watch/build-watch-summary.ts <thryve-dir>',
     )
     process.exit(1)

@@ -41,12 +41,12 @@ describe('createMemberStore', () => {
   })
 })
 
-describe('the routes, on the committed summary', () => {
-  it('lists the 1,000 members', async () => {
+describe('the routes, on the public demo summary', () => {
+  it('only lists the two illustrative profiles', async () => {
     const res = await members.request('/')
     expect(res.status).toBe(200)
     const list = (await res.json()) as Record<string, unknown>[]
-    expect(list).toHaveLength(1000)
+    expect(list.map((profile) => profile.id)).toEqual(['U0211', 'U0875'])
     expect(Object.keys(list[0]).sort()).toEqual(['ageBand', 'id', 'sex', 'source'])
   })
 
@@ -56,6 +56,8 @@ describe('the routes, on the committed summary', () => {
     const member = (await res.json()) as Record<string, unknown>
     expect(member).toMatchObject({ id: 'U0211', sex: 'male', ageBand: '50-59', source: 'Garmin', year: 2025 })
     expect(member.weeklySteps).toHaveLength(53)
+    expect(member.weeklySteps).toContain(null)
+    expect(member.weeklySleep).toContain(null)
     expect(member.weekStarts).toHaveLength(53)
   })
 
@@ -64,16 +66,16 @@ describe('the routes, on the committed summary', () => {
   })
 
   it('keeps the summary under 1 MB', () => {
-    expect(statSync(new URL('../data/watch-summary.json', import.meta.url)).size).toBeLessThan(1024 * 1024)
+    expect(statSync(new URL('../data/demo-summary.json', import.meta.url)).size).toBeLessThan(1024 * 1024)
   })
 })
 
 describe('the inactivity lever of the demo members (issue 03, acceptance)', () => {
   const lever = (id: string) => inactivityStatus(getMember(id)?.steps.last90?.mean)
 
-  it('is orange for U0211 and U0875, green for U0948', () => {
+  it('shows distinct demo readings and omits event members', () => {
     expect(lever('U0211')).toBe('orange')
-    expect(lever('U0875')).toBe('orange')
-    expect(lever('U0948')).toBe('green')
+    expect(lever('U0875')).toBe('green')
+    expect(lever('U0948')).toBe('unknown')
   })
 })

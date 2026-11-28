@@ -3,5 +3,5 @@ node_modules/
 dist/
 /data/
 
-# Built locally from the Thryve data (npm run data), or by scripts/watch/build-deploy-demo.ts. Never commit it.
+# Generated locally from the event data.
 /server/data/watch-summary.json

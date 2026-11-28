@@ -7,6 +7,8 @@ export const PREVENTION_TOPICS = {
   sleep: 'Sleep diary',
   sleepBreathing: 'Breathing during sleep',
   breathing: 'Breathing symptoms',
+  wearableActivity: 'Watch activity and sleep',
+  wearableSleep: 'Watch sleep history',
 } as const
 
 export type PreventionTopic = keyof typeof PREVENTION_TOPICS

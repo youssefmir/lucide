@@ -8,7 +8,7 @@
 - The supervised Timed Up and Go uses a stopwatch. Five chair rises can use a stopwatch or [MediaPipe Pose Landmarker](https://developers.google.com/edge/mediapipe/solutions/vision/pose_landmarker?tab=Web). The camera records the five standing timestamps locally, with no video saved or sent. A tracking failure cancels the attempt. Both times and any fracture referral appear in the downloadable checklist. Ask the member to take this to their GP or physiotherapist.
 - On **Sleep**, answer the breathing questions and add a morning to the diary. The diary can be downloaded and stays on this browser across visits.
 - On **Breathing**, record recurring symptoms and exposures. The summary can be taken to a GP to discuss spirometry.
-- The deployed Docker image uses an independently generated watch fixture for the two named demo profiles. The hackathon dataset and its summary stay outside the public image. Guest and local accounts do not load synthetic readings as their own.
+- The deployed Docker image uses an generated watch fixture with variable days and missing readings for the two named demo profiles. The hackathon dataset and its summary stay outside the public image. Guest and local accounts do not load synthetic readings as their own.
 
 ## Alan hand-off
 
@@ -39,6 +39,6 @@ Apple Health and Health Connect require native mobile SDK integration. A product
 
 ## Apple Health and Google Health
 
-Apple Health ZIP and XML exports can be imported from the watch and sleep checks. The browser worker reads only step and sleep records, covers the last 28 complete days, and keeps one source per measure. The file and summary stay on the page. [Apple export instructions](https://support.apple.com/en-gb/guide/iphone/iph5ede58c3d/ios).
+Apple Health ZIP and XML exports can be imported from the watch and sleep checks. The browser worker reads only step and sleep records, covers the last 28 complete days, and keeps one source per measure. The file stays on the page. If you choose Add to my summary, Lucide saves the aggregate values, the source and the dates in this browser. [Apple export instructions](https://support.apple.com/en-gb/guide/iphone/iph5ede58c3d/ios).
 
 [Google Health](https://developers.google.com/health/setup) uses a separate optional configuration: set `GOOGLE_HEALTH_CLIENT_ID`, `GOOGLE_HEALTH_CLIENT_SECRET`, `GOOGLE_HEALTH_SESSION_SECRET` (32 or more characters) and `GOOGLE_HEALTH_APP_ORIGIN` (exact HTTPS origin). Register `<origin>/api/google-health/callback` as a Google Cloud Web OAuth redirect URI. Enable the Google Health API and test users with activated Google Health profiles. Lucide requests activity and sleep read scopes. The browser holds an encrypted, short-lived token and can disconnect. The data panel reports reconciled daily steps and main sleep from the past 28 complete days. Native Apple Health and Android Health Connect sync need mobile permissions and an app integration.

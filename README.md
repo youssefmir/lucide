@@ -51,7 +51,7 @@ So there are **8 hours of development**, not 12.
 
 - **Claude on Amazon Bedrock**: Claude Sonnet and Claude Haiku (both can read images), Amazon Titan embeddings. A budget of $150 per team, paid by Qovery (ask Romaric or Morgan on site for more). The team key also works in Claude Code.
 - **Deployment on Qovery**: a shared Amazon EKS cluster, one project per team. Qovery deploys from a GitHub, GitLab or Bitbucket repository.
-- **Thryve data**: one year of synthetic smartwatch data for 1,000 users (steps, sleep, heart rate, VO2max), with a README. The link and the password are in the email. The full zip (274 MB, too big for the repository itself) is attached to the draft release [`thryve-data`](https://github.com/nassim-arifette/alan-hackathon/releases/tag/thryve-data), visible to the team only: see "Getting the Thryve data" below. Use is limited to the hackathon: never commit the data or anything built from it, do not copy it anywhere else, and delete it after the event. Free trial of the Thryve API: https://www.thryve.health/free-trial
+- **Thryve data**: one year of synthetic smartwatch data for 1,000 users (steps, sleep, heart rate, VO2max), with a README. The link and the password are in the email. The archive is for local hackathon work. Keep it outside Git and follow the organizers’ retention instructions. Free trial of the Thryve API: https://www.thryve.health/free-trial
 - **Wi-Fi**: `alan-guest`, password shown in the room.
 - **Help on site**: Romaric and Morgan (Qovery), Daniel and John (Thryve), the Alan organizers. Setup questions beforehand: Discord or rphilogene@qovery.com.
 
@@ -59,7 +59,7 @@ So there are **8 hours of development**, not 12.
 
 - [ ] Log in at https://hackathon2026.qovery.com with the email you gave Luma (or with GitHub), then create or join the team.
 - [ ] Run the setup commands from the team space (coding agent, Qovery CLI, Qovery skill).
-- [x] Create a GitHub repository for this folder: Qovery deploys from there ([nassim-arifette/alan-hackathon](https://github.com/nassim-arifette/alan-hackathon), private).
+- [x] Create a GitHub repository for this folder: Qovery deploys from there ([nassim-arifette/alan-hackathon](https://github.com/nassim-arifette/alan-hackathon)).
 
 ## To do Saturday morning
 
@@ -85,12 +85,10 @@ There were also two special prizes, "Best Play" and "Best Precision". Thryve was
 - [docs/PREVENTION-INTEGRATION.md](docs/PREVENTION-INTEGRATION.md): guest journeys, Alan links and optional Thryve staging setup.
 - [docs/PAPIERS.md](docs/PAPIERS.md) (history, kept in French): the methods and APIs for pulse and gaze tracking (previous idea).
 
-## Getting the Thryve data
+## Preview on Qovery
 
-```
-gh release download thryve-data --repo nassim-arifette/alan-hackathon --dir data
-```
+[Open Lucide](https://p8080-z3ddee365-z61020fa3-gtw.z3bfa4a28.rustrocks.me/)
 
-Then unzip the file into `data/` and rename the folder `hackathon_thryve_wearable_data_1k` to `thryve`, and run `npm run data` to build `server/data/watch-summary.json`. Both are ignored by git: the repository is public, so no Thryve file or summary is ever committed.
+## Thryve event data
 
-Without the data, `node scripts/watch/build-deploy-demo.ts` writes the same file with two made-up demo members (the deployed image does this).
+Use the hackathon’s authenticated download for local development. To use the event data locally, unpack it under `data/thryve/`, run `npm run data` and launch the server with `LUCIDE_USE_LOCAL_THYRVE=1`. The live demo uses generated illustrative profiles and can show a member's own data when they choose to connect or import it.

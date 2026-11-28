@@ -1,38 +1,56 @@
-// Public deployment fixture. No source data, copied readings or derived partner records.
+// Generate fresh demonstration readings. No partner rows are used by the public image.
 import { writeFileSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 import type { MemberSummary, WatchSummary } from '../../server/data/watch-summary.types.ts'
+import { summarizeMember, weekStarts } from './build-watch-summary.ts'
 
+const YEAR = 2025
 const DAY_MS = 86_400_000
-const weekStarts = Array.from({ length: 53 }, (_, i) =>
-  new Date(Date.UTC(2024, 11, 30) + i * 7 * DAY_MS).toISOString().slice(0, 10),
-)
+const weeks = weekStarts(YEAR)
+const firstMonday = Date.parse(weeks[0])
+const dataTypes = { steps: 1000, sleepDuration: 2000, vo2max: 3030 } as const
+const profiles = [
+  { id: 'U0211', sex: 'male', source: 'Garmin', steps: 3700, sleep: 400, seed: 131 },
+  { id: 'U0875', sex: 'female', source: 'Fitbit', steps: 4900, sleep: 425, seed: 257 },
+] as const
 
-const profiles: Array<{ id: string; sex: MemberSummary['sex']; source: string; steps: number; sleep: number }> = [
-  { id: 'U0211', sex: 'male', source: 'Garmin', steps: 4850, sleep: 402 },
-  { id: 'U0875', sex: 'female', source: 'Fitbit', steps: 4150, sleep: 431 },
-]
-
-function demoMember({ id, sex, source, steps, sleep }: typeof profiles[number]): MemberSummary {
-  const variation = [0, -2, 1, 3, -1, 2, -3]
-  return {
-    id, sex, ageBand: '50-59', source, daysWithData: 365,
-    weeklySteps: weekStarts.map((_, i) => steps + 180 * variation[i % variation.length]),
-    weeklySleep: weekStarts.map((_, i) => sleep + 9 * variation[(i + 2) % variation.length]),
-    steps: { mean: steps, days: 365, last90: { mean: steps, days: 90, from: '2025-10-03', to: '2025-12-31' } },
-    sleep: { meanMinutes: sleep, nights: 365, shortNights: 0 },
-    vo2max: null,
+function demoMember(profile: typeof profiles[number]): MemberSummary {
+  let seed: number = profile.seed
+  function sample() {
+    seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0
+    return seed / 2 ** 32
   }
+
+  const rows = ['day,data_type_id,value']
+  for (let i = 0; i < 365; i++) {
+    const date = new Date(Date.UTC(YEAR, 0, 1) + i * DAY_MS)
+    const day = date.toISOString().slice(0, 10)
+    const weekend = date.getUTCDay() === 0 || date.getUTCDay() === 6
+    const phase = Math.sin(2 * Math.PI * (i + profile.seed) / 35)
+    const offWatch = Math.floor((date.getTime() - firstMonday) / (7 * DAY_MS)) % 17 === profile.seed % 17
+    if (!offWatch && sample() < 0.88) {
+      const steps = Math.max(0, profile.steps + phase * 1850 + (sample() - 0.5) * 4100 + (weekend ? -350 : 0))
+      rows.push(`${day},${dataTypes.steps},${Math.round(steps)}`)
+    }
+    if (!offWatch && sample() < 0.75) {
+      const sleep = profile.sleep + phase * 35 + (sample() - 0.5) * 155 + (weekend ? 15 : 0)
+      rows.push(`${day},${dataTypes.sleepDuration},${Math.round(sleep)}`)
+    }
+  }
+  return summarizeMember({
+    id: profile.id, sex: profile.sex, source: profile.source, ageBand: '50-59',
+    dailyFile: '', daysWithData: 0,
+  }, rows.join('\n'), YEAR)
 }
 
 const summary: WatchSummary = {
   version: 1,
-  year: 2025,
+  year: YEAR,
   generatedBy: 'Independent Lucide deployment fixture',
-  dataTypes: { steps: 1000, sleepDuration: 2000, vo2max: 3030 },
-  weekStarts,
+  dataTypes,
+  weekStarts: weeks,
   members: profiles.map(demoMember),
 }
 
-const target = process.argv[2] ?? fileURLToPath(new URL('../../server/data/watch-summary.json', import.meta.url))
+const target = process.argv[2] ?? fileURLToPath(new URL('../../server/data/demo-summary.json', import.meta.url))
 writeFileSync(target, JSON.stringify(summary) + '\n')
