@@ -6,9 +6,9 @@ const functions = (filter: string) => filter.match(/[a-z-]+(?=\()/g)
 describe('cataract look', () => {
   it('blurs, tints and flattens the picture, with a glare halo', () => {
     const cataract = look(false)
-    expect(cataract.base).toMatch(/blur\(2\.6px\)/)
-    expect(cataract.base).toMatch(/sepia\(0\.6\)/)
-    expect(cataract.base).toMatch(/contrast\(0\.68\)/)
+    expect(cataract.base).toMatch(/blur\(2\.4px\)/)
+    expect(cataract.base).toMatch(/sepia\(0\.55\)/)
+    expect(cataract.base).toMatch(/contrast\(0\.72\)/)
     expect(cataract.bloomOpacity).toBeGreaterThan(0)
     expect(cataract.veilOpacity).toBeGreaterThan(0)
   })

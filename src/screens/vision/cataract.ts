@@ -28,21 +28,28 @@ export interface Severity {
   glare: number
 }
 
-export const CATARACT: Severity = { blurPx: 2.6, tint: 0.6, contrast: 0.68, glare: 0.6 }
+export const CATARACT: Severity = { blurPx: 2.4, tint: 0.55, contrast: 0.72, glare: 0.6 }
 const CLEAR: Severity = { blurPx: 0, tint: 0, contrast: 1, glare: 0 }
+
+/**
+ * Keeps only the highlights for the bloom: brightness(0.55) then contrast(12) sends every channel
+ * below about 0.85 to black and the brightest ones to white, so lamps and windows glow and a pale
+ * wall does not.
+ */
+const HIGHLIGHTS = 'brightness(0.55) contrast(12)'
 
 /**
  * The CSS for one severity. The same filter functions, in the same order, whatever the severity, so
  * that the browser can animate from one look to the other.
  */
 export function lookFor(s: Severity): Look {
-  const brightness = 1 + (1 - s.contrast) * 0.25
+  const brightness = 1 + (1 - s.contrast) * 0.2
   const saturate = 1 - s.tint * 0.4
   return {
     base: `blur(${s.blurPx}px) saturate(${round(saturate)}) sepia(${round(s.tint)}) contrast(${round(s.contrast)}) brightness(${round(brightness)})`,
-    bloom: `brightness(0.85) contrast(2.6) blur(${round(s.blurPx * 6)}px) sepia(${round(s.tint * 0.7)})`,
-    bloomOpacity: round(s.glare * 0.9),
-    veilOpacity: round(s.glare * 0.5),
+    bloom: `${HIGHLIGHTS} blur(${round(s.blurPx * 6)}px) sepia(${round(s.tint * 0.7)})`,
+    bloomOpacity: round(s.glare),
+    veilOpacity: round(s.glare * 0.4),
   }
 }
 
