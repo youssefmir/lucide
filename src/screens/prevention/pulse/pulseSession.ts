@@ -23,8 +23,10 @@ export interface PulseReading {
   phase: PulsePhase
   /** Plain words for the screen. */
   message: string
-  /** Smoothed pulse in beats a minute, once the signal is good enough. */
+  /** Live pulse in beats a minute, as soon as there is an estimate. */
   bpm: number | null
+  /** The estimate is clear enough to keep. */
+  steady: boolean
   /** Signal quality, 0 to 1. */
   quality: number
   /** The last seconds of the filtered pulse wave, about -1 to 1, oldest first. */
@@ -33,7 +35,7 @@ export interface PulseReading {
   seconds: number
 }
 
-export const STARTING: PulseReading = { phase: 'loading', message: 'Starting the camera', bpm: null, quality: 0, wave: [], seconds: 0 }
+export const STARTING: PulseReading = { phase: 'loading', message: 'Starting the camera', bpm: null, steady: false, quality: 0, wave: [], seconds: 0 }
 
 const WIDTH = 160
 const HEIGHT = 120
@@ -149,15 +151,14 @@ export function startPulseSession(video: HTMLVideoElement, update: (reading: Pul
     const fresh = last && now - last.t <= MAX_GAP_MS && faceMissingSince === null
     const seconds = fresh && first ? (last.t - first.t) / 1000 : 0
     const e = seconds >= 3 ? estimate(samples) : null
-    if (seconds < RPPG.warmupSeconds) {
-      emit({ phase: 'warming', message: 'Reading your pulse. Hold still.', quality: e?.quality ?? 0, wave: e?.wave ?? [], seconds })
-      return
-    }
-    const good = e !== null && e.bpm !== null && e.quality >= RPPG.qualityThreshold
+    // Live: show the estimate as soon as there is one, smoothed so it does not flicker.
+    const live = e !== null && e.bpm !== null && e.bpm >= 40 && e.bpm <= 180 ? smoother.push(e.bpm) : smoother.value()
+    const steady = seconds >= RPPG.warmupSeconds && e !== null && e.bpm !== null && e.quality >= RPPG.qualityThreshold
     emit({
-      phase: 'measuring',
-      message: good ? 'Reading your pulse from the colour of your skin' : 'Weak signal. Keep still, facing the light, with nothing bright behind you.',
-      bpm: good ? smoother.push(e.bpm!) : null,
+      phase: seconds >= RPPG.warmupSeconds ? 'measuring' : 'warming',
+      message: 'Reading your pulse. Hold still.',
+      bpm: live,
+      steady,
       quality: e?.quality ?? 0,
       wave: e?.wave ?? [],
       seconds,

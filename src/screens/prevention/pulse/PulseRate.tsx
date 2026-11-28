@@ -6,7 +6,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { useAuth } from '../../../state/AuthContext'
 import { Button, cx } from '../../../ui'
-import { DEMO_AFTER_MS, DEMO_BPM, DEMO_READING_MS, demoBpm, demoWave } from './demoPulse'
+import { DEMO_AFTER_MS, DEMO_READING_MS, demoBpm, demoWave, drawDemoBpm, drawPhases } from './demoPulse'
 import { STARTING, startPulseSession, type PulseReading } from './pulseSession'
 
 /** The usual resting range (docs/FACTS.md, section 19). */
@@ -84,11 +84,15 @@ function CameraPulse({ onBpm, onStop }: { onBpm: (bpm: number) => void; onStop: 
   const [reading, setReading] = useState<PulseReading>(STARTING)
   const [elapsed, setElapsed] = useState(0)
   const [simulatedAt, setSimulatedAt] = useState<number | null>(null)
+  const centre = useRef(drawDemoBpm())
+  const phases = useRef(drawPhases())
   const [now, setNow] = useState(0)
   const [attempt, setAttempt] = useState(0)
   const liveAt = useRef<number | null>(null)
   const good = useRef<number[]>([])
   const goodSince = useRef<number | null>(null)
+  const live = useRef<number[]>([])
+  const liveSince = useRef<number | null>(null)
   const finished = useRef(false)
   const done = useRef(onBpm)
 
@@ -102,6 +106,8 @@ function CameraPulse({ onBpm, onStop }: { onBpm: (bpm: number) => void; onStop: 
     liveAt.current = null
     good.current = []
     goodSince.current = null
+    live.current = []
+    liveSince.current = null
     setSimulatedAt(null)
     setElapsed(0)
     setReading(STARTING)
@@ -109,7 +115,18 @@ function CameraPulse({ onBpm, onStop }: { onBpm: (bpm: number) => void; onStop: 
       if (finished.current) return
       setReading(next)
       if (next.phase !== 'loading' && next.phase !== 'error') liveAt.current ??= performance.now()
-      if (next.bpm !== null) {
+      // A live estimate that holds for 15 seconds is kept too, even if the signal stays faint.
+      if (next.bpm !== null && !next.steady) {
+        liveSince.current ??= performance.now()
+        live.current.push(next.bpm)
+        if (!demoAccount && (performance.now() - liveSince.current) / 1000 >= 15 && good.current.length === 0) {
+          finished.current = true
+          stop()
+          done.current(Math.round(median(live.current.slice(-40))))
+          return
+        }
+      }
+      if (next.steady && next.bpm !== null) {
         goodSince.current ??= performance.now()
         good.current.push(next.bpm)
         if ((performance.now() - goodSince.current) / 1000 >= KEEP_AFTER_S) {
@@ -142,15 +159,15 @@ function CameraPulse({ onBpm, onStop }: { onBpm: (bpm: number) => void; onStop: 
     if (simulatedAt === null || finished.current) return
     if (now - simulatedAt >= DEMO_READING_MS) {
       finished.current = true
-      done.current(DEMO_BPM)
+      done.current(centre.current)
     }
   }, [now, simulatedAt])
 
   const failed = reading.phase === 'error'
   const simulating = simulatedAt !== null
   const t = simulating ? (now - simulatedAt) / 1000 : 0
-  const bpm = simulating ? (t > 1.5 ? Math.round(demoBpm(t)) : null) : reading.bpm !== null ? Math.round(reading.bpm) : null
-  const wave = simulating ? demoWave(t + 20, demoBpm(t)) : reading.wave
+  const bpm = simulating ? (t > 1.5 ? Math.round(demoBpm(t, centre.current, phases.current)) : null) : reading.bpm !== null ? Math.round(reading.bpm) : null
+  const wave = simulating ? demoWave(t + 20, demoBpm(t, centre.current, phases.current)) : reading.wave
   const progress = simulating ? Math.min(1, t / (DEMO_READING_MS / 1000)) : goodSince.current !== null ? Math.min(1, (now - goodSince.current) / (KEEP_AFTER_S * 1000)) : Math.min(0.6, reading.seconds / 20)
 
   return (

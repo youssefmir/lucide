@@ -10,10 +10,10 @@ Lucide runs on real methods, but a live pitch can't wait for stage lighting or a
 
 The heart check reads the pulse from the camera with the POS method (Wang et al. 2017, [FACTS.md](FACTS.md), section 19), code from Pulsar in `src/screens/prevention/pulse/`.
 
-- **For a demo account**, if the camera is running but finds no pulse within **10 seconds**, the screen switches to a **simulated reading around 103 beats a minute**, with a small natural variation and a pulse-shaped wave, then saves 103. The camera stays on, so the screen looks the same as a real reading. The code is `src/screens/prevention/pulse/demoPulse.ts`.
+- **For a demo account**, if the camera is running but finds no pulse within **10 seconds**, the screen switches to a **simulated reading around a value drawn between 88 and 96 beats a minute** (a new one each time), with a small natural variation and a pulse-shaped wave, then saves that value. The camera stays on, so the screen looks the same as a real reading. The code is `src/screens/prevention/pulse/demoPulse.ts`.
 - **For a real member or a guest, nothing is ever simulated.** Without a clear pulse, the camera keeps trying and no number is shown.
 
-103 is above the usual resting range (60 to 100), so the demo shows the path to a GP and to Alan.
+These values sit inside the usual resting range (60 to 100).
 
 ## Everything else is live
 
