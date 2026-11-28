@@ -11,8 +11,6 @@ import { AchievementGlyph, ArrowIcon, CheckIcon, LockIcon } from './icons'
 import type { Achievement } from './progress'
 import type { ZoneId, ZoneState } from './zones'
 
-const ALAN_PLAY = 'https://alan.com/play'
-
 /** A medal: filled with its colour once earned; before, a white disc with a progress arc. */
 export function Medal({ achievement: a, size = 56 }: { achievement: Achievement; size?: number }) {
   const r = size / 2 - 3
@@ -175,27 +173,21 @@ function AchievementSheet({ achievement: a, onClose }: { achievement: Achievemen
   )
 }
 
-/** The member's points, and where they go. */
-export function PointsRow({ total }: { total: number }) {
+/** The member's points: opens the rewards page, where they are spent. */
+export function PointsRow({ total, onOpen }: { total: number; onOpen: () => void }) {
   return (
-    <a
-      href={ALAN_PLAY}
-      target="_blank"
-      rel="noopener noreferrer"
-      className="group flex items-center gap-3 rounded-2xl bg-gradient-to-r from-[#fff4d6] to-[#ffe9e0] px-4 py-3"
-    >
+    <button type="button" onClick={onOpen} className="group flex w-full items-center gap-3 rounded-2xl bg-gradient-to-r from-[#fff4d6] to-[#ffe9e0] px-4 py-3 text-left">
       <span className="grid size-8 place-items-center rounded-full bg-gradient-to-br from-[#ffc53d] to-[#f0592b] text-[11px] font-bold text-white">P</span>
       <span className="leading-tight">
         <span className="block text-lg font-semibold tracking-[-0.02em]">
           {total} <span className="text-sm font-normal text-muted">Alan Play points</span>
         </span>
-        <span className="block text-xs text-muted">To spend in the Alan Shop</span>
+        <span className="block text-xs text-muted">See your passport and rewards</span>
       </span>
       <span className="ml-auto text-muted transition-transform group-hover:translate-x-0.5">
         <ArrowIcon className="size-4" />
       </span>
-      <span className="sr-only">(opens Alan Play in a new tab)</span>
-    </a>
+    </button>
   )
 }
 

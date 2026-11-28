@@ -15,7 +15,7 @@ import { firstName } from '../../members'
 import { Button, Label, cx } from '../../ui'
 import { CelebrationToast, type Celebration } from './Celebrate'
 import { CalendarIcon, CheckIcon, Flame, ZoneIcon } from './icons'
-import { NextReward, Perks, PointsRow, TrophyCase } from './Rewards'
+import { NextReward, PointsRow } from './Rewards'
 import {
   achievements,
   level,
@@ -261,7 +261,7 @@ export function AvatarHub() {
             />
           </div>
           <div className="mt-3">
-            <PointsRow total={earnedPoints} />
+            <PointsRow total={earnedPoints} onOpen={() => goTo('rewards')} />
           </div>
         </div>
 
@@ -377,8 +377,6 @@ export function AvatarHub() {
           </div>
         </div>
 
-        <TrophyCase list={badges} total={earnedPoints} />
-        <Perks states={states} />
       </div>
       <CelebrationToast celebration={celebration} onDone={clearCelebration} />
     </section>
