@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { initialStatuses } from '../../levers'
 import { emptyLog, level, nextCheckin, recordProgress, recordQuest, streak, totalXp, XP_FIRST_CHECK, XP_MONTHLY_CHECKIN, XP_QUEST } from './progress'
-import { dailyQuest, formatSleep, type DayValue } from './quest'
+import { dailyQuest, formatSleep, weeklySteps, type DayValue } from './quest'
 import { zoneState, zoneStates, ZONES } from './zones'
 
 const base = { statuses: initialStatuses(), results: { answers: {} } }
@@ -97,5 +97,13 @@ describe('dailyQuest', () => {
     const weeks = Array.from({ length: 12 }, (_, i) => ({ day: `2025-${String(1 + Math.floor(i / 4)).padStart(2, '0')}-0${1 + (i % 4)}`, steps: 5000, sleepMinutes: 420 }))
     expect(dailyQuest(weeks, 'week').kind).toBe('keep')
     expect(formatSleep(420)).toBe('7 h')
+  })
+})
+
+describe('weeklySteps', () => {
+  it('averages daily steps by Monday-based week and keeps the last weeks', () => {
+    const weeks = weeklySteps(days('2026-11-02', [[1000], [3000], [2000], [2000], [2000], [2000], [2000], [7000]]), 'day')
+    expect(weeks).toEqual([{ week: '2026-11-02', steps: 2000 }, { week: '2026-11-09', steps: 7000 }])
+    expect(weeklySteps(days('2026-01-05', Array.from({ length: 140 }, () => [5000] as [number])), 'day')).toHaveLength(12)
   })
 })

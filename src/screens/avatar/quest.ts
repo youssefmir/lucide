@@ -111,3 +111,32 @@ export function dailyQuest(days: DayValue[], granularity: 'day' | 'week' = 'day'
     facts: [`Your usual: ${formatSteps(usual)} steps a day (last 4 weeks)`],
   }
 }
+
+export interface WeekPoint {
+  /** The Monday of the week (YYYY-MM-DD). */
+  week: string
+  steps: number
+}
+
+function mondayOf(day: string): string {
+  const date = new Date(`${day}T12:00:00Z`)
+  const shift = (date.getUTCDay() + 6) % 7
+  return new Date(date.getTime() - shift * 86_400_000).toISOString().slice(0, 10)
+}
+
+/** Mean daily steps per week, for the last `count` weeks with steps. Daily data is averaged by week. */
+export function weeklySteps(days: DayValue[], granularity: 'day' | 'week', count = 12): WeekPoint[] {
+  const withSteps = days.filter((d) => typeof d.steps === 'number' && d.steps > 0)
+  let weeks: WeekPoint[]
+  if (granularity === 'week') {
+    weeks = withSteps.map((d) => ({ week: d.day, steps: d.steps! }))
+  } else {
+    const byWeek = new Map<string, number[]>()
+    for (const d of withSteps) {
+      const week = mondayOf(d.day)
+      byWeek.set(week, [...(byWeek.get(week) ?? []), d.steps!])
+    }
+    weeks = [...byWeek].map(([week, values]) => ({ week, steps: values.reduce((a, b) => a + b, 0) / values.length }))
+  }
+  return weeks.sort((a, b) => a.week.localeCompare(b.week)).slice(-count)
+}

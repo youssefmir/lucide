@@ -12,7 +12,8 @@ import { useCheckup } from '../../state/CheckupContext'
 import { firstName } from '../../members'
 import { Button, Card, Chip, Label, cx } from '../../ui'
 import { level, loadLog, nextCheckin, recordProgress, recordQuest, saveLog, streak, totalXp, XP_QUEST } from './progress'
-import { dailyQuest, type DayValue } from './quest'
+import { dailyQuest, weeklySteps, type DayValue } from './quest'
+import { StepsTrend } from './StepsTrend'
 import { useQuestData } from './useQuestData'
 import { ZONES, zoneStates, type ZoneId, type ZoneState } from './zones'
 
@@ -51,6 +52,10 @@ export function AvatarHub() {
     return last ? [...data.days.slice(0, -1), { ...last, sleepMinutes: 335 }] : data.days
   }, [data, shortNight])
   const quest = data ? dailyQuest(days, data.granularity) : null
+  const weeks = useMemo(() => (data ? weeklySteps(data.days, data.granularity) : []), [data])
+  const drift = quest?.kind === 'drift'
+  const beforeWeeks = weeks.slice(0, -4)
+  const before = drift && beforeWeeks.length ? beforeWeeks.reduce((sum, w) => sum + w.steps, 0) / beforeWeeks.length : undefined
 
   const xp = totalXp(log)
   const lvl = level(xp)
@@ -121,10 +126,15 @@ export function AvatarHub() {
             <>
               <p className="text-2xl font-medium tracking-[-0.03em]">{quest.title}</p>
               <p className="text-[15px] leading-relaxed font-light text-muted">{quest.why}</p>
-              <details className="group text-sm font-light text-muted">
+              <details key={quest.kind} open={drift || undefined} className="group text-sm font-light text-muted">
                 <summary className="w-fit cursor-pointer list-none underline decoration-line underline-offset-4 hover:text-ink">
                   Why this quest?
                 </summary>
+                {weeks.length >= 2 && (
+                  <div className="mt-3">
+                    <StepsTrend points={weeks} shadeLast={drift ? 4 : 0} before={before} />
+                  </div>
+                )}
                 <ul className="mt-2 flex flex-col gap-1">
                   {quest.facts.map((fact) => (
                     <li key={fact}>{fact}</li>
