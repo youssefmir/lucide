@@ -76,7 +76,7 @@ export function CheckIcon({ className }: { className?: string }) {
   )
 }
 
-const ACHIEVEMENT_PATHS = {
+export const ACHIEVEMENT_PATHS = {
   star: 'M12 3.8l2.4 5 5.4.7-4 3.7 1 5.4L12 16l-4.8 2.6 1-5.4-4-3.7 5.4-.7L12 3.8Z',
   senses: 'M2.5 12s3.5-6 9.5-6 9.5 6 9.5 6-3.5 6-9.5 6-9.5-6-9.5-6ZM12 14.8a2.8 2.8 0 1 0 0-5.6 2.8 2.8 0 0 0 0 5.6Z',
   half: 'M12 3.5a8.5 8.5 0 1 0 0 17V3.5ZM12 3.5a8.5 8.5 0 0 1 0 17',
@@ -101,3 +101,5 @@ export function ArrowIcon({ className }: { className?: string }) {
     </svg>
   )
 }
+
+export const LOCK_PATH = 'M8 10.5h8a2.5 2.5 0 0 1 2.5 2.5v4a2.5 2.5 0 0 1-2.5 2.5H8A2.5 2.5 0 0 1 5.5 17v-4A2.5 2.5 0 0 1 8 10.5ZM8.5 10.5V8a3.5 3.5 0 0 1 7 0v2.5'

@@ -61,20 +61,23 @@ function MainNav() {
   )
 }
 
-/** A soft wash of the checks' colours behind the prevention and rewards pages, fading into the page. */
+/** A soft wash of the checks' colours behind the prevention and rewards pages, on warm paper. */
 function ColorBackdrop() {
   return (
     <div
       aria-hidden
-      className="pointer-events-none absolute inset-x-0 top-0 h-[1200px] overflow-hidden"
+      className="pointer-events-none absolute inset-0 overflow-hidden"
       style={{
-        background: [
+        backgroundColor: '#f6f1ea',
+        backgroundImage: [
           'radial-gradient(38% 42% at 12% 8%, rgba(255, 190, 150, 0.55), rgba(255, 190, 150, 0) 70%)',
           'radial-gradient(34% 40% at 88% 4%, rgba(165, 145, 255, 0.45), rgba(165, 145, 255, 0) 70%)',
           'radial-gradient(40% 46% at 62% 52%, rgba(130, 215, 195, 0.32), rgba(130, 215, 195, 0) 70%)',
           'radial-gradient(30% 36% at 22% 66%, rgba(255, 210, 110, 0.30), rgba(255, 210, 110, 0) 70%)',
-          'linear-gradient(180deg, #fbf5ef 0%, #f6f1ec 55%, var(--color-page) 100%)',
+          'linear-gradient(180deg, #fbf5ef, #f6f1ea)',
         ].join(', '),
+        backgroundSize: '100% 1300px',
+        backgroundRepeat: 'no-repeat',
       }}
     />
   )

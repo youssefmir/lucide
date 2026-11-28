@@ -7,8 +7,10 @@
 
 import { useNavigation } from '../../navigation'
 import { Button, Label, cx } from '../../ui'
-import { CalendarIcon, CheckIcon, Flame, LockIcon } from '../avatar/icons'
-import { Medal, NextReward, Perks } from '../avatar/Rewards'
+import { ArrowIcon, CalendarIcon, Flame } from '../avatar/icons'
+import { Perks } from '../avatar/Rewards'
+import { useAuth } from '../../state/AuthContext'
+import { Stamp } from './Stamp'
 import { today, useGame } from '../avatar/useGame'
 import { nextCheckin } from '../avatar/progress'
 import { ZONES } from '../avatar/zones'
@@ -21,6 +23,7 @@ function formatDay(day: string) {
 
 export default function RewardsScreen() {
   const { openTests, goTo, openMemoryChecks } = useNavigation()
+  const { user } = useAuth()
   const game = useGame()
   const earned = game.badges.filter((a) => a.unlocked)
   const nextZone = ZONES.find((zone) => game.states[zone.id] === 'todo')
@@ -38,26 +41,42 @@ export default function RewardsScreen() {
         ← Prevention
       </Button>
       <h1 className="mt-4 text-[32px] leading-[1.08] font-medium tracking-[-0.04em] sm:text-[44px]">Your rewards</h1>
-      <p className="mt-3 max-w-xl text-base text-muted">Every check and every quest counts. Achievements earn Alan Play points.</p>
+      <p className="mt-3 max-w-xl text-base text-muted">Every check and every quest counts. Each stamp earns Alan Play points.</p>
 
       <div className="mt-8 grid gap-4 lg:grid-cols-[1.2fr_1fr]">
-        {/* Points */}
-        <div className="relative overflow-hidden rounded-[28px] p-6 text-white" style={{ background: 'linear-gradient(135deg, #f0592b, #ffb03a 55%, #ffd36b)' }}>
-          <div aria-hidden className="absolute -top-10 -right-10 size-48 rounded-full bg-white/15" />
-          <div aria-hidden className="absolute -right-4 -bottom-16 size-40 rounded-full bg-white/10" />
-          <p className="relative text-sm font-medium text-white/85">Alan Play points</p>
-          <p className="relative mt-1 text-6xl font-semibold tracking-[-0.04em] tabular-nums">{game.points}</p>
-          <p className="relative mt-1 text-white/85">
-            From {earned.length} of {game.badges.length} achievements. To spend in the Alan Shop.
-          </p>
-          <a
-            href={ALAN_PLAY}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="relative mt-5 inline-flex h-11 items-center rounded-full bg-white px-5 text-sm font-semibold text-[#c2410c] transition-colors hover:bg-white/90"
-          >
-            Open Alan Play<span className="sr-only"> (opens in a new tab)</span>
-          </a>
+        {/* Points, as a wallet pass */}
+        <div
+          className="relative flex flex-col overflow-hidden rounded-[26px] text-white"
+          style={{
+            background: 'linear-gradient(135deg, #f0592b, #ff9a3c 55%, #ffc75c)',
+            WebkitMask: 'radial-gradient(circle 13px at 0 66%, #0000 98%, #000) left / 51% 100% no-repeat, radial-gradient(circle 13px at 100% 66%, #0000 98%, #000) right / 51% 100% no-repeat',
+            mask: 'radial-gradient(circle 13px at 0 66%, #0000 98%, #000) left / 51% 100% no-repeat, radial-gradient(circle 13px at 100% 66%, #0000 98%, #000) right / 51% 100% no-repeat',
+          }}
+        >
+          <div aria-hidden className="absolute -top-16 -right-12 size-56 rounded-full bg-white/12" />
+          <div className="relative flex basis-[66%] flex-col justify-between p-6">
+            <div className="flex items-center justify-between">
+              <span className="font-mono text-xs tracking-[0.18em] text-white/85 uppercase">Alan Play</span>
+              <span className="font-mono text-xs tracking-[0.18em] text-white/70 uppercase">{user ? user.name : 'Member'}</span>
+            </div>
+            <div>
+              <p className="text-6xl leading-none font-semibold tracking-[-0.04em] tabular-nums">{game.points}</p>
+              <p className="mt-2 text-white/85">points, from {earned.length} of {game.badges.length} stamps</p>
+            </div>
+          </div>
+          <div aria-hidden className="relative mx-6 border-t-2 border-dashed border-white/45" />
+          <div className="relative flex basis-[34%] items-center justify-between gap-3 px-6 py-4">
+            <span className="text-sm text-white/90">To spend in the Alan Shop</span>
+            <a
+              href={ALAN_PLAY}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex h-10 items-center gap-2 rounded-full bg-white px-4 text-sm font-semibold text-[#c2410c] transition-colors hover:bg-white/90"
+            >
+              Open Alan Play <ArrowIcon className="size-3.5" />
+              <span className="sr-only"> (opens in a new tab)</span>
+            </a>
+          </div>
         </div>
 
         {/* Level and streaks */}
@@ -105,50 +124,47 @@ export default function RewardsScreen() {
         </div>
       </div>
 
-      {game.next && (
-        <div className="mt-4">
-          <NextReward
-            achievement={game.next}
-            onGo={actionable && nextZone ? openZone : undefined}
-            goLabel={nextZone ? `Open the ${nextZone.label.toLowerCase()} check` : undefined}
-          />
+      {/* The prevention passport */}
+      <div
+        className="relative mt-10 overflow-hidden rounded-[28px] border border-[#e8dfcf] p-6 sm:p-8"
+        style={{
+          background:
+            'radial-gradient(circle at 20% 20%, rgba(214, 196, 160, 0.10) 0 1px, transparent 1px) 0 0 / 14px 14px, linear-gradient(180deg, #fffaf1, #fbf4e6)',
+        }}
+      >
+        <div className="flex flex-wrap items-end justify-between gap-3 border-b border-[#e8dfcf] pb-4">
+          <div>
+            <p className="font-mono text-xs tracking-[0.2em] text-[#9b8c70] uppercase">Lucide · Prevention passport</p>
+            <h2 className="mt-1 text-2xl font-semibold tracking-[-0.03em]">{earned.length} of {game.badges.length} stamps</h2>
+          </div>
+          {game.log.joined && (
+            <p className="font-mono text-xs tracking-[0.14em] text-[#9b8c70] uppercase">Issued {formatDay(game.log.joined)}</p>
+          )}
         </div>
-      )}
-
-      {/* Achievements */}
-      <h2 className="mt-12 text-2xl font-medium tracking-[-0.03em]">Achievements</h2>
-      <ul className="mt-5 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-        {game.badges.map((a) => (
-          <li
-            key={a.id}
-            className={cx('flex items-center gap-4 rounded-[22px] border p-4', a.unlocked ? 'border-white/70 bg-white' : 'border-white/50 bg-white/60')}
-          >
-            <Medal achievement={a} size={60} />
-            <div className="min-w-0 flex-1">
-              <div className="flex items-center justify-between gap-2">
-                <p className="font-semibold">{a.title}</p>
-                <span
-                  className="flex shrink-0 items-center gap-1 rounded-full px-2 py-0.5 text-xs font-semibold"
-                  style={{ background: `${a.color}1a`, color: a.color }}
-                >
-                  {a.unlocked ? <CheckIcon className="size-3" /> : <LockIcon className="size-3" />}+{a.points}
-                </span>
-              </div>
-              <p className="text-sm text-muted">{a.how}</p>
-              {!a.unlocked && (
-                <div className="mt-2 flex items-center gap-2">
-                  <div className="h-1 flex-1 overflow-hidden rounded-full bg-[#ece9e3]" aria-hidden>
-                    <div className="h-full rounded-full" style={{ width: `${(a.current / a.target) * 100}%`, background: a.color }} />
-                  </div>
-                  <span className="text-xs text-muted tabular-nums">
-                    {a.current}/{a.target}
-                  </span>
+        <ul className="mt-6 grid grid-cols-2 gap-x-4 gap-y-8 sm:grid-cols-3 lg:grid-cols-4">
+          {game.badges.map((a) => {
+            const isNext = !a.unlocked && game.next?.id === a.id
+            return (
+              <li key={a.id} className="flex flex-col items-center text-center">
+                <div className="relative">
+                  <Stamp achievement={a} earnedOn={game.log.stamps?.[a.id]} next={isNext} />
+                  {isNext && (
+                    <span className="absolute -right-2 bottom-3 rotate-6 rounded-full bg-ink px-2 py-0.5 text-[10px] font-semibold tracking-wide text-white uppercase">
+                      Next
+                    </span>
+                  )}
                 </div>
-              )}
-            </div>
-          </li>
-        ))}
-      </ul>
+                <p className={cx('mt-2 max-w-40 text-sm leading-snug', a.unlocked ? 'text-ink' : 'text-muted')}>{a.how}</p>
+                {isNext && actionable && nextZone && (
+                  <button type="button" onClick={openZone} className="mt-1.5 text-sm font-medium underline decoration-line underline-offset-4 hover:decoration-ink">
+                    Open the {nextZone.label.toLowerCase()} check
+                  </button>
+                )}
+              </li>
+            )
+          })}
+        </ul>
+      </div>
 
       <div className="mt-12 max-w-2xl">
         <Perks states={game.states} />
