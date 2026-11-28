@@ -10,6 +10,7 @@ import { useReveal } from './shell/useReveal'
 import { AuthProvider, useAuth } from './state/AuthContext'
 import { CheckupProvider } from './state/CheckupContext'
 import { Button, cx } from './ui'
+import { zoneById } from './screens/avatar/zones'
 
 function useDebugMenu() {
   const [open, setOpen] = useState(() => new URLSearchParams(window.location.search).has('debug'))
@@ -61,21 +62,55 @@ function MainNav() {
   )
 }
 
-/** A soft wash of the checks' colours behind the prevention and rewards pages, on warm paper. */
-function ColorBackdrop() {
+/** The colour of each check's page: the hue of its organ on the avatar (screens/avatar/zones.ts). */
+function pageHue(page: Page, fragment: string): string | undefined {
+  if (page === 'watch' || page === 'questionnaire') return zoneById('memory').color
+  if (page === 'hearing-test' || page === 'hearing-simulator') return zoneById('hearing').color
+  if (page === 'vision') return zoneById('vision').color
+  if (page === 'fall-prevention') return zoneById('falls').color
+  if (page === 'prevention') {
+    if (fragment === 'heart') return zoneById('heart').color
+    if (fragment === 'diabetes') return zoneById('bloodSugar').color
+    if (fragment === 'sleep') return zoneById('sleep').color
+    if (fragment === 'breathing') return zoneById('breathing').color
+  }
+  return undefined
+}
+
+function rgb(hex: string) {
+  const n = Number.parseInt(hex.slice(1), 16)
+  return `${(n >> 16) & 255}, ${(n >> 8) & 255}, ${n & 255}`
+}
+
+const PAPER = 'linear-gradient(180deg, #fbf5ef, #f6f1ea)'
+
+/**
+ * A soft wash of colour behind every page of the app, on warm paper: never a grey page. The
+ * prevention, rewards and summary pages mix the checks' colours; a check's page takes its own.
+ */
+function ColorBackdrop({ hue }: { hue?: string }) {
+  const layers = hue
+    ? [
+        `radial-gradient(44% 48% at 8% 4%, rgba(${rgb(hue)}, 0.30), rgba(${rgb(hue)}, 0) 70%)`,
+        `radial-gradient(38% 42% at 92% 8%, rgba(${rgb(hue)}, 0.22), rgba(${rgb(hue)}, 0) 70%)`,
+        `radial-gradient(42% 46% at 72% 62%, rgba(${rgb(hue)}, 0.14), rgba(${rgb(hue)}, 0) 70%)`,
+        'radial-gradient(30% 36% at 18% 72%, rgba(255, 210, 110, 0.20), rgba(255, 210, 110, 0) 70%)',
+        PAPER,
+      ]
+    : [
+        'radial-gradient(38% 42% at 12% 8%, rgba(255, 190, 150, 0.55), rgba(255, 190, 150, 0) 70%)',
+        'radial-gradient(34% 40% at 88% 4%, rgba(165, 145, 255, 0.45), rgba(165, 145, 255, 0) 70%)',
+        'radial-gradient(40% 46% at 62% 52%, rgba(130, 215, 195, 0.32), rgba(130, 215, 195, 0) 70%)',
+        'radial-gradient(30% 36% at 22% 66%, rgba(255, 210, 110, 0.30), rgba(255, 210, 110, 0) 70%)',
+        PAPER,
+      ]
   return (
     <div
       aria-hidden
-      className="pointer-events-none absolute inset-0 overflow-hidden"
+      className="pointer-events-none absolute inset-0 overflow-hidden transition-[background] duration-500"
       style={{
         backgroundColor: '#f6f1ea',
-        backgroundImage: [
-          'radial-gradient(38% 42% at 12% 8%, rgba(255, 190, 150, 0.55), rgba(255, 190, 150, 0) 70%)',
-          'radial-gradient(34% 40% at 88% 4%, rgba(165, 145, 255, 0.45), rgba(165, 145, 255, 0) 70%)',
-          'radial-gradient(40% 46% at 62% 52%, rgba(130, 215, 195, 0.32), rgba(130, 215, 195, 0) 70%)',
-          'radial-gradient(30% 36% at 22% 66%, rgba(255, 210, 110, 0.30), rgba(255, 210, 110, 0) 70%)',
-          'linear-gradient(180deg, #fbf5ef, #f6f1ea)',
-        ].join(', '),
+        backgroundImage: layers.join(', '),
         backgroundSize: '100% 1300px',
         backgroundRepeat: 'no-repeat',
       }}
@@ -91,7 +126,7 @@ function PageView({ page }: { page: Page }) {
 }
 
 function Shell() {
-  const { page, goTo } = useNavigation()
+  const { page, goTo, fragment } = useNavigation()
   const { user } = useAuth()
   const debug = useDebugMenu()
   const [sourcesOpen, setSourcesOpen] = useState(false)
@@ -115,13 +150,13 @@ function Shell() {
 
   return (
     <div className={cx('relative min-h-dvh', app ? 'bg-page' : 'px-3 pt-3 sm:px-4 sm:pt-4')}>
-      {(page === 'tests' || page === 'rewards') && <ColorBackdrop />}
+      {app && <ColorBackdrop hue={pageHue(page, fragment)} />}
       {app ? (
         // Its own view-transition name keeps the top bar still while the page changes beneath it.
         <header
           className={cx(
             'sticky top-0 z-30 border-b backdrop-blur',
-            page === 'tests' || page === 'rewards' ? 'border-white/60 bg-white/60' : 'border-line bg-page/85',
+            'border-white/60 bg-white/60',
           )}
           style={{ viewTransitionName: 'lucide-header' }}
         >
