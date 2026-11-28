@@ -28,3 +28,12 @@ Spec: [../spec.md](../spec.md)
 
 - Load the `dataviz` skill before drawing the charts. Use hand-written SVG; Pulsar's sparkline can help (`src/ui/index.tsx:232-297`).
 - Small print on the screen: "Synthetic watch data from Thryve."
+
+## Comments
+
+**28 November 2026, done.** Merged into main from `issue-03-watch-data`; tests and build pass. `npm run data` rebuilds `server/data/watch-summary.json` from `data/thryve/` (or `$THRYVE_DIR`).
+
+- The lever reads the mean of the last 90 days. U0211: 3,003 steps a day, orange (his 2025 mean is 3,372; the screen shows both). U0875: 3,120, orange, with 42 % of nights at 6 hours or less.
+- VO2max is in the summary but not on screen: FACTS has nothing to interpret it with.
+- Some U0875 weeks have very short nights in the raw data; the chart shows them as they are.
+- To fix: on load, AuthContext switches the check-up to the account's member, which wipes a check-up opened with `?member=`. The watch section works around it; the real fix belongs in AuthContext.

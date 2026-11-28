@@ -12,6 +12,7 @@
     "dev:web": "vite",
     "dev:server": "tsx watch server/index.ts",
     "build": "tsc --noEmit && vite build",
+    "data": "node scripts/watch/build-watch-summary.ts",
     "start": "tsx server/index.ts",
     "test": "vitest run",
     "test:watch": "vitest",

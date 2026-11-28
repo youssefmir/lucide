@@ -29,3 +29,12 @@ One card per lever, answered in one tap (Yes, No, I don't know), friendly Englis
 
 - All 10 cards set their levers.
 - The whole questionnaire takes under a minute.
+
+## Comments
+
+**28 November 2026, done**, with issue 08. Merged into main from `issue-07-08-questionnaire-pollution`; tests and build pass.
+
+- Answers in `results.answers`: the lever id for the one-tap questions (`yes`, `no`, `unknown`); `phq2_interest`, `phq2_down`, `height_cm`, `weight_kg`; `phq2_skip` and `body_skip` for "I'd rather not say".
+- `checksToDo(statuses)` and `CHECK_WHEN_UNKNOWN` in `rules.ts` turn an unknown LDL, diabetes or blood pressure into a blood test or a blood-pressure check, for issues 09 and 10.
+- Each card that turns orange names who to see, and Alan Clinic or Mo (COPY.md asks for a fix with every risk). Obesity points to a dietitian through Mo; Alan's nutrition space is now in ALAN.md.
+- A high PHQ-2 points to a psychologist through Alan Clinic. Whether to add a crisis line is a question for issue 12.
