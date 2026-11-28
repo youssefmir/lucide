@@ -41,6 +41,7 @@ function MainNav() {
   const checking = page === 'tests' || isTestId(page) || page === 'prevention' || page === 'fall-prevention'
   const links = [
     { label: 'Prevention', active: checking, open: openTests },
+    { label: 'Rewards', active: page === 'rewards', open: () => goTo('rewards') },
     { label: 'Summary', active: page === 'result', open: () => goTo('result') },
   ]
   return (
@@ -57,6 +58,25 @@ function MainNav() {
         </button>
       ))}
     </nav>
+  )
+}
+
+/** A soft wash of the checks' colours behind the prevention and rewards pages, fading into the page. */
+function ColorBackdrop() {
+  return (
+    <div
+      aria-hidden
+      className="pointer-events-none absolute inset-x-0 top-0 h-[1200px] overflow-hidden"
+      style={{
+        background: [
+          'radial-gradient(38% 42% at 12% 8%, rgba(255, 190, 150, 0.55), rgba(255, 190, 150, 0) 70%)',
+          'radial-gradient(34% 40% at 88% 4%, rgba(165, 145, 255, 0.45), rgba(165, 145, 255, 0) 70%)',
+          'radial-gradient(40% 46% at 62% 52%, rgba(130, 215, 195, 0.32), rgba(130, 215, 195, 0) 70%)',
+          'radial-gradient(30% 36% at 22% 66%, rgba(255, 210, 110, 0.30), rgba(255, 210, 110, 0) 70%)',
+          'linear-gradient(180deg, #fbf5ef 0%, #f6f1ec 55%, var(--color-page) 100%)',
+        ].join(', '),
+      }}
+    />
   )
 }
 
@@ -91,11 +111,15 @@ function Shell() {
   )
 
   return (
-    <div className={cx('min-h-dvh', app ? 'bg-page' : 'px-3 pt-3 sm:px-4 sm:pt-4')}>
+    <div className={cx('relative min-h-dvh', app ? 'bg-page' : 'px-3 pt-3 sm:px-4 sm:pt-4')}>
+      {(page === 'tests' || page === 'rewards') && <ColorBackdrop />}
       {app ? (
         // Its own view-transition name keeps the top bar still while the page changes beneath it.
         <header
-          className="sticky top-0 z-30 border-b border-line bg-page/85 backdrop-blur"
+          className={cx(
+            'sticky top-0 z-30 border-b backdrop-blur',
+            page === 'tests' || page === 'rewards' ? 'border-white/60 bg-white/60' : 'border-line bg-page/85',
+          )}
           style={{ viewTransitionName: 'lucide-header' }}
         >
           <div className="mx-auto flex h-[72px] max-w-6xl items-center gap-3 px-4 sm:px-6">
@@ -119,7 +143,7 @@ function Shell() {
         </header>
       )}
 
-      <main className={cx('mx-auto w-full', app ? 'max-w-6xl px-4 sm:px-6' : 'max-w-[90rem]')}>
+      <main className={cx('relative mx-auto w-full', app ? 'max-w-6xl px-4 sm:px-6' : 'max-w-[90rem]')}>
         <PageView page={page} />
       </main>
 

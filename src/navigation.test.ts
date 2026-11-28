@@ -8,7 +8,8 @@ describe('navigation', () => {
     expect(nextScreen('result')).toBe('result')
     expect(previousScreen('welcome')).toBe('welcome')
     expect(previousScreen('watch')).toBe('welcome')
-    expect(SCREEN_IDS).toHaveLength(9)
+    expect(SCREEN_IDS).toHaveLength(10)
+    expect(nextScreen('rewards')).toBe('rewards')
     expect(nextScreen('prevention')).toBe('prevention')
   })
 

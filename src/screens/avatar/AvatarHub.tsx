@@ -26,6 +26,7 @@ import {
   questStreak,
   recordProgress,
   recordQuest,
+  recordStamps,
   saveLog,
   streak,
   totalXp,
@@ -133,7 +134,8 @@ export function AvatarHub() {
   // Record the checks done since the last visit, and celebrate the organs that just lit up.
   useEffect(() => {
     const before = loadLog(memberId)
-    const after = recordProgress(before, states, today())
+    const progressed = recordProgress(before, states, today())
+    const after = recordStamps(progressed, achievements(progressed, states, today()), today())
     if (after !== before) {
       saveLog(memberId, after)
       const fresh = (Object.keys(after.firstDone) as ZoneId[]).filter((zone) => !before.firstDone[zone])
@@ -184,7 +186,8 @@ export function AvatarHub() {
 
   function finishQuest() {
     if (!quest) return
-    const next = recordQuest(log, today(), quest.kind)
+    const quested = recordQuest(log, today(), quest.kind)
+    const next = recordStamps(quested, achievements(quested, states, today()), today())
     const unlocked = achievements(next, states, today()).filter((a, i) => a.unlocked && !badges[i].unlocked)
     const gainedLevel = level(totalXp(next)).level > lvl.level
     saveLog(memberId, next)

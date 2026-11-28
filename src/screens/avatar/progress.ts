@@ -28,6 +28,8 @@ export interface GameLog {
   quests: string[]
   /** Among them, the days the quest was a rest quest. */
   restQuests: string[]
+  /** The day each achievement was first seen unlocked (YYYY-MM-DD): the date on its stamp. */
+  stamps?: Record<string, string>
 }
 
 export const emptyLog = (): GameLog => ({ firstDone: {}, checkins: [], quests: [], restQuests: [] })
@@ -155,6 +157,13 @@ export function achievements(log: GameLog, states: Record<ZoneId, ZoneState>, to
   return list.map((a) => ({ ...a, current: Math.min(a.current, a.target), unlocked: a.current >= a.target }))
 }
 
+/** Dates the achievements unlocked for the first time today. Pure; returns the same log if none. */
+export function recordStamps(log: GameLog, list: Achievement[], today: string): GameLog {
+  const fresh = list.filter((a) => a.unlocked && !log.stamps?.[a.id])
+  if (!fresh.length) return log
+  return { ...log, stamps: { ...log.stamps, ...Object.fromEntries(fresh.map((a) => [a.id, today])) } }
+}
+
 /** The Alan Play points earned so far: the sum of the unlocked achievements. */
 export function points(list: Achievement[]): number {
   return list.filter((a) => a.unlocked).reduce((sum, a) => sum + a.points, 0)
@@ -196,6 +205,7 @@ export function loadLog(memberId: string, storage: Storage | undefined = browser
       checkins: Array.isArray(saved.checkins) ? saved.checkins.filter((m) => /^\d{4}-\d{2}$/.test(m)) : [],
       quests: days(saved.quests),
       restQuests: days(saved.restQuests),
+      ...(typeof saved.stamps === 'object' && saved.stamps && { stamps: saved.stamps as Record<string, string> }),
     }
   } catch {
     return emptyLog()
