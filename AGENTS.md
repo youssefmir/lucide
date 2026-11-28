@@ -1,33 +1,32 @@
-# Hackathon Alan : les sens contre la démence
+# Lucide: Alan AI Health Hack #2
 
-Projet pour l'AI Health Hack #2 (Alan x Qovery x AWS, 28 novembre 2026). Le contexte est dans
-`README.md`, les idées étudiées dans `IDEES.md`, le projet retenu dans `PLAN.md`.
+Project for the AI Health Hack #2 (Alan x Qovery x AWS, 28 November 2026). Lucide is a dementia-prevention check-up for Alan members aged 45 to 65.
 
-## Règles du projet
+- The product spec, source of truth: `.scratch/lucide/spec.md`. The tickets: `.scratch/lucide/issues/`.
+- The event, what is provided, how to get the data: `README.md`.
+- History, in French: `IDEES.md` (ideas studied, April's winners), `PLAN.md`, `docs/THRYVE.md`.
 
-- On repart de zéro : ce dépôt n'est pas une copie de Pulsar
-  (`C:/Users/nassi/Desktop/Projets/Health-Monitoring-Software`). On y reprend seulement certains
-  modules et certaines idées, au cas par cas.
-- Pour chaque mesure, on implémente la méthode d'un papier publié, citée dans le code et dans la
-  doc. Les versions de Pulsar du pouls par caméra et du suivi du regard manquaient de fiabilité :
-  ne pas les reprendre telles quelles.
-- Ce n'est pas un dispositif médical : chaque résultat oriente vers un professionnel, jamais vers
-  un diagnostic.
-- Chaque chiffre médical affiché ou dit au pitch doit être confirmé dans `docs/FAITS.md`.
-- Les données Thryve sont réservées au hackathon : le zip est dans la release privée `thryve-data`,
-  la copie locale `data/thryve/` est ignorée par git. Ne les copier nulle part ailleurs, et les
-  supprimer après l'événement.
+## Project rules
+
+- Start from scratch: this repository is not a copy of Pulsar (`C:/Users/nassi/Desktop/Projets/Health-Monitoring-Software`). The spec lists the Pulsar modules we copy, with a credit comment.
+- Each measurement implements a published method, cited in the code and in the docs.
+- Prevention, not a medical device: every result ends with the doctor to see and what Alan reimburses, never with a diagnosis.
+- Every figure shown or said at the pitch must be in `docs/FACTS.md`. Every Alan service named must be in `docs/ALAN.md`.
+- The tone is assertive: we sell Alan's products with confidence, and never invent one.
+- English for the code, the UI, the docs, the spec and the issues. Talk to the user in French.
+- The Thryve data is for the hackathon only. The zip is in the private release `thryve-data`, and the local copy `data/thryve/` is ignored by git. Copy it nowhere else, and delete it after the event.
+- Never read `.env` files unless the user asks.
 
 ## Agent skills
 
 ### Issue tracker
 
-Les tickets sont des fichiers markdown dans `.scratch/<feature>/` de ce dépôt. See `docs/agents/issue-tracker.md`.
+Tickets are Markdown files in `.scratch/<feature>/` in this repository. See `docs/agents/issue-tracker.md`.
 
 ### Triage labels
 
-Les cinq labels par défaut : `needs-triage`, `needs-info`, `ready-for-agent`, `ready-for-human`, `wontfix`. See `docs/agents/triage-labels.md`.
+The five default labels: `needs-triage`, `needs-info`, `ready-for-agent`, `ready-for-human`, `wontfix`. See `docs/agents/triage-labels.md`.
 
 ### Domain docs
 
-Single-context : un `GLOSSARY.md` et `docs/adr/` à la racine. See `docs/agents/domain.md`.
+Single context: one `GLOSSARY.md` and `docs/adr/` at the root. See `docs/agents/domain.md`.

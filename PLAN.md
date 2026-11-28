@@ -1,3 +1,5 @@
+> **Remplacé le 28 novembre** : la référence est maintenant la spec en anglais, [.scratch/lucide/spec.md](.scratch/lucide/spec.md). Le produit s'appelle Lucide. Ce plan reste comme historique.
+
 # Le projet : les sens contre la démence
 
 > « 45 % des démences pourraient être évitées ou retardées. Les deux leviers les plus simples, l'audition et la vue, aucune montre ne les mesure. »
