@@ -1,5 +1,6 @@
-// Your result (issues 09 and 10): the 14-lever circle coloured by the check-up, the lever list
-// and its details, then the priority actions written by Claude on the coded care pathways.
+// Your result: the next steps first (the first action, the checks the member added, the plan
+// written by Claude on the coded care pathways), then memory as one result among others: the
+// 14-lever circle coloured by the check-up, with the lever list and its details (issues 09 and 10).
 //
 // Also exported for the Welcome screen: MiniLeverCircle, the same circle, small and grey.
 
@@ -21,8 +22,6 @@ import { buildPathwayRequest } from './request'
 import { usePathwayPlan } from './usePathwayPlan'
 
 export { CircleLegend, LeverCircle, MiniLeverCircle } from './LeverCircle'
-
-const COUNT_WORDS = ['', 'this one', 'these 2', 'these 3'] as const
 
 function savedNotesInOrder(notes?: PreventionNotes) {
   const contextOnly = (topic: PreventionTopic) => topic === 'wearableActivity' || topic === 'wearableSleep'
@@ -52,8 +51,7 @@ export default function ResultScreen() {
   const planRef = useRef<HTMLDivElement>(null)
 
   const count = request.priorityActions.length
-  const memoryTitle = count === 0 ? 'All 14 levers are green.' : `Start with ${COUNT_WORDS[count]}.`
-  const title = hasNotes ? 'Your next steps.' : memoryTitle
+  const title = hasNotes || count > 0 ? 'Your next steps.' : 'Nothing to act on today.'
 
   /** From the list, on a phone, bring the circle back into view with the tapped arc. */
   function selectFromList(id: SegmentId | null) {
@@ -95,11 +93,9 @@ export default function ResultScreen() {
   return (
     <Screen
       id="result"
-      quiet={hasNotes ? undefined : `${LEVERS_SHARE} of dementia cases are linked to 14 factors you can change.`}
+      quiet="Your result."
       title={title}
-      lede={hasNotes
-        ? 'Review the checks you added. Download a copy to take to an appointment.'
-        : 'The whole circle is every case of dementia, and each coloured arc is one factor. Tap an arc to see what Lucide measured.'}
+      lede="What to do first, who to see and what Alan pays for. Your memory result comes after the plan."
       footer={
         <Button
           variant="secondary"
@@ -149,7 +145,14 @@ export default function ResultScreen() {
         <Button variant="link" className="self-start" onClick={() => setMemoryOpen(true)}>Show the memory check and its 14 factors</Button>
       ) : (
         <>
-          {hasNotes && <h2 className="text-2xl font-medium">Memory check</h2>}
+          <Plan plan={plan} loading={loading} statuses={statuses} listRef={planRef} />
+          <div className="mt-10 flex flex-col gap-2 border-t border-line pt-10 sm:mt-14">
+            <h2 className="text-2xl font-medium tracking-[-0.03em]">Your memory</h2>
+            <p className="max-w-2xl text-[15px] leading-relaxed font-light text-muted">
+              {LEVERS_SHARE} of dementia cases are linked to 14 factors you can change. The circle is every case, and each
+              coloured arc is one factor: tap it to see what Lucide measured.
+            </p>
+          </div>
           <div className="grid items-start gap-10 lg:grid-cols-[minmax(0,26rem)_minmax(0,1fr)] lg:gap-16">
             <div ref={circleRef} className="flex scroll-mt-24 flex-col items-center gap-6">
               <LeverCircle
@@ -170,9 +173,6 @@ export default function ResultScreen() {
                 onShowPlan={() => planRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' })}
               />
             </Card>
-          </div>
-          <div className="mt-10 sm:mt-14">
-            <Plan plan={plan} loading={loading} statuses={statuses} listRef={planRef} />
           </div>
         </>
       )}

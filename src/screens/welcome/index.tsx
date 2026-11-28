@@ -7,7 +7,7 @@ import { SwapWords } from '../../ui/SwapWords'
 import { MiniLeverCircle } from '../result'
 
 /** What Lucide checks, in turn, in the hero title. The last one is what screen readers hear. */
-const CHECKS = ['your hearing.', 'your vision.', 'the rest.'] as const
+const CHECKS = ['your hearing.', 'your vision.', 'your heart.', 'your sleep.', 'what your watch misses.'] as const
 
 export default function WelcomeScreen() {
   const { openTests } = useNavigation()
@@ -17,13 +17,13 @@ export default function WelcomeScreen() {
     <>
       <Screen
         id="welcome"
-        quiet="Choose what to check."
+        quiet="A check-up in a few minutes."
         title={
           <>
             Lucide checks <SwapWords words={CHECKS} paused={paused} />
           </>
         }
-        lede="Nearly half of dementia cases are linked to 14 risk factors you can change. Check your hearing and vision, or choose a health concern. Get a next step and see how Alan can help. You can start without a watch."
+        lede="Test your hearing and vision in the browser, then check your heart, sleep, breathing and balance. Every result ends with the doctor to see and what Alan pays for. No watch needed."
         footer={<>
           <Button onClick={openTests}>Explore health checks</Button>
           <Button variant="link" className="motion-reduce:hidden" onClick={() => setPaused((value) => !value)}>
@@ -41,7 +41,7 @@ export default function WelcomeScreen() {
           <div className="flex flex-col items-start gap-8">
             <h2 className="text-4xl leading-[1.08] font-medium tracking-[-0.04em] text-balance sm:text-[54px]">
               <span {...reveal(60)} className="block text-quiet">
-                Three steps.
+                A few minutes per check.
               </span>
               <span {...reveal(180)} className="block">
                 One plan you can book.
@@ -49,17 +49,19 @@ export default function WelcomeScreen() {
             </h2>
             <div {...reveal(300)} className="flex items-center gap-5">
               <MiniLeverCircle className="shrink-0" />
-              <p className="max-w-56 text-[15px] leading-relaxed font-light text-muted">
-                45 % of dementia cases worldwide are linked to these 14 levers.
+              <p className="max-w-60 text-[15px] leading-relaxed font-light text-muted">
+                Your memory gets its own result: nearly half of dementia cases are linked to 14 risk factors you can
+                change.
               </p>
             </div>
           </div>
           <ol>
             <NumberedItem n={1} title="Check what your watch can't">
-              Test your hearing and your vision in the browser. Add watch history if you have it.
+              Test your hearing and your vision in the browser, and see yourself next to people your age. Add watch
+              history if you have it.
             </NumberedItem>
-            <NumberedItem n={2} title="See your 14 levers">
-              Each lever shows its share of dementia cases, from the Lancet Commission on dementia, 2024.
+            <NumberedItem n={2} title="Pick what worries you">
+              Heart, type 2 diabetes, sleep, breathing, or falls at home. Each check gives one clear next step.
             </NumberedItem>
             <NumberedItem n={3} title="Book the right care">
               Lucide names the doctor to see and what Alan covers. Class I hearing aids and class A glasses are €0 under 100 % Santé (France's zero out-of-pocket scheme).
