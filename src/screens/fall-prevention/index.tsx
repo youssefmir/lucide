@@ -525,6 +525,13 @@ function FallPreventionCheck() {
 
         {step === 'result' && (
           <div className="grid max-w-3xl gap-10">
+            {details.length === 0 ? (
+              <div>
+                <p className="text-muted">Your next step</p>
+                <p className="mt-2 text-[28px] leading-[1.2] font-medium tracking-[-0.03em] text-balance">Start with the chair test. It takes about a minute.</p>
+                <Button className="mt-6" onClick={() => setStep('chair')}>Start the chair test</Button>
+              </div>
+            ) : (
             <div>
               <p className="text-muted">Your next step</p>
               <p className="mt-2 text-[28px] leading-[1.2] font-medium tracking-[-0.03em] text-balance">{next.action}</p>
@@ -536,8 +543,9 @@ function FallPreventionCheck() {
                 </div>
               )}
             </div>
+            )}
 
-            {details.length > 0 ? (
+            {details.length > 0 && (
               <div>
                 <h3 className="text-xl font-medium">What you noted</h3>
                 <ul className="mt-3">
@@ -550,8 +558,6 @@ function FallPreventionCheck() {
                   <Button variant="link" onClick={downloadChecklist}>Download the checklist</Button>
                 </div>
               </div>
-            ) : (
-              <Button className="justify-self-start" onClick={() => setStep('chair')}>Start with the chair test</Button>
             )}
 
             <div className="border-t border-line pt-6">

@@ -15,6 +15,9 @@ interface PoseTask {
 
 export type CameraStatus = 'closed' | 'loading' | 'live' | 'failed'
 
+/** How long the camera and the pose model may take to start. */
+const LOAD_TIMEOUT_MS = 25_000
+
 function drawPose(canvas: HTMLCanvasElement, video: HTMLVideoElement, points: Landmark[]) {
   if (canvas.width !== video.videoWidth || canvas.height !== video.videoHeight) {
     canvas.width = video.videoWidth
@@ -77,6 +80,19 @@ export function usePoseCamera(onFrame: (posture: Posture, now: number) => void) 
       cleanup.current = () => {}
     }
     setStatus('loading')
+    // A model that never arrives (offline, blocked CDN) must not leave the member waiting.
+    let live = false
+    const deadline = window.setTimeout(() => {
+      if (stopped || live) return
+      cleanup.current()
+      setPosture('unseen')
+      setStatus('failed')
+    }, LOAD_TIMEOUT_MS)
+    const clearDeadline = cleanup.current
+    cleanup.current = () => {
+      window.clearTimeout(deadline)
+      clearDeadline()
+    }
     try {
       if (!navigator.mediaDevices?.getUserMedia) throw Error('Camera unavailable')
       stream = await navigator.mediaDevices.getUserMedia({
@@ -103,6 +119,8 @@ export function usePoseCamera(onFrame: (posture: Posture, now: number) => void) 
         task?.close()
         return
       }
+      live = true
+      window.clearTimeout(deadline)
       setStatus('live')
       let lastTime = -1
       let lastFrameAt = -Infinity

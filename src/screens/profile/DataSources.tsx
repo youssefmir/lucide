@@ -12,7 +12,7 @@ import { Button, cx } from '../../ui'
 import { APPLE_EXPORT_LIMIT } from '../watch/appleHealth'
 import { WearableReadings } from '../watch/WearableReadings'
 
-type SourceState = 'loading' | 'off' | 'connected' | 'demo' | 'imported' | 'unavailable'
+type SourceState = 'loading' | 'off' | 'connected' | 'demo' | 'imported'
 
 const STATE_LABEL: Record<SourceState, string> = {
   loading: '',
@@ -20,7 +20,6 @@ const STATE_LABEL: Record<SourceState, string> = {
   connected: 'Connected',
   demo: 'Demo data',
   imported: 'Imported',
-  unavailable: 'Not set up on this server',
 }
 
 const live = (state: SourceState) => state === 'connected' || state === 'demo' || state === 'imported'
@@ -143,6 +142,11 @@ function WatchSource({ sleepOnly }: { sleepOnly: boolean }) {
   async function openConnection() {
     setBusy(true)
     setMessage('')
+    if (!available) {
+      setMessage('The watch connection is not open on this version of Lucide yet. Your demo data stays in place.')
+      setBusy(false)
+      return
+    }
     try {
       const data = await (
         await request('/api/thryve/', 'connect', {
@@ -190,8 +194,7 @@ function WatchSource({ sleepOnly }: { sleepOnly: boolean }) {
     }
   }
 
-  const state: SourceState =
-    available === undefined ? 'loading' : session ? 'connected' : demo ? 'demo' : available ? 'off' : 'unavailable'
+  const state: SourceState = available === undefined ? 'loading' : session ? 'connected' : demo ? 'demo' : 'off'
   const detail = demo && !session
     ? `A synthetic ${demo.device} history provided by Thryve, for the demo.`
     : 'Garmin, Fitbit, Samsung Health, Oura and more than 500 devices and apps, through Thryve.'
@@ -203,7 +206,7 @@ function WatchSource({ sleepOnly }: { sleepOnly: boolean }) {
       name="Your watch"
       detail={detail}
       state={state}
-      actionLabel={available ? (session ? 'Manage' : 'Connect') : undefined}
+      actionLabel={session ? 'Manage' : 'Connect'}
       open={open}
       onToggle={() => setOpen((o) => !o)}
     >
@@ -272,6 +275,11 @@ function GoogleSource({ sleepOnly, returnTo }: { sleepOnly: boolean; returnTo: '
     if (!consent) return
     setBusy(true)
     setMessage('')
+    if (!status?.available) {
+      setMessage('Google Health is not open on this version of Lucide yet. Import an Apple Health export, or connect your watch.')
+      setBusy(false)
+      return
+    }
     try {
       const { url } = await (
         await request('/api/google-health/', 'connect', {
@@ -305,7 +313,7 @@ function GoogleSource({ sleepOnly, returnTo }: { sleepOnly: boolean; returnTo: '
     }
   }
 
-  const state: SourceState = !status ? 'loading' : status.connected ? 'connected' : status.available ? 'off' : 'unavailable'
+  const state: SourceState = !status ? 'loading' : status.connected ? 'connected' : 'off'
 
   return (
     <SourceRow
@@ -314,11 +322,11 @@ function GoogleSource({ sleepOnly, returnTo }: { sleepOnly: boolean; returnTo: '
       name="Google Health"
       detail="Your Fitbit or Pixel Watch steps and sleep."
       state={state}
-      actionLabel={status?.available ? (status.connected ? 'Manage' : 'Connect') : undefined}
+      actionLabel={status?.connected ? 'Manage' : 'Connect'}
       open={open || !!message}
       onToggle={() => setOpen((o) => !o)}
     >
-      {status?.available && !status.connected && (
+      {status && !status.connected && (
         <>
           <Consent checked={consent} onChange={setConsent}>
             Let Lucide read my steps and sleep for this session.
