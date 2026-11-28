@@ -36,6 +36,10 @@ So there are **8 hours of development**, not 12.
 - **Wi-Fi**: `alan-guest`, password shown in the room.
 - **Help on site**: Romaric and Morgan (Qovery), Daniel and John (Thryve), the Alan organizers. Setup questions beforehand: Discord or rphilogene@qovery.com.
 
+## Breathing example
+
+Open `/prevention?breathing=example#breathing` and choose **Start camera**. Five seconds after the webcam starts, Lucide shows the signal if it has one. Otherwise, the breathing guide displays a simulated count that advances every four seconds. A measured reading can still take over. Lucide switches the webcam off after one minute or when it has a reading. Use `/prevention#breathing` to save a webcam reading or manual count to the check-up.
+
 ## To do tonight
 
 - [ ] Log in at https://hackathon2026.qovery.com with the email you gave Luma (or with GitHub), then create or join the team.

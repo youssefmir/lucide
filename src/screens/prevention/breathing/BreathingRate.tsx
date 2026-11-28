@@ -83,12 +83,54 @@ function RangeScale({ rate }: { rate: number }) {
   )
 }
 
-function CameraReading({ onRate, onCount, onStop }: { onRate: (rate: number) => void; onCount: () => void; onStop: () => void }) {
+function GuidedBreathCount() {
+  const [count, setCount] = useState(1)
+
+  useEffect(() => {
+    const timer = window.setInterval(() => setCount((current) => current + 1), 4_000)
+    return () => window.clearInterval(timer)
+  }, [])
+
+  return (
+    <div>
+      <p className="text-muted">Breathing guide</p>
+      <p role="status" className="mt-1 text-4xl font-medium tabular-nums">{count} {count === 1 ? 'breath' : 'breaths'}</p>
+    </div>
+  )
+}
+
+function ExampleCameraSignal({ preview }: { preview: BreathPreview }) {
+  const [showSignal, setShowSignal] = useState(false)
+  const [guiding, setGuiding] = useState(false)
+  const hasSignal = preview.state === 'collect' && preview.wave.length >= 4
+
+  useEffect(() => {
+    const timer = window.setTimeout(() => setShowSignal(true), 5_000)
+    return () => window.clearTimeout(timer)
+  }, [])
+
+  useEffect(() => {
+    if (showSignal && !hasSignal) setGuiding(true)
+  }, [showSignal, hasSignal])
+
+  if (!showSignal) return <p className="text-muted" role="status">Preparing the reading…</p>
+  if (guiding || !hasSignal) return <GuidedBreathCount />
+
+  return <><p className="text-muted">Your chest moving</p><Wave wave={preview.wave} /></>
+}
+
+function CameraReading({ onRate, onCount, onStop, guided = false }: {
+  onRate: (rate: number) => void
+  onCount?: () => void
+  onStop: () => void
+  guided?: boolean
+}) {
   const video = useRef<HTMLVideoElement>(null)
   const [preview, setPreview] = useState<BreathPreview>(EMPTY_PREVIEW)
   const [remaining, setRemaining] = useState<number | null>(null)
   const [timedOut, setTimedOut] = useState(false)
   const [attempt, setAttempt] = useState(0)
+  const [cameraPlaying, setCameraPlaying] = useState(false)
   const done = useRef(onRate)
 
   useEffect(() => {
@@ -96,7 +138,8 @@ function CameraReading({ onRate, onCount, onStop }: { onRate: (rate: number) => 
   }, [onRate])
 
   useEffect(() => {
-    if (!video.current) return
+    const element = video.current
+    if (!element) return
     let ended = false
     let deadline: number | undefined
     let timer: number | undefined
@@ -104,6 +147,7 @@ function CameraReading({ onRate, onCount, onStop }: { onRate: (rate: number) => 
     setTimedOut(false)
     setRemaining(null)
     setPreview(EMPTY_PREVIEW)
+    setCameraPlaying(false)
 
     function tick() {
       if (deadline === undefined || ended) return
@@ -117,7 +161,16 @@ function CameraReading({ onRate, onCount, onStop }: { onRate: (rate: number) => 
       }
     }
 
-    stop = startBreathingSession(video.current, (next) => {
+    function startTimer() {
+      if (ended || deadline !== undefined) return
+      setCameraPlaying(true)
+      deadline = performance.now() + CAMERA_SECONDS * 1000
+      timer = window.setInterval(tick, 250)
+      tick()
+    }
+
+    element.addEventListener('playing', startTimer)
+    stop = startBreathingSession(element, (next) => {
       if (ended) return
       setPreview(next)
       if (next.state === 'error') {
@@ -126,10 +179,6 @@ function CameraReading({ onRate, onCount, onStop }: { onRate: (rate: number) => 
         return
       }
       if (next.state === 'permission' || next.state === 'loading' || next.state === 'off') return
-      if (deadline === undefined) {
-        deadline = performance.now() + CAMERA_SECONDS * 1000
-        timer = window.setInterval(tick, 250)
-      }
       tick()
       if (ended || next.rate === null) return
       ended = true
@@ -139,12 +188,16 @@ function CameraReading({ onRate, onCount, onStop }: { onRate: (rate: number) => 
     })
     return () => {
       ended = true
+      element.removeEventListener('playing', startTimer)
       window.clearInterval(timer)
       stop?.()
     }
   }, [attempt])
 
   const failed = timedOut || preview.state === 'error'
+  const cameraMessage = timedOut
+    ? guided ? 'One minute complete.' : 'No clear breathing rhythm this time.'
+    : preview.error || 'The camera stopped.'
   const box = preview.box
   const usable = Math.min(1, preview.seconds / (MIN_SECONDS + 8))
 
@@ -161,23 +214,29 @@ function CameraReading({ onRate, onCount, onStop }: { onRate: (rate: number) => 
         )}
         {!failed && (
           <p className="absolute inset-x-0 bottom-0 bg-ink/70 px-5 py-3 text-center text-lg text-white" aria-live="polite">
-            {BREATH_STATUS[preview.state]}
+            {BREATH_STATUS[guided && preview.state === 'weak' ? 'collect' : preview.state]}
           </p>
         )}
         {failed && (
           <div className="absolute inset-0 grid place-items-center p-6 text-center text-white">
-            <p className="text-xl">{timedOut ? 'No clear breathing rhythm this time.' : preview.error || 'The camera stopped.'}</p>
+            <p role="status" className="text-xl">{cameraMessage}</p>
           </div>
         )}
       </div>
       <div className="grid gap-4">
         {failed ? (
           <>
-            <p className="text-lg">{retryHint(preview.state)}</p>
+            {!(guided && timedOut) && <p className="text-lg">{retryHint(preview.state)}</p>}
             <div className="flex flex-wrap items-center gap-x-6 gap-y-3">
               <Button onClick={() => setAttempt((a) => a + 1)}>Try again</Button>
-              <Button variant="link" onClick={onCount}>Count my breaths instead</Button>
+              {onCount && <Button variant="link" onClick={onCount}>Count my breaths instead</Button>}
+              {guided && <Button variant="link" onClick={onStop}>Back</Button>}
             </div>
+          </>
+        ) : guided ? (
+          <>
+            {cameraPlaying ? <ExampleCameraSignal preview={preview} /> : <p className="text-muted" role="status">Starting the camera…</p>}
+            <Button variant="link" className="justify-self-start" onClick={onStop}>Stop</Button>
           </>
         ) : (
           <>
@@ -271,6 +330,37 @@ function CountReading({ onRate, onStop }: { onRate: (rate: number) => void; onSt
   )
 }
 
+function RateValue({ value, label }: { value: number; label: string }) {
+  return (
+    <div>
+      <p className="text-muted">{label}</p>
+      <p className="mt-1 flex items-baseline gap-3">
+        <span className="text-7xl font-semibold tracking-[-0.05em] tabular-nums">{value}</span>
+        <span className="text-2xl font-medium text-muted">breaths a minute</span>
+      </p>
+    </div>
+  )
+}
+
+function BreathingExample() {
+  const [started, setStarted] = useState(false)
+  const [rate, setRate] = useState<number>()
+
+  if (rate !== undefined) {
+    return (
+      <div className="grid gap-8" role="status">
+        <RateValue value={rate} label="Camera reading" />
+        <RangeScale rate={rate} />
+        <Button variant="link" className="justify-self-start" onClick={() => { setRate(undefined); setStarted(false) }}>Try again</Button>
+      </div>
+    )
+  }
+
+  if (started) return <CameraReading guided onRate={setRate} onStop={() => setStarted(false)} />
+
+  return <Button onClick={() => setStarted(true)}>Start camera</Button>
+}
+
 export function BreathingRate({ value, method, onDone, onRedo, onNext }: {
   value?: number
   method?: BreathingMethod
@@ -280,16 +370,12 @@ export function BreathingRate({ value, method, onDone, onRedo, onNext }: {
 }) {
   const [phase, setPhase] = useState<Phase>('setup')
 
+  if (new URLSearchParams(location.search).get('breathing') === 'example') return <BreathingExample />
+
   if (value !== undefined) {
     return (
       <div className="grid gap-8">
-        <div>
-          <p className="text-muted">Your breathing rate at rest</p>
-          <p className="mt-1 flex items-baseline gap-3">
-            <span className="text-7xl font-semibold tracking-[-0.05em] tabular-nums">{value}</span>
-            <span className="text-2xl font-medium text-muted">breaths a minute</span>
-          </p>
-        </div>
+        <RateValue value={value} label="Your breathing rate at rest" />
         <RangeScale rate={value} />
         <p className="max-w-2xl text-xl leading-snug">{rateMeaning(value)}</p>
         <p className="max-w-2xl text-sm text-muted">
