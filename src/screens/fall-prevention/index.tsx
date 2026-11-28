@@ -12,6 +12,7 @@ import { Button, Screen, cx } from '../../ui'
 import { AlanLinks, ALAN_MO, ALAN_PHYSIO } from '../../ui/alan'
 import { AddToSummary } from '../../ui/AddToSummary'
 import { OptionList, OptionRow } from '../../ui/OptionRow'
+import { StepNav } from '../../ui/StepNav'
 import { downloadText } from '../../ui/download'
 import { EXAMPLES, HAZARD_GUIDANCE, PHOTO_HAZARD_TYPES, PHOTO_LABELS, ROOM_CHECKS, type Hazard, type Room, type ScanRequest, type ScanResponse } from './hazards'
 import { ClaudeCheck } from './ClaudeCheck'
@@ -212,7 +213,6 @@ function FallPreventionCheck() {
   }
   const next = fallsNextStep(falls)
   const details = fallsDetails(falls)
-  const stepIndex = STEPS.indexOf(step)
 
   function toggle(type: HazardType) {
     setConfirmed((previous) => {
@@ -340,29 +340,7 @@ function FallPreventionCheck() {
         )
       }
     >
-      <nav aria-label="Steps of the falls check">
-        <p className="text-sm sm:hidden">
-          <span className="font-medium">{STEP_NAMES[step]}</span>
-          <span className="text-muted">, step {stepIndex + 1} of {STEPS.length}</span>
-        </p>
-        <ol className="hidden flex-wrap gap-x-6 gap-y-2 text-sm sm:flex">
-          {STEPS.map((id, i) => (
-            <li key={id}>
-              <button
-                type="button"
-                onClick={() => setStep(id)}
-                aria-current={step === id ? 'step' : undefined}
-                className={cx('min-h-8 transition-colors', step === id ? 'font-medium text-ink' : 'text-muted hover:text-ink')}
-              >
-                <span className="tabular-nums">{i + 1}</span> {STEP_NAMES[id]}
-              </button>
-            </li>
-          ))}
-        </ol>
-        <div className="mt-3 h-1 overflow-hidden rounded-full bg-line" aria-hidden>
-          <div className="h-full rounded-full bg-ink transition-[width] duration-300" style={{ width: `${((stepIndex + 1) / STEPS.length) * 100}%` }} />
-        </div>
-      </nav>
+      <StepNav label="Steps of the falls check" steps={STEPS.map((id) => ({ id, name: STEP_NAMES[id] }))} current={step} onSelect={setStep} />
 
       <div className="mt-8">
         {step === 'chair' && (

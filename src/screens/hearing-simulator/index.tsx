@@ -7,6 +7,7 @@ import { useNavigation } from '../../navigation'
 import { useCheckup } from '../../state/CheckupContext'
 import { Button, Card, Chip, Label, LinkButton, NumberedItem, Screen, StatusDot, cx } from '../../ui'
 import { ALAN_MAP } from '../../ui/alan'
+import { StepNav } from '../../ui/StepNav'
 import { Audiogram } from './Audiogram'
 import { MicUnavailableError, createSimulatorEngine, type SimulatorEngine } from './engine'
 import { EXTENDED_MAX_AGE } from './iso7029'
@@ -22,6 +23,12 @@ const CLIP_URL = '/audio/restaurant/dinner.mp3'
 const TRANSCRIPT_URL = '/audio/restaurant/dinner.json'
 
 type Source = 'dinner' | 'mic'
+type Step = 'ears' | 'dinner' | 'next'
+const STEPS: { id: Step; name: string }[] = [
+  { id: 'ears', name: 'Your ears today' },
+  { id: 'dinner', name: 'Dinner at 70' },
+  { id: 'next', name: 'What to do' },
+]
 
 const SOURCES = [
   { value: 'dinner', label: 'The dinner' },
@@ -58,6 +65,7 @@ export default function HearingSimulatorScreen() {
   const [error, setError] = useState<string | null>(null)
   const [clipTime, setClipTime] = useState(0)
   const [showLines, setShowLines] = useState(false)
+  const [step, setStepState] = useState<Step>(() => (results.hearingAge !== undefined ? 'dinner' : 'ears'))
 
   const engineRef = useRef<SimulatorEngine | null>(null)
   const engine = () => (engineRef.current ??= createSimulatorEngine())
@@ -100,6 +108,12 @@ export default function HearingSimulatorScreen() {
     engineRef.current?.stopMic()
     setPlaying(false)
     setBusy(false)
+  }
+
+  function setStep(next: Step) {
+    if (next !== 'dinner') stopAll()
+    setStepState(next)
+    window.scrollTo({ top: 0, behavior: 'smooth' })
   }
 
   function choose(value: Source) {
@@ -157,180 +171,203 @@ export default function HearingSimulatorScreen() {
       id="hearing-simulator"
       quiet="Dinner, at 70."
       title="Hear what you would miss."
-      lede="Put on headphones. Hear a dinner with the hearing loss that is typical at 70, then with hearing aids."
+      lede="Put on headphones. Five beeps measure your ears, then you hear a dinner as you would at 70."
       footer={<Button onClick={() => next('hearing-simulator')}>Next</Button>}
     >
-      <BeepTest
-        sex={profile.sex}
-        defaultAge={profile.age}
-        result={personal}
-        onDone={(r) => setResults({ toneThresholds: r.thresholds, hearingAge: r.hearingAge, toneAge: r.age })}
-        aside={personal && <PeerComparison sex={profile.sex} rows={peerRows} />}
-      />
+      <StepNav label="Steps of the hearing check" steps={STEPS} current={step} onSelect={setStep} />
 
-      <div className="grid gap-4 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]">
-        <Card className="flex flex-col gap-6">
-          <div className="flex flex-wrap items-center justify-between gap-3">
-            <Label>Listen</Label>
-            <Chip>Headphones on</Chip>
-          </div>
-
-          <Segmented label="What to listen to" options={SOURCES} value={source} onChange={choose} />
-
-          {source === 'dinner' ? (
-            <div className="flex flex-col gap-3">
-              <PlayButton playing={playing} disabled={busy} onClick={playing ? pause : play}>
-                {playing ? 'Pause the dinner' : busy ? 'Loading the dinner' : 'Play the dinner'}
-              </PlayButton>
-              <p className="text-sm font-light text-muted">Two friends order dinner in a busy restaurant. It loops, so move the slider while it plays.</p>
-            </div>
-          ) : (
-            <div className="flex flex-col gap-3">
-              <p className="text-[15px] leading-relaxed font-light text-muted">
-                Wired headphones only. The mic plays straight into your ears, so speakers would howl and Bluetooth lags.
-              </p>
-              <PlayButton playing={playing} disabled={busy} onClick={playing ? micOff : micOn}>
-                {playing ? 'Turn the mic off' : busy ? 'Opening the mic' : 'Turn the mic on'}
-              </PlayButton>
-              <p className="text-sm font-light text-muted">The sound stays in your browser. Nothing is recorded or sent.</p>
-            </div>
-          )}
-
-          {error && (
-            <p role="alert" className="flex items-center gap-2 text-sm">
-              <StatusDot status="orange" />
-              {error}
-            </p>
-          )}
-
-          <div className="flex flex-col gap-2 border-t border-line pt-6">
-            <label htmlFor="hearing-age" className="flex items-end justify-between gap-4">
-              <Label>Hear it at</Label>
-              <span className="text-5xl leading-none font-medium tracking-[-0.04em] tabular-nums">{later ? targetAge : 'Today'}</span>
-            </label>
-            <input
-              id="hearing-age"
-              type="range"
-              min={currentAge}
-              max={MAX_TARGET_AGE}
-              step={1}
-              value={targetAge}
-              disabled={currentAge >= MAX_TARGET_AGE}
-              onChange={(e) => setChosenAge(Number(e.target.value))}
-              aria-valuetext={later ? `Age ${targetAge}` : 'Today'}
-              className="h-11 w-full cursor-pointer accent-ink disabled:cursor-not-allowed"
-            />
-            <div className="flex justify-between font-mono text-[11px] text-quiet uppercase">
-              <span>Today</span>
-              <span>{MAX_TARGET_AGE}</span>
-            </div>
-            {personal && later && (
-              <p className="pt-2 text-[15px] font-light text-muted">
-                At {targetAge}, your ears would sound like a typical {profile.sex === 'female' ? 'woman' : 'man'} of{' '}
-                {earsAt(targetAge)}.
-              </p>
-            )}
-          </div>
-
-          <Switch checked={aided} onChange={setAided} hint="Hearing aids give back much of it.">
-            With hearing aids
-          </Switch>
-
-          {source === 'dinner' && transcript.length > 0 && (
-            <details className="text-sm" onToggle={(e) => setShowLines(e.currentTarget.open)}>
-              <summary className="cursor-pointer text-muted underline decoration-ink/25 underline-offset-4 hover:text-ink">
-                Show what they said
-              </summary>
-              <ol className="mt-3 flex flex-col gap-2">
-                {transcript.map((line, i) => (
-                  <li
-                    key={i}
-                    className={cx(
-                      'grid grid-cols-[4.5rem_1fr] gap-2 transition-colors',
-                      sayingNow === null || sayingNow === i ? 'text-ink' : 'text-quiet',
-                    )}
-                  >
-                    <span className="pt-0.5 font-mono text-[11px] text-quiet uppercase">{line.speaker}</span>
-                    <span className="font-light">{line.text}</span>
-                  </li>
-                ))}
-              </ol>
-            </details>
-          )}
-        </Card>
-
-        <Card className="flex flex-col gap-5">
-          <div className="flex flex-col gap-1">
-            <Label>What changes</Label>
-            <p className="text-2xl font-medium tracking-[-0.03em]">High pitches fade first.</p>
-          </div>
-          <Audiogram
+      {step === 'ears' && (
+        <div className="mt-4 grid gap-6">
+          <BeepTest
             sex={profile.sex}
-            age={currentAge}
-            targetAge={targetAge}
-            ears={earsAt}
-            aided={aided}
-            peers={personal !== null}
+            defaultAge={profile.age}
+            result={personal}
+            onDone={(r) => setResults({ toneThresholds: r.thresholds, hearingAge: r.hearingAge, toneAge: r.age })}
+            aside={personal && <PeerComparison sex={profile.sex} rows={peerRows} />}
           />
-          <p className="text-sm leading-relaxed font-light text-muted">
-            {personal ? (
-              <>
-                Curves from the ISO 7029 standard (2000 edition), matched to your beep test. The dashed line is the median
-                for {people} of {later ? targetAge : currentAge}.
-              </>
-            ) : (
-              <>
-                Median loss compared with age 18, for {people}, from the ISO 7029 standard (2000 edition). Half of people hear
-                better than this, half worse. Today is {currentAge}, the middle of your age band.
-              </>
-            )}
-          </p>
-        </Card>
-      </div>
-
-      {/* For the room: while one judge listens, everyone sees the high pitches fade. */}
-      <Card className="flex flex-col gap-5">
-        <div className="flex flex-col gap-1">
-          <Label>See the sound</Label>
-          <p className="text-2xl font-medium tracking-[-0.03em]">The orange is what you would lose.</p>
-        </div>
-        <Spectrum engine={engine} active={playing} />
-      </Card>
-
-      <div className="mt-6 grid gap-6 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]">
-        <div className="flex flex-col gap-3">
-          <Label>Why it matters</Label>
-          <p className="text-2xl leading-snug font-medium tracking-[-0.03em]">
-            In people with hearing loss, wearing hearing aids is associated with a 19 % lower risk of long-term cognitive decline.
-          </p>
-          <p className="font-mono text-[11px] text-quiet uppercase">Yeo et al., JAMA Neurology 2023</p>
-        </div>
-        <div className="flex flex-col gap-4">
-          {statuses.hearing !== 'unknown' && (
-            <p className="flex items-center gap-2 text-[15px]">
-              <StatusDot status={statuses.hearing} />
-              {statuses.hearing === 'orange' ? 'Your hearing test points to an ENT check.' : 'Your hearing test looks good today.'}
-            </p>
+          {personal && (
+            <Button className="justify-self-start" onClick={() => setStep('dinner')}>
+              Hear a dinner at {DEFAULT_TARGET_AGE}
+            </Button>
           )}
-          <ol>
-            <NumberedItem n={1} title="Book an ENT check.">
-              Only an ENT doctor, or a GP trained in otology, can write a first prescription for hearing aids.
-            </NumberedItem>
-            <NumberedItem n={2} title="Class I hearing aids are €0 with Alan.">
-              100 % Santé (France's zero out-of-pocket scheme) caps them at €950 per ear: €240 from the Sécurité sociale (public
-              health insurance), €710 from Alan. You can renew them every 4 years.
-            </NumberedItem>
-          </ol>
-          <div className="flex flex-col items-start gap-3">
-            <LinkButton variant="secondary" href={ALAN_MAP}>
-              Find an ENT on Alan Map
-            </LinkButton>
-            <p className="text-[15px] font-light text-muted">
-              Alan Map lists ENT doctors with their fees and estimates your reimbursement before you book.
+        </div>
+      )}
+
+      {step === 'dinner' && (
+        <div className="mt-4 grid gap-6">
+          <div className="grid gap-4 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]">
+            <Card className="flex flex-col gap-6">
+              <div className="flex flex-wrap items-center justify-between gap-3">
+                <Label>Listen</Label>
+                <Chip>Headphones on</Chip>
+              </div>
+
+              <Segmented label="What to listen to" options={SOURCES} value={source} onChange={choose} />
+
+              {source === 'dinner' ? (
+                <div className="flex flex-col gap-3">
+                  <PlayButton playing={playing} disabled={busy} onClick={playing ? pause : play}>
+                    {playing ? 'Pause the dinner' : busy ? 'Loading the dinner' : 'Play the dinner'}
+                  </PlayButton>
+                  <p className="text-sm font-light text-muted">Two friends order dinner in a busy restaurant. It loops, so move the slider while it plays.</p>
+                </div>
+              ) : (
+                <div className="flex flex-col gap-3">
+                  <p className="text-[15px] leading-relaxed font-light text-muted">
+                    Wired headphones only. The mic plays straight into your ears, so speakers would howl and Bluetooth lags.
+                  </p>
+                  <PlayButton playing={playing} disabled={busy} onClick={playing ? micOff : micOn}>
+                    {playing ? 'Turn the mic off' : busy ? 'Opening the mic' : 'Turn the mic on'}
+                  </PlayButton>
+                  <p className="text-sm font-light text-muted">The sound stays in your browser. Nothing is recorded or sent.</p>
+                </div>
+              )}
+
+              {error && (
+                <p role="alert" className="flex items-center gap-2 text-sm">
+                  <StatusDot status="orange" />
+                  {error}
+                </p>
+              )}
+
+              <div className="flex flex-col gap-2 border-t border-line pt-6">
+                <label htmlFor="hearing-age" className="flex items-end justify-between gap-4">
+                  <Label>Hear it at</Label>
+                  <span className="text-5xl leading-none font-medium tracking-[-0.04em] tabular-nums">{later ? targetAge : 'Today'}</span>
+                </label>
+                <input
+                  id="hearing-age"
+                  type="range"
+                  min={currentAge}
+                  max={MAX_TARGET_AGE}
+                  step={1}
+                  value={targetAge}
+                  disabled={currentAge >= MAX_TARGET_AGE}
+                  onChange={(e) => setChosenAge(Number(e.target.value))}
+                  aria-valuetext={later ? `Age ${targetAge}` : 'Today'}
+                  className="h-11 w-full cursor-pointer accent-ink disabled:cursor-not-allowed"
+                />
+                <div className="flex justify-between font-mono text-[11px] text-quiet uppercase">
+                  <span>Today</span>
+                  <span>{MAX_TARGET_AGE}</span>
+                </div>
+                {personal && later && (
+                  <p className="pt-2 text-[15px] font-light text-muted">
+                    At {targetAge}, your ears would sound like a typical {profile.sex === 'female' ? 'woman' : 'man'} of{' '}
+                    {earsAt(targetAge)}.
+                  </p>
+                )}
+              </div>
+
+              <Switch checked={aided} onChange={setAided} hint="Hearing aids give back much of it.">
+                With hearing aids
+              </Switch>
+
+              {source === 'dinner' && transcript.length > 0 && (
+                <details className="text-sm" onToggle={(e) => setShowLines(e.currentTarget.open)}>
+                  <summary className="cursor-pointer text-muted underline decoration-ink/25 underline-offset-4 hover:text-ink">
+                    Show what they said
+                  </summary>
+                  <ol className="mt-3 flex flex-col gap-2">
+                    {transcript.map((line, i) => (
+                      <li
+                        key={i}
+                        className={cx(
+                          'grid grid-cols-[4.5rem_1fr] gap-2 transition-colors',
+                          sayingNow === null || sayingNow === i ? 'text-ink' : 'text-quiet',
+                        )}
+                      >
+                        <span className="pt-0.5 font-mono text-[11px] text-quiet uppercase">{line.speaker}</span>
+                        <span className="font-light">{line.text}</span>
+                      </li>
+                    ))}
+                  </ol>
+                </details>
+              )}
+            </Card>
+
+            {/* For the room: while one judge listens, everyone sees the high pitches fade. */}
+            <Card className="flex flex-col gap-5">
+              <div className="flex flex-col gap-1">
+                <Label>See the sound</Label>
+                <p className="text-2xl font-medium tracking-[-0.03em]">The orange is what you would lose.</p>
+              </div>
+              <Spectrum engine={engine} active={playing} />
+            </Card>
+          </div>
+
+          <details className="border-t border-line pt-5">
+            <summary className="w-fit cursor-pointer text-muted underline decoration-ink/25 underline-offset-4 hover:text-ink">How your hearing changes with age</summary>
+            <div className="flex flex-col gap-5 pt-5">
+              <div className="flex flex-col gap-1">
+                <Label>What changes</Label>
+                <p className="text-2xl font-medium tracking-[-0.03em]">High pitches fade first.</p>
+              </div>
+              <Audiogram
+                sex={profile.sex}
+                age={currentAge}
+                targetAge={targetAge}
+                ears={earsAt}
+                aided={aided}
+                peers={personal !== null}
+              />
+              <p className="text-sm leading-relaxed font-light text-muted">
+                {personal ? (
+                  <>
+                    Curves from the ISO 7029 standard (2000 edition), matched to your beep test. The dashed line is the median
+                    for {people} of {later ? targetAge : currentAge}.
+                  </>
+                ) : (
+                  <>
+                    Median loss compared with age 18, for {people}, from the ISO 7029 standard (2000 edition). Half of people hear
+                    better than this, half worse. Today is {currentAge}, the middle of your age band.
+                  </>
+                )}
+              </p>
+            </div>
+          </details>
+          <Button className="justify-self-start" onClick={() => setStep('next')}>
+            See what to do
+          </Button>
+        </div>
+      )}
+
+      {step === 'next' && (
+        <div className="mt-6 grid gap-6 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]">
+          <div className="flex flex-col gap-3">
+            <Label>Why it matters</Label>
+            <p className="text-2xl leading-snug font-medium tracking-[-0.03em]">
+              In people with hearing loss, wearing hearing aids is associated with a 19 % lower risk of long-term cognitive decline.
             </p>
+            <p className="font-mono text-[11px] text-quiet uppercase">Yeo et al., JAMA Neurology 2023</p>
+          </div>
+          <div className="flex flex-col gap-4">
+            {statuses.hearing !== 'unknown' && (
+              <p className="flex items-center gap-2 text-[15px]">
+                <StatusDot status={statuses.hearing} />
+                {statuses.hearing === 'orange' ? 'Your hearing test points to an ENT check.' : 'Your hearing test looks good today.'}
+              </p>
+            )}
+            <ol>
+              <NumberedItem n={1} title="Book an ENT check.">
+                Only an ENT doctor, or a GP trained in otology, can write a first prescription for hearing aids.
+              </NumberedItem>
+              <NumberedItem n={2} title="Class I hearing aids are €0 with Alan.">
+                100 % Santé (France's zero out-of-pocket scheme) caps them at €950 per ear: €240 from the Sécurité sociale (public
+                health insurance), €710 from Alan. You can renew them every 4 years.
+              </NumberedItem>
+            </ol>
+            <div className="flex flex-col items-start gap-3">
+              <LinkButton variant="secondary" href={ALAN_MAP}>
+                Find an ENT on Alan Map
+              </LinkButton>
+              <p className="text-[15px] font-light text-muted">
+                Alan Map lists ENT doctors with their fees and estimates your reimbursement before you book.
+              </p>
+            </div>
           </div>
         </div>
-      </div>
+      )}
     </Screen>
   )
 }
