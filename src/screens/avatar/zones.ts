@@ -71,6 +71,8 @@ export function zoneState(id: ZoneId, { statuses, results, preventionNotes: note
     case 'heart':
       return fromNote(notes?.pressure)
     case 'bloodSugar':
+      // FINDRISC: from "Moderate" (12 points) up, the step is to see a GP (docs/FACTS.md, section 15).
+      if (results.findriscScore !== undefined) return results.findriscScore >= 12 ? 'act' : 'done'
       return fromNote(notes?.diabetes)
     case 'breathing':
       return fromNote(notes?.breathing)

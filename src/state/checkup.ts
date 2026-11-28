@@ -32,6 +32,8 @@ export interface CheckupResults {
   hearingAge?: number
   /** The age the member gave before the beep test. */
   toneAge?: number
+  /** FINDRISC points of the in-app type 2 diabetes check (Assurance Maladie's 8 items). */
+  findriscScore?: number
 }
 
 export interface CheckupState {
