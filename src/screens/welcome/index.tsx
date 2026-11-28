@@ -10,8 +10,8 @@ export default function WelcomeScreen() {
       id="welcome"
       quiet="Your watch counts your steps."
       title="Lucide checks the rest."
-      lede="Nearly half of dementia cases are linked to 14 risk factors you can change. Your watch can't hear the biggest one. In 5 minutes, Lucide tests your hearing and your vision, then turns the result into the care Alan covers."
-      footer={<Button onClick={() => next('welcome')}>Start your check-up</Button>}
+      lede="Nearly half of dementia cases are linked to 14 risk factors you can change. The biggest one, hearing loss, is the one your watch can't measure. In 5 minutes, check your hearing and your vision, then see which doctor to book and what Alan covers."
+      footer={<Button onClick={() => next('welcome')}>Start the check-up</Button>}
     />
   )
 }

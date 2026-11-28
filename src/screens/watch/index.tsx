@@ -8,9 +8,9 @@ export default function WatchScreen() {
   return (
     <Screen
       id="watch"
-      quiet="What your watch knows."
+      quiet="What your watch already knows."
       title="Your steps."
-      lede="Your steps over 2025, read from your watch."
+      lede="A year of steps from your watch, and the daily target worth aiming for."
       footer={<Button onClick={() => next('watch')}>Next</Button>}
     />
   )

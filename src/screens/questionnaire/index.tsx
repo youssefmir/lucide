@@ -9,8 +9,8 @@ export default function QuestionnaireScreen() {
     <Screen
       id="questionnaire"
       quiet="One tap each."
-      title="The rest."
-      lede="One tap per lever, plus the air where you live."
+      title="The other factors."
+      lede="Ten short questions about your health and habits, plus the air where you live. Under a minute."
       footer={<Button onClick={() => next('questionnaire')}>Next</Button>}
     />
   )

@@ -74,10 +74,10 @@ function Shell() {
         })}
       </main>
       <footer className="mx-auto mt-16 flex w-full max-w-[90rem] flex-col gap-1 border-t border-line py-10 sm:px-6">
-        <Label>Orientation check-up, not a diagnosis</Label>
+        <Label>An orientation check-up, not a diagnosis</Label>
         <p className="text-sm font-light text-muted">
-          Every result ends with the doctor to see and what Alan covers. Shares of dementia cases: Lancet Commission on
-          dementia, 2024.
+          Lucide doesn't diagnose any condition. Each result points you to the right doctor and shows what Alan covers.
+          Shares of dementia cases from the Lancet Commission on dementia, 2024.
         </p>
       </footer>
       <DebugMenu open={debug.open} onClose={debug.close} />

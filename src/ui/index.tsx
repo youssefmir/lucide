@@ -81,6 +81,13 @@ export function NumberedItem({ n, title, children }: { n: number; title: ReactNo
   )
 }
 
+/**
+ * The photo of the hero. Put the file in public/images/ and set its path here, e.g. '/images/hero.jpg'.
+ * It should show what Lucide is for: people in their fifties or sixties, outdoors, together.
+ * Pick a photo whose subject is on the right half: the left half fades behind the text.
+ */
+export const HERO_IMAGE: string | null = null
+
 const titleClass = 'font-medium tracking-[-0.04em] text-balance'
 const ledeClass = 'max-w-xl text-lg leading-relaxed font-light tracking-[0.02em] text-muted'
 
@@ -115,7 +122,23 @@ export function Screen({
 
   if (index === 0) {
     return (
-      <section id={id} className="-mx-3 rounded-[24px] bg-page px-6 pt-32 pb-14 sm:-mx-4 sm:px-14 sm:pt-56 sm:pb-20">
+      <section
+        id={id}
+        className="-mx-3 rounded-[24px] bg-page bg-cover bg-bottom px-6 pt-32 pb-14 sm:-mx-4 sm:px-14 sm:pt-56 sm:pb-20"
+        style={
+          HERO_IMAGE
+            ? {
+                // As on rio.vignemale.com: the photo shows on the right and at the bottom,
+                // and fades into the grey page behind the text on the left.
+                backgroundImage: [
+                  'linear-gradient(to right, var(--color-page) 30%, transparent 65%)',
+                  'linear-gradient(to bottom, var(--color-page) 15%, transparent 55%)',
+                  `url(${HERO_IMAGE})`,
+                ].join(', '),
+              }
+            : undefined
+        }
+      >
         <div className="flex max-w-3xl flex-col gap-8">
           <h1 className={cx(titleClass, 'text-5xl leading-[1.02] sm:text-[70px]')}>{heading}</h1>
           {lede && <p className={ledeClass}>{lede}</p>}

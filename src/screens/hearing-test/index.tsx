@@ -10,7 +10,7 @@ export default function HearingTestScreen() {
       id="hearing-test"
       quiet="What your watch can't hear."
       title="Your hearing."
-      lede="A 2-minute digits-in-noise test, with headphones."
+      lede="Find out how well you follow a conversation in noise. Put on headphones and type the three digits you hear. About 2 minutes."
       footer={<Button onClick={() => next('hearing-test')}>Next</Button>}
     />
   )

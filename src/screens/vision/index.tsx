@@ -10,7 +10,7 @@ export default function VisionScreen() {
       id="vision"
       quiet="What your watch can't see."
       title="Your vision."
-      lede="A tumbling E test at 1 metre, then the room through a cataract."
+      lede="Tell which way the letter E points, from 1 metre away. Then see a room through a cataract, and after surgery."
       footer={<Button onClick={() => next('vision')}>Next</Button>}
     />
   )

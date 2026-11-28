@@ -14,7 +14,7 @@ export default function ResultScreen() {
     <Screen
       id="result"
       quiet="45 % of the circle is in your hands."
-      title="Your 3 priority actions."
+      title="Start with these 3."
       footer={
         <Button
           variant="secondary"
@@ -41,7 +41,7 @@ export default function ResultScreen() {
                 </span>
               }
             >
-              {lever.share.toFixed(1)} % of dementia cases are linked to it.
+              {lever.share.toFixed(1)} % of dementia cases are linked to {lever.label.toLowerCase()}.
             </NumberedItem>
           )
         })}

@@ -8,9 +8,9 @@ export default function HearingSimulatorScreen() {
   return (
     <Screen
       id="hearing-simulator"
-      quiet="A dinner at 70."
-      title="Hear your future."
-      lede="The same dinner as you would hear it at 70, then with hearing aids."
+      quiet="Dinner, at 70."
+      title="Hear what you would miss."
+      lede="Listen to a restaurant conversation as you could hear it at 70, then with hearing aids."
       footer={<Button onClick={() => next('hearing-simulator')}>Next</Button>}
     />
   )
