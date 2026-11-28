@@ -13,7 +13,7 @@ Décidé le 28 novembre, à la place du contrôle technique du corps. Pourquoi c
 - Aucune montre ne mesure l'audition ni la vue. Un test au casque et un test à l'écran, si.
 - En France, les appareils auditifs et les lunettes du panier 100 % Santé sont pris en charge sans reste à charge avec une complémentaire responsable : l'action est concrète, et remboursée par Alan.
 
-Ces chiffres sont en cours de vérification dans [docs/FAITS.md](docs/FAITS.md). On n'affiche aucun chiffre qui n'y soit pas confirmé.
+Ces chiffres sont en cours de vérification dans [docs/FACTS.md](docs/FACTS.md). On n'affiche aucun chiffre qui n'y soit pas confirmé.
 
 ## Le produit en une phrase
 

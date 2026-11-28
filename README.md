@@ -1,69 +1,72 @@
-# Hackathon Alan : AI Health Hack #2
+# Alan hackathon: AI Health Hack #2
 
-**Alan x Qovery x AWS**, samedi 28 novembre 2026, au 117 quai de Valmy, Paris (bureaux d'Alan).
+**Alan x Qovery x AWS**, Saturday 28 November 2026, at 117 quai de Valmy, Paris (Alan's offices).
 
-- 70 participants, équipes de 4 au plus ou en solo, démo devant un jury.
-- Une piste principale santé, plus des défis annexes (pas encore publiés).
-- 6 000 € de prix pour les meilleures équipes.
-- Thème annoncé : « ship AI products that help people stay healthy » (la prévention, pas le diagnostic).
+- 70 participants, teams of up to 4 or solo, demo in front of a jury.
+- One main health track, plus side challenges (not published yet).
+- €6,000 in prizes for the best teams.
+- Announced theme: "ship AI products that help people stay healthy" (prevention, not diagnosis).
 
-Pages : [Qovery](https://www.qovery.com/events/ai-health-hack-2-paris) · [Luma](https://luma.com/o1eopuwy) · [espace d'équipe](https://hackathon2026.qovery.com) · [Discord](https://discord.gg/Nn5YsPJSw)
+Pages: [Qovery](https://www.qovery.com/events/ai-health-hack-2-paris) · [Luma](https://luma.com/o1eopuwy) · [team space](https://hackathon2026.qovery.com) · [Discord](https://discord.gg/Nn5YsPJSw)
 
-Source des infos ci-dessous : le mail « AI Health Hack 2: everything you need » de Louis Marie (Luma), reçu le 27 novembre.
+Source for the information below: the email "AI Health Hack 2: everything you need" from Louis Marie (Luma), received on 27 November.
 
-## Horaires
+## Schedule
 
-| Heure | Étape |
+| Time | Step |
 |---|---|
-| 9h00 | ouverture, petit-déjeuner, formation des équipes |
-| 9h30 | lancement (Thryve présente son jeu de données) |
-| 10h00 | début du développement |
-| 12h30 | déjeuner |
-| **18h00** | **fin des soumissions** |
-| 18h15 | premier tour de pitchs |
-| 19h30 | pitchs finaux, 5 meilleures équipes |
-| 20h15 | annonce des gagnants |
+| 9:00 | doors open, breakfast, team formation |
+| 9:30 | kick-off (Thryve presents its dataset) |
+| 10:00 | development starts |
+| 12:30 | lunch |
+| **18:00** | **submissions close** |
+| 18:15 | first round of pitches |
+| 19:30 | final pitches, top 5 teams |
+| 20:15 | winners announced |
 
-Il y a donc **8 heures de développement**, pas 12.
+So there are **8 hours of development**, not 12.
 
-## Ce qui est fourni
+## What is provided
 
-- **Claude sur Amazon Bedrock** : Claude Sonnet et Claude Haiku (les deux lisent les images), embeddings Amazon Titan. Budget de 150 $ par équipe, payé par Qovery (en demander plus à Romaric ou Morgan sur place). La clé de l'équipe marche aussi dans Claude Code.
-- **Déploiement sur Qovery** : un cluster Amazon EKS partagé, un projet par équipe. Qovery déploie depuis un dépôt GitHub, GitLab ou Bitbucket.
-- **Données Thryve** : un an de données synthétiques de montres connectées pour 1 000 utilisateurs (pas, sommeil, fréquence cardiaque, VO2max), avec un README. Le lien et le mot de passe sont dans le mail. Le zip complet (274 Mo, trop gros pour le dépôt lui-même) est attaché à la release privée [`thryve-data`](https://github.com/nassim-arifette/alan-hackathon/releases/tag/thryve-data) : voir « Récupérer les données Thryve » plus bas. Usage limité au hackathon : garder le dépôt privé, ne pas copier les données ailleurs, les supprimer après l'événement. Essai gratuit de l'API Thryve : https://www.thryve.health/free-trial
-- **Wi-Fi** : `alan-guest`, mot de passe affiché dans la salle.
-- **Aide sur place** : Romaric et Morgan (Qovery), Daniel et John (Thryve), les organisateurs d'Alan. Questions de setup avant : Discord ou rphilogene@qovery.com.
+- **Claude on Amazon Bedrock**: Claude Sonnet and Claude Haiku (both can read images), Amazon Titan embeddings. A budget of $150 per team, paid by Qovery (ask Romaric or Morgan on site for more). The team key also works in Claude Code.
+- **Deployment on Qovery**: a shared Amazon EKS cluster, one project per team. Qovery deploys from a GitHub, GitLab or Bitbucket repository.
+- **Thryve data**: one year of synthetic smartwatch data for 1,000 users (steps, sleep, heart rate, VO2max), with a README. The link and the password are in the email. The full zip (274 MB, too big for the repository itself) is attached to the private release [`thryve-data`](https://github.com/nassim-arifette/alan-hackathon/releases/tag/thryve-data): see "Getting the Thryve data" below. Use is limited to the hackathon: keep the repository private, do not copy the data anywhere else, and delete it after the event. Free trial of the Thryve API: https://www.thryve.health/free-trial
+- **Wi-Fi**: `alan-guest`, password shown in the room.
+- **Help on site**: Romaric and Morgan (Qovery), Daniel and John (Thryve), the Alan organizers. Setup questions beforehand: Discord or rphilogene@qovery.com.
 
-## À faire ce soir
+## To do tonight
 
-- [ ] Se connecter sur https://hackathon2026.qovery.com avec l'e-mail donné à Luma (ou GitHub), puis créer ou rejoindre l'équipe.
-- [ ] Lancer les commandes de setup de l'espace d'équipe (agent de code, CLI Qovery, skill Qovery).
-- [x] Créer un dépôt GitHub pour ce dossier : Qovery déploie depuis là ([nassim-arifette/alan-hackathon](https://github.com/nassim-arifette/alan-hackathon), privé).
+- [ ] Log in at https://hackathon2026.qovery.com with the email you gave Luma (or with GitHub), then create or join the team.
+- [ ] Run the setup commands from the team space (coding agent, Qovery CLI, Qovery skill).
+- [x] Create a GitHub repository for this folder: Qovery deploys from there ([nassim-arifette/alan-hackathon](https://github.com/nassim-arifette/alan-hackathon), private).
 
-## À faire samedi matin
+## To do Saturday morning
 
-- [ ] 9h00 : récupérer l'invitation Qovery par e-mail et la clé IA dans l'espace d'équipe.
-- [ ] Demander le règlement sur le code préparé à l'avance.
-- [ ] Relever les défis annexes annoncés au lancement, surtout ceux de Qovery, AWS et Thryve.
-- [ ] Faire valider le récit et les garde-fous par les médecins d'Alan.
+- [ ] 9:00: get the Qovery invitation by email, and the AI key from the team space.
+- [ ] Ask what the rules say about code prepared in advance.
+- [ ] Note the side challenges announced at the kick-off, especially those from Qovery, AWS and Thryve.
+- [ ] Have Alan's doctors approve the story and the safeguards.
 
-## Critères de l'édition précédente (avril 2026)
+## Criteria from the previous edition (April 2026)
 
-Quatre critères notés sur 10 : potentiel business, impact santé, innovation, pitch.
-Il y avait aussi deux prix spéciaux, « Best Play » et « Best Precision ». Thryve était déjà dans le jury. Les gagnants et leurs points communs sont dans [IDEES.md](IDEES.md).
+Four criteria, each scored out of 10: business potential, health impact, innovation, pitch.
+There were also two special prizes, "Best Play" and "Best Precision". Thryve was already on the jury. The winners and what they had in common are in [IDEES.md](IDEES.md).
 
-## Dans ce dossier
+## In this folder
 
-- [IDEES.md](IDEES.md) : toutes les idées étudiées, avec leur verdict.
-- [PLAN.md](PLAN.md) : le projet retenu, les modules, le planning et le pitch.
-- [docs/FAITS.md](docs/FAITS.md) : les chiffres médicaux vérifiés, avec leurs sources.
-- [docs/THRYVE.md](docs/THRYVE.md) : ce que contient le jeu de données Thryve.
-- [docs/PAPIERS.md](docs/PAPIERS.md) : les méthodes et API pour le pouls et le regard (idée précédente).
+- [.scratch/lucide/spec.md](.scratch/lucide/spec.md): the product spec for Lucide, our dementia-prevention check-up for Alan members aged 45 to 65. It is the source of truth.
+- [.scratch/lucide/issues/](.scratch/lucide/issues/): the tickets, one file per ticket.
+- [docs/FACTS.md](docs/FACTS.md): the verified medical figures, with their sources.
+- [docs/ALAN.md](docs/ALAN.md): what Alan offers its members, from public sources: the only Alan services Lucide may name.
+- [IDEES.md](IDEES.md) (history, kept in French): all the ideas we looked at, with their verdict.
+- [PLAN.md](PLAN.md) (history, kept in French): the chosen project, the modules, the schedule and the pitch.
+- [docs/THRYVE.md](docs/THRYVE.md) (history, kept in French): what the Thryve dataset contains.
+- [docs/PAPIERS.md](docs/PAPIERS.md) (history, kept in French): the methods and APIs for pulse and gaze tracking (previous idea).
 
-## Récupérer les données Thryve
+## Getting the Thryve data
 
 ```
 gh release download thryve-data --repo nassim-arifette/alan-hackathon --dir data
 ```
 
-Puis décompresser le zip dans `data/` et renommer le dossier `hackathon_thryve_wearable_data_1k` en `thryve`. Le dossier `data/` est ignoré par git.
+Then unzip the file into `data/` and rename the folder `hackathon_thryve_wearable_data_1k` to `thryve`. The `data/` folder is ignored by git.
