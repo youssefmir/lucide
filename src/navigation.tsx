@@ -77,8 +77,7 @@ export function nextPage(from: Page): Page {
 /** Where "Back" leads: a test goes to the one before, the first test and the result to the list. */
 export function previousPage(from: Page): Page {
   if (from === 'welcome' || from === 'tests') return 'welcome'
-  if (from === 'prevention') return 'welcome'
-  if (from === 'fall-prevention') return 'prevention'
+  if (from === 'prevention' || from === 'fall-prevention') return 'tests'
   if (from === 'result' || from === TEST_IDS[0]) return 'tests'
   return previousScreen(from)
 }
@@ -114,6 +113,7 @@ export interface Navigation {
   goTo: (id: ScreenId, fragment?: string) => void
   fragment: string
   openTests: () => void
+  openMemoryChecks: () => void
 }
 
 const NavigationContext = createContext<Navigation | null>(null)
@@ -131,6 +131,7 @@ export function NavigationProvider({ children }: { children: ReactNode }) {
     else history.replaceState(null, '', url)
     if (withinPage) {
       setFragment(anchor)
+      window.scrollTo({ top: 0, behavior: 'instant' })
     } else {
       withTransition(() => {
         setPage(to)
@@ -151,9 +152,11 @@ export function NavigationProvider({ children }: { children: ReactNode }) {
     window.addEventListener('popstate', onPop)
     // Links from the single-page version (/#hearing-test) open the matching page.
     const hash = location.hash.slice(1)
-    if (location.pathname === '/' && isTestId(hash)) open(hash, 'replace')
+    if (pageOf(location.pathname) === 'prevention' && !hash) open('tests', 'replace')
+    else if (location.pathname === '/' && hash === 'prevention') open('tests', 'replace')
+    else if (location.pathname === '/' && isTestId(hash)) open(hash, 'replace')
     else if (location.pathname === '/' && hash === 'result') open('result', 'replace')
-    else if (location.pathname === '/' && (hash === 'prevention' || hash === 'fall-prevention')) open(hash, 'replace')
+    else if (location.pathname === '/' && hash === 'fall-prevention') open(hash, 'replace')
     return () => window.removeEventListener('popstate', onPop)
   }, [open])
 
@@ -161,10 +164,11 @@ export function NavigationProvider({ children }: { children: ReactNode }) {
   const next = useCallback((from?: ScreenId) => open(nextPage(from ?? page)), [open, page])
   const back = useCallback((from?: ScreenId) => open(previousPage(from ?? page)), [open, page])
   const openTests = useCallback(() => open('tests'), [open])
+  const openMemoryChecks = useCallback(() => open('tests', 'push', 'memory'), [open])
 
   const value = useMemo(
-    () => ({ page, screen: page === 'tests' ? ('welcome' as const) : page, next, back, goTo, openTests, fragment }),
-    [page, fragment, next, back, goTo, openTests],
+    () => ({ page, screen: page === 'tests' ? ('welcome' as const) : page, next, back, goTo, openTests, openMemoryChecks, fragment }),
+    [page, fragment, next, back, goTo, openTests, openMemoryChecks],
   )
   return <NavigationContext.Provider value={value}>{children}</NavigationContext.Provider>
 }

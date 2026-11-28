@@ -2,7 +2,7 @@
 
 import { useState } from 'react'
 import { useNavigation } from '../../navigation'
-import { Button, Card, Label, NumberedItem, Screen, reveal } from '../../ui'
+import { Button, Label, NumberedItem, Screen, reveal } from '../../ui'
 import { SwapWords } from '../../ui/SwapWords'
 import { MiniLeverCircle } from '../result'
 
@@ -10,17 +10,8 @@ import { MiniLeverCircle } from '../result'
 const CHECKS = ['your hearing.', 'your vision.', 'the rest.'] as const
 
 export default function WelcomeScreen() {
-  const { next, goTo, openTests } = useNavigation()
+  const { openTests } = useNavigation()
   const [paused, setPaused] = useState(false)
-  const concerns = [
-    ['Memory and senses', 'Check hearing and vision.', openTests],
-    ['Steadiness at home', 'Check a room and your mobility.', () => goTo('fall-prevention')],
-    ['Sleep', 'Check symptoms and keep a diary.', () => goTo('prevention', 'sleep')],
-    ['Breathing', 'Prepare a summary of ongoing symptoms.', () => goTo('prevention', 'breathing')],
-    ['Heart and blood pressure', 'Review your home readings.', () => goTo('prevention')],
-    ['Blood sugar', 'Check factors linked to type 2 diabetes.', () => goTo('prevention', 'diabetes')],
-  ] as const
-  const start = <Button onClick={() => next('welcome')}>Start the check-up</Button>
 
   return (
     <>
@@ -33,25 +24,14 @@ export default function WelcomeScreen() {
           </>
         }
         lede="Nearly half of dementia cases are linked to 14 risk factors you can change. Check your hearing and vision, or choose a health concern. Get a next step and see how Alan can help. You can start without a watch."
-        footer={<>{start}
-          <Button variant="secondary" onClick={() => goTo('prevention')}>Explore health checks</Button>
+        footer={<>
+          <Button onClick={openTests}>Explore health checks</Button>
           <Button variant="link" className="motion-reduce:hidden" onClick={() => setPaused((value) => !value)}>
             {paused ? 'Resume headline' : 'Pause headline'}
           </Button>
         </>}
       />
 
-      <section className="space-y-5 pt-12 sm:px-6" aria-labelledby="choose-concern">
-        <h2 id="choose-concern" className="text-2xl font-medium">What would you like to check?</h2>
-        <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-          {concerns.map(([title, description, open]) => (
-            <Card key={title}>
-              <Button variant="link" onClick={open}>{title}</Button>
-              <p className="mt-2 text-sm text-muted">{description}</p>
-            </Card>
-          ))}
-        </div>
-      </section>
       <section className="pt-16 pb-8 sm:pt-24">
         <div {...reveal()} className="mb-12 flex items-center gap-4">
           <Label className="text-ink">How it works</Label>
@@ -73,7 +53,6 @@ export default function WelcomeScreen() {
                 45 % of dementia cases worldwide are linked to these 14 levers.
               </p>
             </div>
-            <div {...reveal(420)}>{start}</div>
           </div>
           <ol>
             <NumberedItem n={1} title="Check what your watch can't">

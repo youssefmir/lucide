@@ -2,10 +2,10 @@
 
 ## Try the product
 
-- Continue as a guest, choose a concern, and complete a check without an account or a watch.
+- Continue as a guest, open Health checks and choose a concern, and complete a check without an account or a watch.
 - In **Steadiness at home**, open the hallway example. Confirm the cable, save the action, open the paired before and after image, and mark the action done. The bathroom example adds a bath mat and slippers. Personal photos and the comparison stay in memory while the page is open. Confirmed actions you save stay on this browser.
 - Import a room photo. [OWL-ViT](https://huggingface.co/Xenova/owlvit-base-patch32) can suggest rugs, cords, boxes, shoes, clothes or towels, bags, low stools and toys. [SlimSAM](https://huggingface.co/Xenova/slimsam-77-uniform/tree/7c8459c48dabad6291b384c97be46c451c25d6c4) outlines the objects from their boxes. The card keeps the name and advice if a mask is unavailable. Use the [CDC checklist](https://www.cdc.gov/steadi/pdf/steadi-brochure-checkforsafety-508.pdf) to verify lighting, stairs, walking space and bathroom supports in person.
-- The supervised Timed Up and Go and five chair rises use the same timer. Both times and any fracture referral appear in the downloadable checklist. Ask the member to take this to their GP or physiotherapist.
+- The supervised Timed Up and Go uses a stopwatch. Five chair rises can use a stopwatch or [MediaPipe Pose Landmarker](https://developers.google.com/edge/mediapipe/solutions/vision/pose_landmarker?tab=Web). The camera records the five standing timestamps locally, with no video saved or sent. A tracking failure cancels the attempt. Both times and any fracture referral appear in the downloadable checklist. Ask the member to take this to their GP or physiotherapist.
 - On **Sleep**, answer the breathing questions and add a morning to the diary. The diary can be downloaded and stays on this browser across visits.
 - On **Breathing**, record recurring symptoms and exposures. The summary can be taken to a GP to discuss spirometry.
 - The deployed Docker image uses an independently generated watch fixture for the two named demo profiles. The hackathon dataset and its summary stay outside the public image. Guest and local accounts do not load synthetic readings as their own.
@@ -36,3 +36,9 @@ Apple Health and Health Connect require native mobile SDK integration. A product
 - [Aaron et al.](https://www.nejm.org/doi/full/10.1056/NEJMoa2401389) studied structured care after asthma or COPD was confirmed by spirometry. [HAS](https://www.has-sante.fr/jcms/p_3118475/fr/detecter-et-diagnostiquer-la-bpco-meme-sans-symptome-apparent) describes the role of spirometry.
 - [Shepstone et al.](https://pubmed.ncbi.nlm.nih.gov/29254858/) reports the SCOOP trial in women aged 70 to 85. Its observed reduction in hip fractures was a secondary outcome.
 - [Stark et al.](https://doi.org/10.1001/jamanetworkopen.2021.22044) studied a home hazard removal programme. A lower fall rate was a secondary outcome of the intervention.
+
+## Apple Health and Google Health
+
+Apple Health ZIP and XML exports can be imported from the watch and sleep checks. The browser worker reads only step and sleep records, covers the last 28 complete days, and keeps one source per measure. The file and summary stay on the page. [Apple export instructions](https://support.apple.com/en-gb/guide/iphone/iph5ede58c3d/ios).
+
+[Google Health](https://developers.google.com/health/setup) uses a separate optional configuration: set `GOOGLE_HEALTH_CLIENT_ID`, `GOOGLE_HEALTH_CLIENT_SECRET`, `GOOGLE_HEALTH_SESSION_SECRET` (32 or more characters) and `GOOGLE_HEALTH_APP_ORIGIN` (exact HTTPS origin). Register `<origin>/api/google-health/callback` as a Google Cloud Web OAuth redirect URI. Enable the Google Health API and test users with activated Google Health profiles. Lucide requests activity and sleep read scopes. The browser holds an encrypted, short-lived token and can disconnect. The data panel reports reconciled daily steps and main sleep from the past 28 complete days. Native Apple Health and Android Health Connect sync need mobile permissions and an app integration.

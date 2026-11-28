@@ -3,7 +3,7 @@
 // mono uppercase labels, hairline rules, pill-shaped controls, no shadows.
 
 import type { AnchorHTMLAttributes, ButtonHTMLAttributes, CSSProperties, ReactNode } from 'react'
-import { SCREEN_IDS, useNavigation, type ScreenId } from '../navigation'
+import { isTestId, SCREEN_IDS, useNavigation, type ScreenId } from '../navigation'
 import type { LeverStatus } from '../levers'
 
 export function cx(...classes: Array<string | false | null | undefined>): string {
@@ -163,8 +163,8 @@ export function Screen({
   footer?: ReactNode
 }) {
   const index = SCREEN_IDS.indexOf(id)
-  const { openTests, goTo } = useNavigation()
-  const prevention = id === 'prevention' || id === 'fall-prevention'
+  const { openTests, openMemoryChecks } = useNavigation()
+  const memoryTest = isTestId(id)
   // The hero waits a little longer, so the page has time to settle on first load.
   const start = index === 0 ? 120 : 60
   const heading = (
@@ -224,8 +224,8 @@ export function Screen({
       </div>
       <div className="fixed inset-x-0 bottom-0 z-20 border-t border-line bg-white/90 backdrop-blur">
         <div className="mx-auto flex max-w-5xl flex-wrap items-center justify-between gap-3 px-4 py-3 sm:px-6">
-          <Button variant="link" onClick={prevention ? () => goTo(id === 'prevention' ? 'welcome' : 'prevention') : openTests}>
-            {id === 'prevention' ? '← Home' : id === 'fall-prevention' ? '← Health checks' : '← All tests'}
+          <Button variant="link" onClick={memoryTest ? openMemoryChecks : openTests}>
+            {memoryTest ? '← Memory and senses' : '← Health checks'}
           </Button>
           {footer && <div className="flex flex-wrap items-center gap-3">{footer}</div>}
         </div>
@@ -241,8 +241,8 @@ const SECTION_LABELS: Record<ScreenId, string> = {
   'hearing-simulator': '03 / Hear your future',
   vision: '04 / Your vision',
   questionnaire: '05 / The rest',
-  result: '06 / Your result',
-  prevention: 'More health checks',
+  result: 'Your summary',
+  prevention: 'Health checks',
   'fall-prevention': 'Fall prevention',
 }
 

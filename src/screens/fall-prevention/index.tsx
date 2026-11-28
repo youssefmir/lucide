@@ -6,6 +6,7 @@ import { AlanLinks, ALAN_MO, ALAN_PHYSIO } from '../../ui/alan'
 import { AddToSummary } from '../../ui/AddToSummary'
 import { downloadText } from '../../ui/download'
 import { EXAMPLES, HAZARD_GUIDANCE, PHOTO_HAZARD_TYPES, PHOTO_LABELS, ROOM_CHECKS, type Hazard, type Room, type ScanRequest, type ScanResponse } from './hazards'
+import type { ChairCameraResult } from './ChairCamera'
 import { MobilityCheck } from './MobilityCheck'
 import { HomeFollowUp } from './HomeFollowUp'
 
@@ -141,6 +142,7 @@ function FallPreventionCheck() {
   const [confirmed, setConfirmed] = useState<Set<HazardType>>(() => new Set())
   const [repeatedFalls, setRepeatedFalls] = useState<boolean>()
   const [fracture, setFracture] = useState<boolean>()
+  const [chairCameraResult, setChairCameraResult] = useState<ChairCameraResult>()
   const [mobilityTimes, setMobilityTimes] = useState<Partial<Record<'walk' | 'chair', number>>>({})
   const filePicker = useRef<HTMLInputElement>(null)
   const stopScan = useRef<() => void>(() => {})
@@ -164,7 +166,10 @@ function FallPreventionCheck() {
   if (repeatedFalls) actions.push(FALL_ADVICE)
   if (fracture) actions.push(BONE_ADVICE)
   if (mobilityTimes.walk !== undefined) actions.push(`Timed Up and Go · ${mobilityTimes.walk.toFixed(1)} seconds`)
-  if (mobilityTimes.chair !== undefined) actions.push(`Five chair rises · ${mobilityTimes.chair.toFixed(1)} seconds`)
+  if (mobilityTimes.chair !== undefined) {
+    actions.push(`Five chair rises · ${mobilityTimes.chair.toFixed(1)} seconds${chairCameraResult ? ' · camera estimate' : ''}`)
+    if (chairCameraResult) actions.push(`Standing times · ${chairCameraResult.splits.map((s) => s.toFixed(1) + ' s').join(', ')}`)
+  }
 
   function toggle(type: HazardType) {
     setConfirmed((previous) => {
@@ -388,7 +393,10 @@ function FallPreventionCheck() {
 
       <HomeFollowUp memberId={memberId} room={example ? room + ' example' : room} selected={confirmed} />
 
-      <MobilityCheck times={mobilityTimes} onResult={(test, seconds) => setMobilityTimes((prev) => ({ ...prev, [test]: seconds }))} />
+      <MobilityCheck times={mobilityTimes} onResult={(test, seconds, camera) => {
+        setMobilityTimes((prev) => ({ ...prev, [test]: seconds }))
+        if (test === 'chair') setChairCameraResult(camera)
+      }} />
 
       <div className="grid gap-4 lg:grid-cols-2">
         <Card>

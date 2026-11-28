@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { Button, Card } from '../../ui'
+import { ChairCamera, type ChairCameraResult } from './ChairCamera'
 
 const SOURCE = 'https://www.cdc.gov/steadi/media/pdfs/STEADI-Assessment-TUG-508.pdf'
 const CHAIR_SOURCE = 'https://pubmed.ncbi.nlm.nih.gov/30312372/'
@@ -7,14 +8,16 @@ type Test = 'walk' | 'chair'
 
 export function MobilityCheck({ times, onResult }: {
   times: Partial<Record<Test, number>>
-  onResult: (test: Test, value: number | undefined) => void
+  onResult: (test: Test, value: number | undefined, camera?: ChairCameraResult) => void
 }) {
   const [test, setTest] = useState<Test>('walk')
   const [helperPresent, setHelperPresent] = useState(false)
+  const [chairMode, setChairMode] = useState<'camera' | 'stopwatch'>('camera')
   const [startedAt, setStartedAt] = useState<number>()
   const [elapsed, setElapsed] = useState(0)
   const running = startedAt !== undefined
   const seconds = times[test]
+  const camera = test === 'chair' && chairMode === 'camera'
 
   useEffect(() => {
     if (startedAt === undefined) return
@@ -49,7 +52,7 @@ export function MobilityCheck({ times, onResult }: {
             <Button variant="secondary" disabled={running} aria-pressed={test === 'walk'} onClick={() => setTest('walk')}>Timed Up and Go</Button>
             <Button variant="secondary" disabled={running} aria-pressed={test === 'chair'} onClick={() => setTest('chair')}>Five chair rises</Button>
           </div>
-          <p>Ask a helper to stay beside you and run the timer. Clear the floor first. If you feel unsteady, skip the test and ask your GP or physiotherapist.</p>
+          <p>Ask a helper to stay beside you during the test. Clear the floor first. If you feel unsteady, skip the test and ask your GP or physiotherapist.</p>
           {test === 'walk' ? <ol className="list-decimal space-y-1 pl-5">
             <li>Sit in a sturdy chair with arms. Mark a line 3 metres away.</li>
             <li>On “Go”, stand up, walk to the line at your usual pace, turn and walk back. Use your usual walking aid.</li>
@@ -57,7 +60,7 @@ export function MobilityCheck({ times, onResult }: {
           </ol> : <ol className="list-decimal space-y-1 pl-5">
             <li>Use a stable chair against the wall. Sit with your feet flat.</li>
             <li>On “Go”, stand up and sit down five times without using your arms, if you can safely do so.</li>
-            <li>The helper stops the timer when you stand fully for the fifth time. Stop if you feel unsteady or need your arms.</li>
+            <li>The timer ends when you stand fully for the fifth time. Stop if you feel unsteady or need your arms.</li>
           </ol>}
           <a className="inline-block text-sm underline underline-offset-4" href={test === 'walk' ? SOURCE : CHAIR_SOURCE}>
             {test === 'walk' ? 'Timed Up and Go instructions' : 'About the chair-rise test'}
@@ -74,7 +77,15 @@ export function MobilityCheck({ times, onResult }: {
             />
             A helper is beside me and the path is clear
           </label>
-          {running ? (
+          {test === 'chair' && (
+            <div className="flex flex-wrap gap-2" role="group" aria-label="How to time the chair rises">
+              <Button variant="secondary" disabled={running} aria-pressed={camera} onClick={() => setChairMode('camera')}>Use camera</Button>
+              <Button variant="secondary" disabled={running} aria-pressed={!camera} onClick={() => setChairMode('stopwatch')}>Use stopwatch</Button>
+            </div>
+          )}
+          {camera ? (
+            <ChairCamera helperPresent={helperPresent} onResult={(result) => onResult('chair', result.seconds, result)} />
+          ) : running ? (
             <>
               <output role="timer" aria-live="off" className="text-3xl tabular-nums">{(elapsed / 1000).toFixed(1)} s</output>
               <div className="flex flex-wrap gap-3">

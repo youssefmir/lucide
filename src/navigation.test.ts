@@ -24,6 +24,8 @@ describe('navigation', () => {
     expect(previousPage('watch')).toBe('tests')
     expect(previousPage('vision')).toBe('hearing-simulator')
     expect(previousPage('result')).toBe('tests')
+    expect(previousPage('prevention')).toBe('tests')
+    expect(previousPage('fall-prevention')).toBe('tests')
     expect(previousPage('tests')).toBe('welcome')
   })
 

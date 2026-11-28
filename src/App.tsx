@@ -5,7 +5,6 @@ import { DebugMenu } from './shell/DebugMenu'
 import { MemberCard } from './shell/MemberCard'
 import { AuthScreen } from './shell/AuthScreen'
 import { SourcesSheet } from './shell/SourcesSheet'
-import { StepTracker } from './shell/StepTracker'
 import { TestsPage } from './shell/TestsPage'
 import { useReveal } from './shell/useReveal'
 import { AuthProvider, useAuth } from './state/AuthContext'
@@ -37,13 +36,29 @@ function useDebugMenu() {
   return { open, tap, close: useCallback(() => setOpen(false), []) }
 }
 
-/** The pages in the landing page's top bar. */
-const NAV: { label: string; page: Page; active: (page: Page) => boolean }[] = [
-  { label: 'Home', page: 'welcome', active: (p) => p === 'welcome' },
-  { label: 'Tests', page: 'tests', active: (p) => p === 'tests' || isTestId(p) },
-  { label: 'Prevention', page: 'prevention', active: (p) => p === 'prevention' || p === 'fall-prevention' },
-  { label: 'Result', page: 'result', active: (p) => p === 'result' },
-]
+function MainNav() {
+  const { page, openTests, goTo } = useNavigation()
+  const checking = page === 'tests' || isTestId(page) || page === 'prevention' || page === 'fall-prevention'
+  const links = [
+    { label: 'Health checks', active: checking, open: openTests },
+    { label: 'Summary', active: page === 'result', open: () => goTo('result') },
+  ]
+  return (
+    <nav aria-label="Main navigation" className="flex min-w-0 flex-1 justify-center gap-1 text-sm sm:gap-2">
+      {links.map(({ label, active, open }) => (
+        <button
+          key={label}
+          type="button"
+          aria-current={active ? 'page' : undefined}
+          onClick={open}
+          className={cx('min-h-10 rounded-full px-2 sm:px-4', active ? 'bg-ink text-white' : 'text-ink hover:bg-panel')}
+        >
+          {label}
+        </button>
+      ))}
+    </nav>
+  )
+}
 
 function PageView({ page }: { page: Page }) {
   if (page === 'tests') return <TestsPage />
@@ -53,9 +68,8 @@ function PageView({ page }: { page: Page }) {
 }
 
 function Shell() {
-  const { page, goTo, openTests } = useNavigation()
+  const { page, goTo } = useNavigation()
   const { user } = useAuth()
-  const prevention = page === 'prevention' || page === 'fall-prevention'
   const debug = useDebugMenu()
   const [sourcesOpen, setSourcesOpen] = useState(false)
   const closeSources = useCallback(() => setSourcesOpen(false), [])
@@ -86,14 +100,7 @@ function Shell() {
         >
           <div className="mx-auto flex h-[72px] max-w-6xl items-center gap-3 px-4 sm:px-6">
             {wordmark}
-            {prevention ? (
-              <nav aria-label="Prevention pages" className="flex flex-1 justify-center gap-3 text-sm">
-                <Button variant="link" aria-current={page === 'prevention' ? 'page' : undefined} onClick={() => goTo('prevention')}>Health checks</Button>
-                <Button variant="link" onClick={() => goTo('result')}>Summary</Button>
-              </nav>
-            ) : (
-              <StepTracker />
-            )}
+            <MainNav />
             <MemberCard />
           </div>
         </header>
@@ -104,25 +111,9 @@ function Shell() {
         >
           <div className="flex items-center justify-between gap-4 [&>*]:pointer-events-auto">
             {wordmark}
-            <nav
-              aria-label="Pages"
-              className="hidden h-11 items-center gap-1 rounded-full border border-line bg-white/80 px-2 text-sm backdrop-blur md:flex"
-            >
-              {NAV.map((item) => (
-                <button
-                  key={item.page}
-                  type="button"
-                  aria-current={item.active(page) ? 'page' : undefined}
-                  onClick={() => (item.page === 'tests' ? openTests() : goTo(item.page as Exclude<Page, 'tests'>))}
-                  className={cx(
-                    'rounded-full px-3.5 py-1.5 tracking-[0.02em] transition-colors',
-                    item.active(page) ? 'bg-panel text-ink' : 'text-muted hover:text-ink',
-                  )}
-                >
-                  {item.label}
-                </button>
-              ))}
-            </nav>
+            <div className="hidden rounded-full border border-line bg-white/85 px-1 shadow-sm backdrop-blur md:block">
+              <MainNav />
+            </div>
             <MemberCard />
           </div>
         </header>

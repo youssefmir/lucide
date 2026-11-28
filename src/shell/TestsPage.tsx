@@ -1,9 +1,10 @@
 // The list of tests, between the landing page and each test page: an app dashboard, one tile per test.
 
+import { PREVENTION_CHECKS } from '../screens/prevention/checks'
 import { useNavigation } from '../navigation'
 import { useAuth } from '../state/AuthContext'
 import { useCheckup } from '../state/CheckupContext'
-import { Chip, Label, StatusDot, cx, reveal } from '../ui'
+import { Button, Chip, Label, StatusDot, cx, reveal } from '../ui'
 import { STEPS, isStepDone, progress } from './steps'
 
 function ArrowDisc({ dark }: { dark?: boolean }) {
@@ -22,8 +23,51 @@ function ArrowDisc({ dark }: { dark?: boolean }) {
   )
 }
 
+function HealthCheckCard({ title, description, onOpen }: { title: string; description: string; onOpen: () => void }) {
+  return (
+    <li {...reveal()}>
+      <button
+        type="button"
+        onClick={onOpen}
+        className="group flex min-h-48 w-full flex-col items-start rounded-[24px] border border-line bg-white p-6 text-left hover:border-ink focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ink"
+      >
+        <span className="text-2xl font-medium tracking-[-0.03em]">{title}</span>
+        <span className="mt-2 text-base leading-relaxed text-muted">{description}</span>
+        <span className="mt-auto self-end pt-3"><ArrowDisc /></span>
+      </button>
+    </li>
+  )
+}
+
 export function TestsPage() {
-  const { goTo } = useNavigation()
+  const { fragment, goTo, openMemoryChecks } = useNavigation()
+  if (fragment === 'memory') return <MemoryChecks />
+
+  return (
+    <section className="mx-auto w-full max-w-6xl pt-6 pb-16 sm:pt-10">
+      <h1 className="text-[32px] leading-[1.08] font-medium tracking-[-0.04em] sm:text-[44px]">Health checks</h1>
+      <p className="mt-4 max-w-xl text-base text-muted">Choose what matters to you today. Each check helps you decide what to do next.</p>
+      <ul className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        <HealthCheckCard
+          title="Memory and senses"
+          description="Check hearing, vision and other factors linked to dementia."
+          onOpen={openMemoryChecks}
+        />
+        <HealthCheckCard
+          title="Falls and mobility"
+          description="Check your home for obstacles and try a movement test."
+          onOpen={() => goTo('fall-prevention')}
+        />
+        {PREVENTION_CHECKS.map(({ id, title, description }) => (
+          <HealthCheckCard key={id} title={title} description={description} onOpen={() => goTo('prevention', id)} />
+        ))}
+      </ul>
+    </section>
+  )
+}
+
+function MemoryChecks() {
+  const { goTo, openTests } = useNavigation()
   const { results, statuses } = useCheckup()
   const { user } = useAuth()
   const hasDemoWatch = !!user?.demo
@@ -33,17 +77,14 @@ export function TestsPage() {
     <section className="mx-auto w-full max-w-6xl pt-6 pb-16 sm:pt-10">
       <div className="flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
         <div>
-          <Label className="text-ink">Your check-up</Label>
+          <Button variant="link" onClick={openTests}>← Health checks</Button>
           <h1 className="mt-4 text-[32px] leading-[1.08] font-medium tracking-[-0.04em] text-balance sm:text-[44px]">
             <span {...reveal(60)} className="block text-quiet">
-              Five short tests.
-            </span>
-            <span {...reveal(180)} className="block">
-              Take them in any order.
+              Memory and senses
             </span>
           </h1>
           <p {...reveal(300)} className="mt-4 max-w-xl text-base leading-relaxed font-light text-muted">
-            Each test fills in some of your 14 levers. Your result then shows which doctor to see and what Alan covers.
+            Choose any check. Your results help you understand the factors linked to dementia and decide what to do next.
           </p>
         </div>
         <div {...reveal(300)} className="w-full max-w-xs">
@@ -100,7 +141,7 @@ export function TestsPage() {
             onClick={() => goTo('result')}
             className="group flex h-full w-full flex-col rounded-[24px] bg-ink p-6 text-left text-white"
           >
-            <Label className="text-white/60">Your result</Label>
+            <Label className="text-white/60">Your summary</Label>
             <span className="mt-8 text-2xl font-medium tracking-[-0.03em]">See your 14 levers</span>
             <span className="mt-2 text-[15px] leading-relaxed font-light text-white/70">
               The 3 things to do first, and what Alan covers. The levers you skip stay grey.
