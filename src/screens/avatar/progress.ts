@@ -1,31 +1,41 @@
-// The game layer: experience points and a monthly check-in streak.
+// The game layer: experience points and levels, a daily quest streak, a monthly check-in streak and
+// achievements. Classic mechanics, bent to Alan's Play rules: reward showing up, never the number,
+// no pushing someone run down, no shaming.
 //
-// Rule of the Play challenge, and ours: reward showing up, never the number. A check gives the same
-// points whether its result is fine or asks for a step. A month with at least one check keeps the
-// streak; missing a month restarts it, with no penalty and no message that shames.
+// - A check gives the same points whether its result is fine or asks for a step.
+// - A rest quest done on a tired day keeps the daily streak, like any other quest.
+// - A missed month restarts the monthly streak, with no penalty and no message that blames.
+// - Joining gives a welcome bonus, so the first level bar never starts empty.
 
 import type { ZoneId, ZoneState } from './zones'
 
+export const XP_WELCOME = 50
 export const XP_FIRST_CHECK = 100
 export const XP_MONTHLY_CHECKIN = 50
-export const XP_PER_LEVEL = 300
 export const XP_QUEST = 20
+export const XP_PER_LEVEL = 300
+
+export const LEVEL_TITLES = ['Starter', 'Explorer', 'Regular', 'Keeper', 'Guardian', 'Champion'] as const
 
 export interface GameLog {
+  /** The day the member first opened the game (YYYY-MM-DD): the welcome bonus. */
+  joined?: string
   /** The day each zone was first done (YYYY-MM-DD). */
   firstDone: Partial<Record<ZoneId, string>>
   /** The months with at least one check (YYYY-MM), in order. */
   checkins: string[]
   /** The days the member said they did the day's quest (YYYY-MM-DD). On trust: nothing is tracked. */
   quests: string[]
+  /** Among them, the days the quest was a rest quest. */
+  restQuests: string[]
 }
 
-export const emptyLog = (): GameLog => ({ firstDone: {}, checkins: [], quests: [] })
+export const emptyLog = (): GameLog => ({ firstDone: {}, checkins: [], quests: [], restQuests: [] })
 
-/** Records the zones done for the first time today, and today's month as a check-in. Pure. */
+/** Records the welcome, the zones done for the first time today, and this month's check-in. Pure. */
 export function recordProgress(log: GameLog, states: Record<ZoneId, ZoneState>, today: string): GameLog {
   const firstDone = { ...log.firstDone }
-  let changed = false
+  let changed = !log.joined
   for (const [zone, state] of Object.entries(states) as [ZoneId, ZoneState][]) {
     if (state !== 'todo' && !firstDone[zone]) {
       firstDone[zone] = today
@@ -36,16 +46,22 @@ export function recordProgress(log: GameLog, states: Record<ZoneId, ZoneState>, 
   const month = today.slice(0, 7)
   const checkins = anyDone && !log.checkins.includes(month) ? [...log.checkins, month].sort() : log.checkins
   if (!changed && checkins === log.checkins) return log
-  return { ...log, firstDone, checkins }
+  return { ...log, joined: log.joined ?? today, firstDone, checkins }
 }
 
-/** The day's quest, done: once a day. */
-export function recordQuest(log: GameLog, today: string): GameLog {
-  return log.quests.includes(today) ? log : { ...log, quests: [...log.quests, today] }
+/** The day's quest, done: once a day. A rest quest is recorded as such. */
+export function recordQuest(log: GameLog, today: string, kind?: string): GameLog {
+  if (log.quests.includes(today)) return log
+  return {
+    ...log,
+    quests: [...log.quests, today].sort(),
+    restQuests: kind === 'rest' ? [...log.restQuests, today].sort() : log.restQuests,
+  }
 }
 
 export function totalXp(log: GameLog): number {
   return (
+    (log.joined ? XP_WELCOME : 0) +
     Object.keys(log.firstDone).length * XP_FIRST_CHECK +
     log.checkins.length * XP_MONTHLY_CHECKIN +
     log.quests.length * XP_QUEST
@@ -55,7 +71,29 @@ export function totalXp(log: GameLog): number {
 export function level(xp: number) {
   const n = Math.floor(xp / XP_PER_LEVEL) + 1
   const into = xp % XP_PER_LEVEL
-  return { level: n, into, toNext: XP_PER_LEVEL - into, share: into / XP_PER_LEVEL }
+  return {
+    level: n,
+    title: LEVEL_TITLES[Math.min(n, LEVEL_TITLES.length) - 1],
+    into,
+    toNext: XP_PER_LEVEL - into,
+    share: into / XP_PER_LEVEL,
+  }
+}
+
+function shiftDay(day: string, days: number): string {
+  return new Date(Date.parse(`${day}T12:00:00Z`) + days * 86_400_000).toISOString().slice(0, 10)
+}
+
+/** Days in a row with the day's quest done, ending today or yesterday (today may not be done yet). */
+export function questStreak(log: GameLog, today: string): number {
+  const done = new Set(log.quests)
+  let day = done.has(today) ? today : shiftDay(today, -1)
+  let count = 0
+  while (done.has(day)) {
+    count++
+    day = shiftDay(day, -1)
+  }
+  return count
 }
 
 function previousMonth(month: string): string {
@@ -82,6 +120,28 @@ export function nextCheckin(today: string): string {
   return m === 12 ? `${y + 1}-01-01` : `${y}-${String(m + 1).padStart(2, '0')}-01`
 }
 
+export interface Achievement {
+  id: string
+  title: string
+  /** How to earn it, shown before and after. */
+  how: string
+  unlocked: boolean
+}
+
+export function achievements(log: GameLog, states: Record<ZoneId, ZoneState>, today: string): Achievement[] {
+  const lit = Object.values(states).filter((s) => s !== 'todo').length
+  const has = (zone: ZoneId) => states[zone] !== 'todo'
+  return [
+    { id: 'first', title: 'First step', how: 'Do your first check', unlocked: lit >= 1 },
+    { id: 'senses', title: 'Sharp senses', how: 'Check your hearing and your vision', unlocked: has('hearing') && has('vision') },
+    { id: 'half', title: 'Halfway', how: 'Light up 4 organs', unlocked: lit >= 4 },
+    { id: 'whole', title: 'Whole body', how: 'Light up all 8 organs', unlocked: lit >= 8 },
+    { id: 'roll', title: 'On a roll', how: 'Do the quest 3 days in a row', unlocked: questStreak(log, today) >= 3 },
+    { id: 'rest', title: 'Rest counts', how: 'Take a rest day after a short night', unlocked: log.restQuests.length >= 1 },
+    { id: 'regular', title: 'Regular', how: 'Check in 2 months in a row', unlocked: streak(log, today) >= 2 },
+  ]
+}
+
 // Storage, per member, in this browser.
 
 const KEY = 'lucide.game.v1'
@@ -95,15 +155,20 @@ function browserStorage(): Storage | undefined {
   }
 }
 
+const days = (value: unknown) => (Array.isArray(value) ? value.filter((d) => /^\d{4}-\d{2}-\d{2}$/.test(d)) : [])
+
 export function loadLog(memberId: string, storage: Storage | undefined = browserStorage()): GameLog {
   try {
     const all = JSON.parse(storage?.getItem(KEY) ?? '{}') as Record<string, Partial<GameLog>>
     const saved = all[memberId]
     if (!saved) return emptyLog()
-    const firstDone = typeof saved.firstDone === 'object' && saved.firstDone ? saved.firstDone : {}
-    const checkins = Array.isArray(saved.checkins) ? saved.checkins.filter((m) => /^\d{4}-\d{2}$/.test(m)) : []
-    const quests = Array.isArray(saved.quests) ? saved.quests.filter((d) => /^\d{4}-\d{2}-\d{2}$/.test(d)) : []
-    return { firstDone, checkins, quests }
+    return {
+      ...(typeof saved.joined === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(saved.joined) && { joined: saved.joined }),
+      firstDone: typeof saved.firstDone === 'object' && saved.firstDone ? saved.firstDone : {},
+      checkins: Array.isArray(saved.checkins) ? saved.checkins.filter((m) => /^\d{4}-\d{2}$/.test(m)) : [],
+      quests: days(saved.quests),
+      restQuests: days(saved.restQuests),
+    }
   } catch {
     return emptyLog()
   }

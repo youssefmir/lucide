@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { initialStatuses } from '../../levers'
-import { emptyLog, level, nextCheckin, recordProgress, recordQuest, streak, totalXp, XP_FIRST_CHECK, XP_MONTHLY_CHECKIN, XP_QUEST } from './progress'
+import { achievements, emptyLog, level, nextCheckin, questStreak, recordProgress, recordQuest, streak, totalXp, XP_FIRST_CHECK, XP_MONTHLY_CHECKIN, XP_QUEST, XP_WELCOME } from './progress'
 import { dailyQuest, formatSleep, weeklySteps, type DayValue } from './quest'
 import { zoneState, zoneStates, ZONES } from './zones'
 
@@ -29,7 +29,7 @@ describe('progress', () => {
 
   it('gives the same points for a fine result and a result with a step to take', () => {
     const log = recordProgress(emptyLog(), states, '2026-11-28')
-    expect(totalXp(log)).toBe(2 * XP_FIRST_CHECK + XP_MONTHLY_CHECKIN)
+    expect(totalXp(log)).toBe(XP_WELCOME + 2 * XP_FIRST_CHECK + XP_MONTHLY_CHECKIN)
     expect(log.firstDone).toEqual({ hearing: '2026-11-28', vision: '2026-11-28' })
   })
 
@@ -40,11 +40,11 @@ describe('progress', () => {
   })
 
   it('keeps a streak of months in a row, and restarts it without penalty', () => {
-    const log = { firstDone: {}, checkins: ['2026-08', '2026-10', '2026-11'], quests: [] }
+    const log = { ...emptyLog(), checkins: ['2026-08', '2026-10', '2026-11'] }
     expect(streak(log, '2026-11-28')).toBe(2)
     expect(streak(log, '2026-12-05')).toBe(2)
     expect(streak(log, '2027-02-01')).toBe(0)
-    expect(streak({ firstDone: {}, checkins: ['2026-12', '2027-01'], quests: [] }, '2027-01-03')).toBe(2)
+    expect(streak({ ...emptyLog(), checkins: ['2026-12', '2027-01'] }, '2027-01-03')).toBe(2)
   })
 
   it('counts the day\'s quest once a day', () => {
@@ -53,9 +53,34 @@ describe('progress', () => {
     expect(totalXp(recordQuest(once, '2026-11-29'))).toBe(2 * XP_QUEST)
   })
 
+  it('gives a welcome bonus once, so the first bar never starts empty', () => {
+    const joined = recordProgress(emptyLog(), zoneStates(base), '2026-11-28')
+    expect(joined.joined).toBe('2026-11-28')
+    expect(totalXp(joined)).toBe(XP_WELCOME)
+    expect(recordProgress(joined, zoneStates(base), '2026-11-29')).toBe(joined)
+  })
+
+  it('keeps a daily quest streak, and a rest day keeps it too', () => {
+    let log = recordQuest(emptyLog(), '2026-11-26')
+    log = recordQuest(log, '2026-11-27', 'rest')
+    log = recordQuest(log, '2026-11-28')
+    expect(questStreak(log, '2026-11-28')).toBe(3)
+    expect(questStreak(log, '2026-11-29')).toBe(3)
+    expect(questStreak(log, '2026-11-30')).toBe(0)
+    expect(log.restQuests).toEqual(['2026-11-27'])
+  })
+
+  it('unlocks achievements for showing up, including a rest day', () => {
+    let log = recordProgress(emptyLog(), states, '2026-11-28')
+    log = recordQuest(log, '2026-11-28', 'rest')
+    const unlocked = achievements(log, states, '2026-11-28').filter((a) => a.unlocked).map((a) => a.id)
+    expect(unlocked).toEqual(['first', 'senses', 'rest'])
+  })
+
   it('computes levels and the next check-in', () => {
-    expect(level(0)).toMatchObject({ level: 1, into: 0 })
-    expect(level(350)).toMatchObject({ level: 2, into: 50, toNext: 250 })
+    expect(level(0)).toMatchObject({ level: 1, title: 'Starter', into: 0 })
+    expect(level(350)).toMatchObject({ level: 2, title: 'Explorer', into: 50, toNext: 250 })
+    expect(level(99_999).title).toBe('Champion')
     expect(nextCheckin('2026-12-15')).toBe('2027-01-01')
   })
 })
