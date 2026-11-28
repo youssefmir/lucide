@@ -147,14 +147,11 @@ export function Screen({
       <section
         id={id}
         className={cx(
-          '-mx-3 overflow-hidden rounded-[24px] bg-page px-6 pt-32 sm:-mx-4 sm:px-14 sm:pt-56',
-          HERO_IMAGE ? 'hero-photo pb-0 md:pb-20' : 'pb-14 sm:pb-20',
+          'relative -mx-3 overflow-hidden rounded-[24px] bg-page px-6 pt-32 sm:-mx-4 sm:px-14 sm:pt-56 md:pt-36',
+          HERO_IMAGE ? 'pb-0 md:min-h-[780px] md:pb-20' : 'pb-14 sm:pb-20',
         )}
-        // On a wide screen the photo fills the hero, as on rio.vignemale.com, and fades into the
-        // grey page behind the text (see .hero-photo in index.css). On a phone it sits under the text.
-        style={HERO_IMAGE ? ({ '--hero-image': `url(${HERO_IMAGE})` } as CSSProperties) : undefined}
       >
-        <div className="flex max-w-3xl flex-col gap-8">
+        <div className="relative z-10 flex max-w-3xl flex-col gap-8 md:max-w-[min(48rem,58%)]">
           <h1 className={cx(titleClass, 'text-5xl leading-[1.02] sm:text-[70px]')}>{heading}</h1>
           {lede && (
             <p {...reveal(start + 260)} className={ledeClass}>
@@ -169,11 +166,20 @@ export function Screen({
           )}
         </div>
         {HERO_IMAGE && (
-          <img
-            src={HERO_IMAGE}
-            alt=""
-            className="-mx-6 mt-10 aspect-[4/3] w-[calc(100%+3rem)] max-w-none object-cover object-[75%_center] sm:-mx-14 sm:w-[calc(100%+7rem)] md:hidden"
-          />
+          <>
+            {/* A light veil on the left of a wide hero, so the lede stays readable where the hill rises. */}
+            <div className="hero-veil pointer-events-none absolute inset-0 z-[1] hidden md:block" />
+            {/*
+              The photo is the background of the hero, as on rio.vignemale.com: on a wide screen it covers
+              the whole panel and the text sits on its sky. On a phone the sky can't hold all the text, so
+              the photo comes under it, bleeding to the edges and fading into the grey (.hero-bg, index.css).
+            */}
+            <img
+              src={HERO_IMAGE}
+              alt=""
+              className="hero-bg pointer-events-none relative -mx-6 mt-4 block h-80 w-[calc(100%+3rem)] max-w-none object-cover object-[80%_90%] select-none sm:-mx-14 sm:h-96 sm:w-[calc(100%+7rem)] md:absolute md:inset-0 md:z-0 md:m-0 md:h-full md:w-full md:object-[50%_100%]"
+            />
+          </>
         )}
       </section>
     )

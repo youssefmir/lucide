@@ -37,12 +37,34 @@ body {
   font-family: var(--font-sans);
 }
 
-/* The hero photo on wide screens: it fills the panel and fades into the grey behind the text. */
+/*
+ * The hero photo, behind the text as on rio.vignemale.com. On a phone it fills the lower half of the
+ * panel and fades into the grey above; from 48rem it covers the whole panel, with no fade.
+ */
+.hero-bg {
+  mask-image: linear-gradient(to bottom, transparent, #000 38%);
+}
+
 @media (min-width: 48rem) {
-  .hero-photo {
-    background-image: linear-gradient(to right, var(--color-page) 20%, transparent 55%), var(--hero-image);
-    background-size: cover;
-    background-position: 70% bottom;
+  .hero-bg {
+    mask-image: none;
+  }
+}
+
+.hero-veil {
+  background: linear-gradient(90deg, rgb(237 237 237 / 0.55), rgb(237 237 237 / 0) 48%);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .hero-bg {
+    animation: hero-in 1.6s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+  }
+}
+
+@keyframes hero-in {
+  from {
+    opacity: 0;
+    transform: scale(1.04);
   }
 }
 
