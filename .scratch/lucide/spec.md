@@ -57,7 +57,7 @@ Sleep is not one of the 14 levers. It appears on the watch screen as a side sign
 | 0 | Welcome | the hook, the circle with 14 grey levers, the member card ("Connected to your watch via Thryve"), "Start your check-up" | |
 | 1 | Your watch | steps per week over 2025 with the two thresholds of the dementia study, sleep per week as a side signal | `inactivity` |
 | 2 | Your hearing | digits in noise with headphones, about 2 minutes | `hearing` |
-| 3 | Hear your future | the restaurant clip (or the live mic) as the member would hear it at 70, then "With hearing aids" | |
+| 3 | Hear your future | a one-minute beep test gives the ears' age (ISO 7029 medians), compared with people the member's age today and at 70; then the restaurant clip (or the live mic) as the member's own ears would hear it at 70, then "With hearing aids" | |
 | 4 | Your vision | card calibration, tumbling E at 1 m, then the room through a cataract and "After surgery" | `vision` |
 | 5 | The rest | one-tap cards for the other levers, plus the air where you live | the 10 others |
 | 6 | Your result | the coloured circle and the 3 priority actions, written by Claude | |
@@ -121,6 +121,8 @@ Coded facts per lever, taken from `docs/ALAN.md` and `docs/FACTS.md`. Claude wri
 
 Safe wordings: "Alan contracts include the 100 % Santé baskets" (not "contrats responsables"). No figure about Alan Clinic: Alan's own pages disagree.
 
+Every button opens a real Alan page in a new tab (`src/ui/alan.tsx`, checked in `docs/ALAN.md`). Alan Map uses `alan.com/map`, an app link that opens the map in the Alan app on a phone.
+
 ## Claude on Bedrock
 
 - `POST /api/pathway` receives the member (age band, sex), the lever statuses and the 3 priority actions. The server adds the coded pathway facts and calls Claude Sonnet on Amazon Bedrock with a structured output: `{ headline, actions: [{ leverId, title, why, steps, alanCovers, cta }] }`.
@@ -130,10 +132,10 @@ Safe wordings: "Alan contracts include the 100 % Santé baskets" (not "contrats 
 
 ## Tech
 
-- **Frontend**: React 19, TypeScript, Vite, Tailwind 4, Vitest, npm, Node 24 (Pulsar's stack). One scrolling page, one section per screen, responsive (phone and desktop). Art direction: the style of rio.vignemale.com: white page, a grey rounded hero panel, Inter with tight-tracked weight-500 titles in two tones (a grey line, then a black one), light body text, mono uppercase section labels followed by a hairline, pill-shaped nav and controls, a black button with a white arrow square, no shadows or gradients. Shared pieces in `src/ui/`. Charts in hand-written SVG.
+- **Frontend**: React 19, TypeScript, Vite, Tailwind 4, Vitest, npm, Node 24 (Pulsar's stack). One page per screen (History API: `/`, `/tests`, `/tests/<id>`, `/prevention/falls`, `/result`), responsive (phone and desktop). Art direction: the style of rio.vignemale.com: white page, a grey rounded hero panel, Inter with tight-tracked weight-500 titles in two tones (a grey line, then a black one), light body text, mono uppercase section labels followed by a hairline, pill-shaped nav and controls, a black button with a white arrow square, no shadows or gradients. Shared pieces in `src/ui/`. Charts in hand-written SVG.
 - **Server**: Node 24 with Hono. It serves the built app and `/api/*`, and `/healthz` for Qovery. The port comes from `PORT` (default 8080).
-- **Watch data**: `scripts/build-watch-summary.ts` turns the local Thryve files (`data/thryve/`, from the release `thryve-data`) into `server/data/watch-summary.json`, which is committed. It holds weekly means, not the raw files. The code keeps Thryve's data type IDs (1000 Steps, 2000 SleepDuration, 3030 VO2max) so that the live Thryve API can replace the file.
-- **Deployment**: a Dockerfile at the root, deployed by Qovery from the private GitHub repository.
+- **Watch data**: `scripts/build-watch-summary.ts` turns the local Thryve files (`data/thryve/`, from the release `thryve-data`) into `server/data/watch-summary.json`. The repository is public, so neither the Thryve files nor this summary are ever committed (both are git-ignored, and they were removed from the history on 28 November). The Docker image writes two made-up demo members instead (`scripts/watch/build-deploy-demo.ts`). It holds weekly means, not the raw files. The code keeps Thryve's data type IDs (1000 Steps, 2000 SleepDuration, 3030 VO2max) so that the live Thryve API can replace the file.
+- **Deployment**: a Dockerfile at the root, deployed by Qovery from the public GitHub repository.
 - **Shared code** (final after issue 01, then read-only for the other issues):
   - `src/levers.ts`: the 14 levers, the `LeverStatus` type, `priorityActions()`;
   - the check-up state: a React context with the member, the statuses and the raw results, saved in `localStorage`.
@@ -148,6 +150,21 @@ Safe wordings: "Alan contracts include the 100 % Santé baskets" (not "contrats 
 | sparkline | `src/ui/index.tsx:232-297` | reuse (needs `motion`) |
 
   Not reused: the hearing audio (browser speech synthesis, not mixable), the iris distance measurement (fragile), the results storage (tied to Pulsar's missions).
+
+## You and people your age
+
+After a measure, a dumbbell chart (`src/ui/AgeComparison.tsx`) puts the member's result next to the typical result for their age group and for 70 to 79. The member's own result is never projected, except the ears, which age along the ISO 7029 curves. Norms and sources in `docs/FACTS.md`, sections 7 and 16:
+
+| Measure | Source | Shown |
+|---|---|---|
+| Ears' age (beep test) | ISO 7029 (2000 edition) | yes |
+| Steps a day | UK Biobank wrist medians | yes |
+| Five chair rises | Warden 2022, by sex | yes |
+| Distance acuity | Peñaloza 2025, healthy eyes, read on our chart's 10/10 ceiling | yes |
+| Timed Up and Go | no single source for 50–59 and 70 | no |
+| Sleep | the wearable source stops at 67 | no |
+
+The age is the one typed before the beep test, else the middle of the member's age band. A guest with no age sees no comparison.
 
 ## The prevention avatar
 
