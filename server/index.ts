@@ -9,7 +9,7 @@ import { createApp } from './app.ts'
 // Qovery's variables are used as they are.
 if (existsSync('.env')) {
   const local = parseEnv(readFileSync('.env', 'utf8'))
-  for (const key of ['ANTHROPIC_BASE_URL', 'ANTHROPIC_API_KEY', 'CLAUDE_MODEL']) {
+  for (const key of ['ANTHROPIC_BASE_URL', 'ANTHROPIC_API_KEY', 'CLAUDE_MODEL', 'HACKATHON_AI_BASE_URL', 'HACKATHON_AI_KEY']) {
     if (local[key]) process.env[key] = local[key]
   }
 }
