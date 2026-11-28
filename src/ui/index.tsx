@@ -153,6 +153,7 @@ export function Screen({
   lede,
   children,
   footer,
+  visual,
 }: {
   id: ScreenId
   /** The grey first line of the title. */
@@ -161,6 +162,8 @@ export function Screen({
   lede?: ReactNode
   children?: ReactNode
   footer?: ReactNode
+  /** The hero only: shown on the right instead of the photo. */
+  visual?: ReactNode
 }) {
   const index = SCREEN_IDS.indexOf(id)
   const { openTests, openMemoryChecks } = useNavigation()
@@ -197,11 +200,19 @@ export function Screen({
             </footer>
           )}
         </div>
-        <div aria-hidden className="hero-veil pointer-events-none absolute inset-0 z-[1] hidden md:block" />
-        <HeroPicture
-          className="hero-bg pointer-events-none relative -mx-6 mt-2 block h-72 select-none sm:-mx-14 sm:h-96 md:absolute md:inset-0 md:z-0 md:m-0 md:h-full"
-          imageClassName="block h-full w-full object-cover object-[50%_65%] md:object-[50%_100%]"
-        />
+        {visual ? (
+          <div className="relative -mx-6 mt-6 sm:-mx-14 md:absolute md:top-24 md:bottom-4 md:right-4 md:z-[5] md:m-0 md:w-[44%]">
+            {visual}
+          </div>
+        ) : (
+          <>
+            <div aria-hidden className="hero-veil pointer-events-none absolute inset-0 z-[1] hidden md:block" />
+            <HeroPicture
+              className="hero-bg pointer-events-none relative -mx-6 mt-2 block h-72 select-none sm:-mx-14 sm:h-96 md:absolute md:inset-0 md:z-0 md:m-0 md:h-full"
+              imageClassName="block h-full w-full object-cover object-[50%_65%] md:object-[50%_100%]"
+            />
+          </>
+        )}
       </section>
     )
   }
