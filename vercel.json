@@ -1,0 +1,14 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "framework": "vite",
+  "functions": {
+    "api/lucide.ts": {
+      "includeFiles": "server/data/demo-summary.json"
+    }
+  },
+  "routes": [
+    { "handle": "filesystem" },
+    { "src": "/(?:api(?:/.*)?|healthz)", "dest": "/api/lucide" },
+    { "src": "/.*", "dest": "/index.html" }
+  ]
+}

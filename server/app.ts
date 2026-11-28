@@ -12,7 +12,7 @@ import { createAvatarMessageRoutes } from './routes/avatarMessage.ts'
 import { createThryveRoutes } from './routes/thryve.ts'
 import { createThryveProfileRoutes } from './routes/thryveProfiles.ts'
 
-export function createApp({ staticRoot = './dist' }: { staticRoot?: string } = {}) {
+export function createApp({ staticRoot = './dist' }: { staticRoot?: string | null } = {}) {
   const app = new Hono()
 
   app.get('/healthz', (c) => c.json({ ok: true }))
@@ -26,9 +26,11 @@ export function createApp({ staticRoot = './dist' }: { staticRoot?: string } = {
   app.route('/api/avatar-message', createAvatarMessageRoutes())
   app.all('/api/*', (c) => c.json({ error: 'Not found' }, 404))
 
-  // The built app, then index.html for any other path (single-page app).
-  app.use('/*', serveStatic({ root: staticRoot }))
-  app.get('*', serveStatic({ root: staticRoot, path: 'index.html' }))
+  if (staticRoot !== null) {
+    // The built app, then index.html for any other path (single-page app).
+    app.use('/*', serveStatic({ root: staticRoot }))
+    app.get('*', serveStatic({ root: staticRoot, path: 'index.html' }))
+  }
 
   return app
 }
