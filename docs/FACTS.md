@@ -593,3 +593,15 @@ Arms folded, the timer stops at the fifth full stand, as in Lucide. Limits: the 
 ### 16c. Timed Up and Go (no comparison shown)
 
 No single source covers both 50–59 and 70 with the same protocol. Kear 2017 (doi:10.1177/2150131916659282) gives 9.90 s at 50–59 in one clinic, slower than the 60-year-olds of the Tromsø Study (Svinøy 2021, doi:10.2147/CIA.S294512). Joining them would mislead, so Lucide shows the time without a comparison.
+
+## 17. Falls and head injury (Confirmed from search excerpts)
+
+- CDC, "Older Adult Fall Prevention: At a glance" (cdc.gov/falls/data-research/facts-stats): "Falls are the most common cause of traumatic brain injuries (TBI)." CDC's page on injuries as we age adds that falls and motor vehicle crashes cause most TBI-related hospitalizations and deaths among older adults.
+  https://www.cdc.gov/falls/data-research/facts-stats/index.html
+  https://www.cdc.gov/still-going-strong/about/common-injuries-as-we-age.html
+- I read these sentences in search result excerpts on 28 November 2026; cdc.gov could not be opened from this environment. Check the pages before quoting them on a slide.
+- The 2024 Lancet Commission lists traumatic brain injury among the 14 factors (2.9 %, section 1). Its recommendation is about helmets and head protection in contact sports and on bikes; the search did not surface any mention of falls in the report.
+
+> **Say**: "Falls are the most common cause of head injuries (CDC), and head injury is one of the 14 dementia risk factors (Lancet 2024)."
+>
+> **Avoid**: "Preventing falls prevents dementia", or saying the Lancet Commission recommends fall prevention.

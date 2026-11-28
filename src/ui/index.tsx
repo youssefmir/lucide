@@ -225,7 +225,7 @@ export function Screen({
       <div className="fixed inset-x-0 bottom-0 z-20 border-t border-line bg-white/90 backdrop-blur">
         <div className="mx-auto flex max-w-5xl flex-wrap items-center justify-between gap-3 px-4 py-3 sm:px-6">
           <Button variant="link" onClick={memoryTest ? openMemoryChecks : openTests}>
-            {memoryTest ? '← Memory and senses' : '← Health checks'}
+            {memoryTest ? '← Memory and senses' : '← Prevention'}
           </Button>
           {footer && <div className="flex flex-wrap items-center gap-3">{footer}</div>}
         </div>
@@ -242,7 +242,7 @@ const SECTION_LABELS: Record<ScreenId, string> = {
   vision: '04 / Your vision',
   questionnaire: '05 / The rest',
   result: 'Your summary',
-  prevention: 'Health checks',
+  prevention: 'Prevention',
   'fall-prevention': 'Fall prevention',
 }
 

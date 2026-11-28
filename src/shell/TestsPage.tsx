@@ -66,18 +66,18 @@ export function TestsPage() {
 
   return (
     <section className="mx-auto w-full max-w-6xl pt-6 pb-16 sm:pt-10">
-      <h1 className="text-[32px] leading-[1.08] font-medium tracking-[-0.04em] sm:text-[44px]">Health checks</h1>
-      <p className="mt-4 max-w-xl text-base text-muted">Choose what matters to you today. Each check helps you decide what to do next.</p>
+      <h1 className="text-[32px] leading-[1.08] font-medium tracking-[-0.04em] sm:text-[44px]">What you can change</h1>
+      <p className="mt-4 max-w-xl text-base text-muted">Each check looks at one thing you can act on and ends with one next step.</p>
       <ul className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
         <HealthCheckCard
           title="Memory and senses"
-          description="Check hearing, vision and other factors linked to dementia."
+          description="Keep hearing and seeing well, and act on the factors linked to dementia."
           artwork="/images/health-checks/memory.webp"
           onOpen={openMemoryChecks}
         />
         <HealthCheckCard
           title="Falls and mobility"
-          description="Check your home for obstacles and try a movement test."
+          description="Clear the path before you trip, and keep your legs strong."
           artwork="/images/health-checks/mobility.webp"
           onOpen={() => goTo('fall-prevention')}
         />
@@ -100,14 +100,14 @@ function MemoryChecks() {
     <section className="mx-auto w-full max-w-6xl pt-6 pb-16 sm:pt-10">
       <div className="flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
         <div>
-          <Button variant="link" onClick={openTests}>← Health checks</Button>
+          <Button variant="link" onClick={openTests}>← Prevention</Button>
           <h1 className="mt-4 text-[32px] leading-[1.08] font-medium tracking-[-0.04em] text-balance sm:text-[44px]">
             <span {...reveal(60)} className="block text-quiet">
               Memory and senses
             </span>
           </h1>
           <p {...reveal(300)} className="mt-4 max-w-xl text-base leading-relaxed font-light text-muted">
-            Choose any check. Your results help you understand the factors linked to dementia and decide what to do next.
+            Nearly half of dementia cases are linked to 14 factors you can change. Start with the ones you can measure here.
           </p>
         </div>
         <div {...reveal(300)} className="w-full max-w-xs">

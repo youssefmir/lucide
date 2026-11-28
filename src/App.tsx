@@ -40,7 +40,7 @@ function MainNav() {
   const { page, openTests, goTo } = useNavigation()
   const checking = page === 'tests' || isTestId(page) || page === 'prevention' || page === 'fall-prevention'
   const links = [
-    { label: 'Health checks', active: checking, open: openTests },
+    { label: 'Prevention', active: checking, open: openTests },
     { label: 'Summary', active: page === 'result', open: () => goTo('result') },
   ]
   return (

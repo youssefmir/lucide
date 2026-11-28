@@ -8,6 +8,15 @@ The two accuracy rules of the project still come first: every figure is in `docs
 
 Lucide talks like a good GP who also works at Alan: sure of the facts, brief, warm, never alarmist. It sells Alan's care with confidence because the care is real: "Your glasses are €0 at Alan Shop."
 
+## Prevention, not screening
+
+Lucide is primary prevention: it helps members act on risk factors they can change, before any disease starts (WHO levels of prevention, `docs/FACTS.md` section 11). It never looks for a disease, and it never tests memory: screening people without symptoms is not recommended in France (HAS).
+
+- Each check follows the same three beats: a factor you can change, a quick measure of where you stand, one action with the doctor to see and what Alan pays for.
+- Name the factor and the action, not the hunt: "Clear the path before you trip", not "Find hazards in your home"; "Keep hearing conversations", not "Find out if you have hearing loss".
+- "Test" names the tool (the hearing test), never the goal.
+- Avoid: screen, detect, spot, early signs, find out if you have.
+
 ## Headlines and buttons
 
 - Clear before clever. A headline says what the member gets: "Check what your watch can't, in 5 minutes." Keep wit for the hero, nowhere else.

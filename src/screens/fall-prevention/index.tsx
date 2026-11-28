@@ -278,7 +278,7 @@ function FallPreventionCheck() {
     <Screen
       id="fall-prevention"
       title="Prevent falls at home."
-      lede="Take a photo of a path you use every day, floor in view. Lucide marks what could trip you."
+      lede="Clear the path before you trip. Take a photo of a hallway or bathroom you use every day, floor in view, and Lucide marks what to move."
       footer={<Button variant="secondary" onClick={() => goTo('result')}>My summary</Button>}
     >
       <div className="grid gap-10 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">

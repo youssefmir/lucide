@@ -4,9 +4,9 @@
 
 export const COPY = {
   section: {
-    quiet: "What your watch can't hear.",
+    quiet: 'Something hearing aids can fix.',
     title: 'Your hearing.',
-    lede: 'Find out how well you follow a conversation in noise. Put on headphones and type the three digits you hear. About 2 minutes.',
+    lede: 'See how well you follow a conversation in noise, and what to do about it. Put on headphones and type the three digits you hear. About 2 minutes.',
     next: 'Next',
     skip: 'Skip this test',
   },

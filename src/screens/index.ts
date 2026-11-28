@@ -20,6 +20,6 @@ export const SCREENS: Record<ScreenId, { label: string; component: ComponentType
   vision: { label: 'Vision', component: VisionScreen },
   questionnaire: { label: 'The rest', component: QuestionnaireScreen },
   result: { label: 'Result', component: ResultScreen },
-  prevention: { label: 'Health checks', component: PreventionScreen },
+  prevention: { label: 'Prevention', component: PreventionScreen },
   'fall-prevention': { label: 'Fall prevention', component: FallPreventionScreen },
 }

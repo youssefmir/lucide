@@ -1,8 +1,8 @@
 export const PREVENTION_CHECKS = [
-  { id: 'heart', title: 'Heart and blood pressure', description: 'Review your blood pressure readings from home.' },
-  { id: 'diabetes', title: 'Blood sugar', description: 'Check factors linked to type 2 diabetes.' },
-  { id: 'sleep', title: 'Sleep', description: 'Check your symptoms and keep a sleep diary.' },
-  { id: 'breathing', title: 'Breathing', description: 'Prepare a summary of ongoing breathing symptoms.' },
+  { id: 'heart', title: 'Heart and blood pressure', description: 'Take readings at home and know when to see a GP.' },
+  { id: 'diabetes', title: 'Blood sugar', description: 'See which type 2 diabetes factors you can change.' },
+  { id: 'sleep', title: 'Sleep', description: 'Keep a sleep diary and know what to tell your GP.' },
+  { id: 'breathing', title: 'Breathing', description: 'Note breathing symptoms that last, ready for your GP.' },
 ] as const
 
 export function preventionCheck(fragment: string) {

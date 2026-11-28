@@ -6,44 +6,46 @@ A draft for issue 13, about 3 minutes. Adapt it to the format the organisers giv
 
 **Hook (20 s)**
 
-Nearly half of dementia cases are linked to 14 risk factors you can change [FACTS 1]. Your watch tracks some of them. It can't hear the biggest one: hearing loss, linked to 7 % of cases, level with high LDL cholesterol [FACTS 1].
+Nearly half of dementia cases are linked to 14 risk factors you can change [FACTS 1]. The biggest, with high LDL cholesterol, is hearing loss: 7 % of cases [FACTS 1]. In France, nearly two in three adults with disabling hearing loss don't wear a hearing aid [FACTS 9d], yet Alan already pays for class I hearing aids at €0 [ALAN, FACTS 9a]. The care exists. People don't act on it.
 
-In France, nearly two in three adults with disabling hearing loss don't wear a hearing aid [FACTS 9d]. Alan already pays for class I hearing aids at €0 [ALAN, FACTS 9a]. The care exists. People don't know they need it.
+**What Lucide is (20 s)**
 
-**What Lucide is (15 s)**
+Lucide is prevention, not screening. It never tests memory: screening people without symptoms isn't recommended in France [FACTS 11]. It helps Alan members aged 45 to 65 act on what they can change. Every check has the same three beats: a factor you can change, a quick measure of where you stand, one action with the doctor to see and what Alan pays for.
 
-Lucide is a 5-minute check-up in the Alan app for members aged 45 to 65. It tests what the watch can't measure, reads what it can, and ends every result with two things: the doctor to see, and what Alan covers.
+**Demo (90 s)**, signed in as Marc Dubois, a demo member in his fifties.
 
-**Demo (90 s)**, signed in as Marc Dubois, a demo member in his fifties with a Garmin.
-
-1. Watch: a year of Marc's steps from Thryve. Over the last three months he walked about 3,000 steps a day [demo data: `server/data/watch-summary.json`, U0211, last 90 days]. From 3,826 steps a day, dementia risk is 25 % lower in a study of 78,430 adults [FACTS 4]. The lever turns orange.
-2. Hearing: a digits-in-noise test with headphones, the same kind of test as WHO's hearWHO app [FACTS 6]. Two minutes, in the browser.
-3. Hear at 70 (headphones on the jury): the same dinner as Marc could hear it at 70, then with hearing aids. Wearing hearing aids is associated with 19 % lower risk of long-term cognitive decline [FACTS 2c].
-4. Vision: a tumbling E from 1 metre, calibrated with a bank card. Then the room through a cataract, and after surgery [FACTS 3, 8].
-5. Result: the circle of the 14 levers, and 3 actions written by Claude from facts our code computes. Find an ENT on Alan Map. Shop €0 glasses at Alan Shop. Join an Alan Play step challenge.
+1. Hearing: a digits-in-noise test with headphones, the same kind of test as WHO's hearWHO app [FACTS 6]. Two minutes.
+2. Hear at 70 (headphones on the jury): a dinner as Marc could hear it at 70, then with hearing aids. Wearing hearing aids is associated with 19 % lower risk of long-term cognitive decline [FACTS 2c].
+3. Vision: a tumbling E from 1 metre, sized with a bank card, then the room through a cataract and after surgery [FACTS 3, 8].
+4. Falls at home: a photo of Marc's hallway. The photo checker marks the rug and the cable, and Claude says what to move first. Falls are the most common cause of head injuries [FACTS 17], and head injury is one of the 14 factors [FACTS 1]. This is prevention at its plainest: move the rug before the fall.
+5. Result: the circle of the 14 factors, and 3 actions written by Claude from facts our code computes. Find an ENT on Alan Map. Shop €0 glasses at Alan Shop.
 
 **Why it works for Alan (30 s)**
 
-Every action lands on a product Alan already runs: Alan Map, Alan Shop, Alan Play, Alan Clinic. Alan Shop revenue grew 80 % in a year, and more than 30 % of members play Alan Play each week [ALAN]. Lucide sends them there for a reason their members care about: their memory.
+Every action lands on a product Alan already runs: Alan Map, Alan Shop, Alan Clinic, Alan Play. Alan Shop revenue grew 80 % in a year, and more than 30 % of members play Alan Play each week [ALAN]. Lucide gives members a reason to use them: acting now on what they can change.
 
 **Trust (15 s)**
 
-The code decides, Claude writes. Thresholds, statuses and reimbursements are computed in code; Claude turns them into plain English and never adds a figure. Mic and camera stay in the browser. Every result ends with a doctor.
+The code decides, Claude writes. Thresholds, statuses and reimbursements are computed in code; Claude turns them into plain English and never adds a figure. The mic and the camera stay in the browser; a room photo goes to Claude only when the member asks. Every result ends with a doctor.
 
 **Close (10 s)**
 
-Your watch counts your steps. Lucide checks the rest, and Alan pays for the care.
+Lucide doesn't look for a disease. It shows you what you can change, and Alan pays for the care.
 
 ## Lines to keep exactly
 
 - "Nearly half of dementia cases are linked to 14 risk factors you can change." Never "45 % of dementia is preventable" [FACTS 1].
 - Steps: "associated with", never "walking halves your risk" [FACTS 4].
+- Falls: "Falls are the most common cause of head injuries (CDC)". Never "preventing falls prevents dementia" [FACTS 17].
+- Prevention, not screening: "Lucide never tests memory" [FACTS 11].
 - ACHIEVE, if asked: across all participants, hearing aids did not slow cognitive decline; in those most at risk, decline was 48 % lower [FACTS 2a].
 - Never cite Jiang 2023: it was retracted [FACTS 0].
 - "More than one million people live with dementia in France" [FACTS 9e], never a precise 2026 figure.
 
 ## Likely jury questions
 
+- **Why falls in a memory product?** Lucide is prevention for 45 to 65 year-olds: it covers what they can change now. Falls are the most common cause of head injuries (CDC), head injury is one of the 14 dementia factors, and clearing a hallway is the simplest prevention there is [FACTS 1, 17].
+- **Isn't a hearing test screening?** It measures a factor you can correct, to pick the next step. Lucide never tests memory [FACTS 11].
 - **Is this a medical device?** No. It's an orientation check-up with no diagnosis; it points to a doctor. The wording follows the EU guidance on intended purpose (`docs/COPY.md`).
 - **How accurate is the hearing test?** It's a digits-in-noise test, the method behind hearWHO [FACTS 6]. Our cut-off is a provisional rule we'll review with Alan's doctors (issue 12).
 - **Why Claude?** To turn coded facts into a short, personal plan in plain English. If the call fails, a template built from the same facts takes over, so the demo never breaks.

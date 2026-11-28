@@ -129,7 +129,7 @@ export function VisionTest() {
   } else {
     body = (
       <>
-        <Title>Find out if it&apos;s time for an eye exam.</Title>
+        <Title>Know when to book an eye exam.</Title>
         {/* Lancet Commission 2024, table 1 (docs/FACTS.md, section 1). */}
         <Text>{getLever('vision').share.toFixed(1)}&nbsp;% of dementia cases are linked to untreated vision loss.</Text>
         <ol>

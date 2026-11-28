@@ -7,7 +7,7 @@ import { SwapWords } from '../../ui/SwapWords'
 import { MiniLeverCircle } from '../result'
 
 /** What Lucide checks, in turn, in the hero title. The last one is what screen readers hear. */
-const CHECKS = ['your hearing.', 'your vision.', 'your heart.', 'your sleep.', 'what your watch misses.'] as const
+const CHECKS = ['your hearing.', 'your vision.', 'your home.', 'your heart.', 'what you can change.'] as const
 
 export default function WelcomeScreen() {
   const { openTests } = useNavigation()
@@ -17,15 +17,15 @@ export default function WelcomeScreen() {
     <>
       <Screen
         id="welcome"
-        quiet="A check-up in a few minutes."
+        quiet="Prevention, in a few minutes."
         title={
           <>
             Lucide checks <SwapWords words={CHECKS} paused={paused} />
           </>
         }
-        lede="Test your hearing and vision in the browser, then check your heart, sleep, breathing and balance. Every result ends with the doctor to see and what Alan pays for. No watch needed."
+        lede="Short checks on what you can act on: hearing, vision, falls at home, heart and blood sugar. Each one ends with one step, the doctor to see and what Alan pays for. Lucide never tests your memory."
         footer={<>
-          <Button onClick={openTests}>Explore health checks</Button>
+          <Button onClick={openTests}>See what you can change</Button>
           <Button variant="link" className="motion-reduce:hidden" onClick={() => setPaused((value) => !value)}>
             {paused ? 'Resume headline' : 'Pause headline'}
           </Button>
@@ -56,12 +56,11 @@ export default function WelcomeScreen() {
             </div>
           </div>
           <ol>
-            <NumberedItem n={1} title="Check what your watch can't">
-              Test your hearing and your vision in the browser, and see yourself next to people your age. Add watch
-              history if you have it.
+            <NumberedItem n={1} title="Pick what you can change">
+              Hearing, vision, falls at home, heart or blood sugar. Each check takes a few minutes, on your phone.
             </NumberedItem>
-            <NumberedItem n={2} title="Pick what worries you">
-              Heart, type 2 diabetes, sleep, breathing, or falls at home. Each check gives one clear next step.
+            <NumberedItem n={2} title="Get one next step">
+              A quick measure shows where you stand. It points to an action, never to a diagnosis.
             </NumberedItem>
             <NumberedItem n={3} title="Book the right care">
               Lucide names the doctor to see and what Alan covers. Class I hearing aids and class A glasses are €0 under 100 % Santé (France's zero out-of-pocket scheme).
