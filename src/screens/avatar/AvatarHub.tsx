@@ -116,6 +116,7 @@ function StreakTile({ icon, value, unit, note }: { icon: React.ReactNode; value:
 }
 
 export function AvatarHub() {
+  const showDemoSwitch = typeof location !== 'undefined' && new URLSearchParams(location.search).has('demo')
   const { goTo, openMemoryChecks } = useNavigation()
   const { memberId, statuses, results, preventionNotes } = useCheckup()
   const { user } = useAuth()
@@ -327,9 +328,12 @@ export function AvatarHub() {
               </details>
               <div className="mt-4 flex flex-wrap items-center gap-x-5 gap-y-2">
                 {quest.kind !== 'none' && !questDone && <Button onClick={finishQuest}>I did it</Button>}
-                <Button variant="link" onClick={() => setShortNight((on) => !on)}>
-                  {shortNight ? 'Back to the real data' : 'Demo: after a short night'}
-                </Button>
+                {/* For the pitch only: ?demo in the address shows the switch. */}
+                {showDemoSwitch && (
+                  <Button variant="link" onClick={() => setShortNight((on) => !on)}>
+                    {shortNight ? 'Back to the real data' : 'Demo: after a short night'}
+                  </Button>
+                )}
               </div>
             </>
           ) : (

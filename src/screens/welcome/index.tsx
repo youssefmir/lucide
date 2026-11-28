@@ -23,7 +23,7 @@ export default function WelcomeScreen() {
             Lucide checks <SwapWords words={CHECKS} paused={paused} />
           </>
         }
-        lede="Short checks on what you can act on: hearing, vision, falls at home, heart and blood sugar. Each one ends with one step, the doctor to see and what Alan pays for. Lucide never tests your memory."
+        lede="Short checks on what you can act on: hearing, vision, falls at home, heart and blood sugar. Each one ends with one step, the doctor to see and what Alan pays for."
         footer={<>
           <Button onClick={openTests}>See what you can change</Button>
           <Button variant="link" className="motion-reduce:hidden" onClick={() => setPaused((value) => !value)}>
@@ -60,7 +60,7 @@ export default function WelcomeScreen() {
               Hearing, vision, falls at home, heart or blood sugar. Each check takes a few minutes, on your phone.
             </NumberedItem>
             <NumberedItem n={2} title="Get one next step">
-              A quick measure shows where you stand. It points to an action, never to a diagnosis.
+              A quick measure shows where you stand, then one thing to do about it.
             </NumberedItem>
             <NumberedItem n={3} title="Book the right care">
               Lucide names the doctor to see and what Alan covers. Class I hearing aids and class A glasses are €0 under 100 % Santé (France's zero out-of-pocket scheme).

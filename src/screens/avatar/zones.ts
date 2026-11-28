@@ -34,9 +34,9 @@ export const ZONES: readonly Zone[] = [
   { id: 'memory', short: 'Memory', label: 'Memory', color: '#7b5be6', icon: 'brain', action: 'Act on the 14 factors', organs: ['brain'], target: { kind: 'memory' } },
   { id: 'hearing', short: 'Hearing', label: 'Hearing', color: '#2f9fd6', icon: 'ear', action: 'Keep hearing conversations', organs: [], target: { kind: 'screen', id: 'hearing-test' } },
   { id: 'vision', short: 'Vision', label: 'Vision', color: '#e0a400', icon: 'eye', action: 'Keep seeing clearly', organs: ['right eyeball', 'left eyeball'], target: { kind: 'screen', id: 'vision' } },
-  { id: 'heart', short: 'Heart', label: 'Blood pressure', color: '#e04e63', icon: 'heart', action: 'Know your numbers', organs: ['heart'], target: { kind: 'screen', id: 'prevention', fragment: 'heart' } },
-  { id: 'breathing', short: 'Lungs', label: 'Breathing', color: '#1fa38f', icon: 'lungs', action: 'Note what lasts', organs: ['right lung', 'left lung'], target: { kind: 'screen', id: 'prevention', fragment: 'breathing' } },
-  { id: 'bloodSugar', short: 'Sugar', label: 'Blood sugar', color: '#f07c2b', icon: 'drop', action: 'See what you can change', organs: ['pancreas'], target: { kind: 'screen', id: 'prevention', fragment: 'diabetes' } },
+  { id: 'heart', short: 'Heart', label: 'Heart', color: '#e04e63', icon: 'heart', action: 'Know your numbers', organs: ['heart'], target: { kind: 'screen', id: 'prevention', fragment: 'heart' } },
+  { id: 'breathing', short: 'Breathing', label: 'Breathing', color: '#1fa38f', icon: 'lungs', action: 'Note what lasts', organs: ['right lung', 'left lung'], target: { kind: 'screen', id: 'prevention', fragment: 'breathing' } },
+  { id: 'bloodSugar', short: 'Blood sugar', label: 'Blood sugar', color: '#f07c2b', icon: 'drop', action: 'See what you can change', organs: ['pancreas'], target: { kind: 'screen', id: 'prevention', fragment: 'diabetes' } },
   { id: 'sleep', short: 'Sleep', label: 'Sleep', color: '#4a68d9', icon: 'moon', action: 'Keep a sleep diary', organs: [], target: { kind: 'screen', id: 'prevention', fragment: 'sleep' } },
   { id: 'falls', short: 'Falls', label: 'Falls', color: '#43a047', icon: 'steps', action: 'Clear the path', organs: ['leg bones'], target: { kind: 'screen', id: 'fall-prevention' } },
 ]
