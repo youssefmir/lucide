@@ -1,7 +1,7 @@
 // The constants of the hearing simulator, each with its source.
 // Provisional, to review with an Alan doctor (issue 12).
 
-import { ISO_MAX_AGE, extraShiftProfile, type Sex } from './iso7029'
+import { ISO_MAX_AGE, agedShiftProfile, extraShiftProfile, type Sex } from './iso7029'
 
 /** The slider stops at 70, where ISO 7029:2000 stops (docs/FACTS.md, section 7). */
 export const MAX_TARGET_AGE = ISO_MAX_AGE
@@ -39,4 +39,14 @@ export function ageFromBand(ageBand: string): number | null {
 export function simulatedLossDb(sex: Sex, currentAge: number, targetAge: number, aided: boolean): number[] {
   const keep = aided ? 1 - AIDED_SHARE_RESTORED : 1
   return extraShiftProfile(sex, currentAge, targetAge).map((loss) => loss * keep)
+}
+
+/**
+ * The personal loss, after the beep test: the member's ears age from where they are today (their
+ * hearing age, beeps.ts) for the years between now and the target age. Hearing loss speeds up with
+ * age, so ears that already sound older lose more over the same years.
+ */
+export function personalLossDb(sex: Sex, hearingAge: number, years: number, aided: boolean): number[] {
+  const keep = aided ? 1 - AIDED_SHARE_RESTORED : 1
+  return agedShiftProfile(sex, hearingAge, hearingAge + Math.max(0, years)).map((loss) => loss * keep)
 }

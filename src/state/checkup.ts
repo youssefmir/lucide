@@ -24,6 +24,12 @@ export interface CheckupResults {
   pm25Today?: number
   /** Where the air quality comes from (a city name, "your location", or the Paris fallback). */
   pm25Place?: string
+  /** Beep test of the hearing simulator: the level, in dBFS, at which each tone faded out, by frequency in Hz. */
+  toneThresholds?: Record<string, number>
+  /** The age whose median ISO 7029 curve best matches the beep test. */
+  hearingAge?: number
+  /** The age the member gave before the beep test. */
+  toneAge?: number
 }
 
 export interface CheckupState {

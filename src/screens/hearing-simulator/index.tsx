@@ -11,7 +11,8 @@ import { MicUnavailableError, createSimulatorEngine, type SimulatorEngine } from
 import { PlayButton, Segmented, Switch } from './parts'
 import { Spectrum } from './Spectrum'
 import { useHearingProfile } from './profile'
-import { DEFAULT_TARGET_AGE, MAX_TARGET_AGE, simulatedLossDb } from './rules'
+import { BeepTest } from './BeepTest'
+import { DEFAULT_TARGET_AGE, MAX_TARGET_AGE, personalLossDb, simulatedLossDb } from './rules'
 import { lineAt, useTranscript } from './transcript'
 
 const CLIP_URL = '/audio/restaurant/dinner.mp3'
@@ -35,11 +36,16 @@ function micError(error: unknown): string {
 
 export default function HearingSimulatorScreen() {
   const { next, screen } = useNavigation()
-  const { memberId, statuses } = useCheckup()
+  const { memberId, statuses, results, setResults } = useCheckup()
   const profile = useHearingProfile(memberId)
   const transcript = useTranscript(TRANSCRIPT_URL)
 
-  const currentAge = Math.min(profile.age, MAX_TARGET_AGE)
+  // After the beep test, the simulation starts from the member's own ears (beeps.ts, rules.ts).
+  const personal =
+    results.hearingAge !== undefined && results.toneAge !== undefined
+      ? { hearingAge: results.hearingAge, age: results.toneAge }
+      : null
+  const currentAge = Math.min(personal ? personal.age : profile.age, MAX_TARGET_AGE)
   const [chosenAge, setChosenAge] = useState(DEFAULT_TARGET_AGE)
   const targetAge = Math.min(MAX_TARGET_AGE, Math.max(currentAge, chosenAge))
   const [aided, setAided] = useState(false)
@@ -63,9 +69,16 @@ export default function HearingSimulatorScreen() {
   }, [])
 
   // The bank follows the slider and the switch, while the sound plays.
+  const hearingAge = personal?.hearingAge
   useEffect(() => {
-    engine().setLoss(simulatedLossDb(profile.sex, currentAge, targetAge, aided))
-  }, [profile.sex, currentAge, targetAge, aided])
+    engine().setLoss(
+      hearingAge === undefined
+        ? simulatedLossDb(profile.sex, currentAge, targetAge, aided)
+        : personalLossDb(profile.sex, hearingAge, targetAge - currentAge, aided),
+    )
+  }, [profile.sex, currentAge, targetAge, aided, hearingAge])
+  /** The age the ears will sound at the target age: their own age after the beep test. */
+  const earsAt = (age: number) => (hearingAge === undefined ? age : hearingAge + (age - currentAge))
 
   // Leaving the section stops the sound, and above all the mic.
   useEffect(() => {
@@ -139,6 +152,13 @@ export default function HearingSimulatorScreen() {
       lede="Put on headphones. Hear a dinner with the hearing loss that is typical at 70, then with hearing aids."
       footer={<Button onClick={() => next('hearing-simulator')}>Next</Button>}
     >
+      <BeepTest
+        sex={profile.sex}
+        defaultAge={profile.age}
+        result={personal}
+        onDone={(r) => setResults({ toneThresholds: r.thresholds, hearingAge: r.hearingAge, toneAge: r.age })}
+      />
+
       <div className="grid gap-4 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]">
         <Card className="flex flex-col gap-6">
           <div className="flex flex-wrap items-center justify-between gap-3">
@@ -195,6 +215,12 @@ export default function HearingSimulatorScreen() {
               <span>Today</span>
               <span>{MAX_TARGET_AGE}</span>
             </div>
+            {personal && later && (
+              <p className="pt-2 text-[15px] font-light text-muted">
+                At {targetAge}, your ears would sound like a typical {profile.sex === 'female' ? 'woman' : 'man'} of{' '}
+                {earsAt(targetAge)}.
+              </p>
+            )}
           </div>
 
           <Switch checked={aided} onChange={setAided} hint="Hearing aids give back much of it.">
@@ -229,10 +255,19 @@ export default function HearingSimulatorScreen() {
             <Label>What changes</Label>
             <p className="text-2xl font-medium tracking-[-0.03em]">High pitches fade first.</p>
           </div>
-          <Audiogram sex={profile.sex} currentAge={currentAge} targetAge={targetAge} aided={aided} />
+          <Audiogram sex={profile.sex} currentAge={earsAt(currentAge)} targetAge={earsAt(targetAge)} aided={aided} />
           <p className="text-sm leading-relaxed font-light text-muted">
-            Median loss compared with age 18, for {people}, from the ISO 7029 standard (2000 edition). Half of people hear
-            better than this, half worse. Today is {currentAge}, the middle of your age band.
+            {personal ? (
+              <>
+                Curves from the ISO 7029 standard (2000 edition), matched to your beep test. Today your ears match a typical{' '}
+                {profile.sex === 'female' ? 'woman' : 'man'} of {personal.hearingAge}.
+              </>
+            ) : (
+              <>
+                Median loss compared with age 18, for {people}, from the ISO 7029 standard (2000 edition). Half of people hear
+                better than this, half worse. Today is {currentAge}, the middle of your age band.
+              </>
+            )}
           </p>
         </Card>
       </div>

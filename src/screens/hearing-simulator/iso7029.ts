@@ -49,3 +49,17 @@ export function extraShiftProfile(sex: Sex, currentAge: number, targetAge: numbe
   const to = Math.max(from, clampAge(targetAge))
   return ALPHA[sex].map((alpha) => medianShiftDb(alpha, to) - medianShiftDb(alpha, from))
 }
+
+/**
+ * The oldest age the personal simulation reaches. Past 70 the formula of the standard is extended
+ * as it is (an extrapolation): ears that sound 62 today are aged to 77 when their owner turns 70.
+ */
+export const EXTENDED_MAX_AGE = 90
+
+/** ΔH(to) − ΔH(from), with the formula extended up to EXTENDED_MAX_AGE (see above). */
+export function agedShiftProfile(sex: Sex, fromAge: number, toAge: number): number[] {
+  const clamp = (age: number) => Math.min(EXTENDED_MAX_AGE, Math.max(ISO_MIN_AGE, age))
+  const from = clamp(fromAge)
+  const to = Math.max(from, clamp(toAge))
+  return ALPHA[sex].map((alpha) => alpha * ((to - ISO_MIN_AGE) ** 2 - (from - ISO_MIN_AGE) ** 2))
+}
