@@ -101,6 +101,11 @@ describe('buildPathwayPrompt', () => {
     expect(prompt.leverIds).toEqual(['hearing', 'inactivity', 'ldl'])
   })
 
+  it('suggests the coded action: act on an orange lever, find out about an unknown one', () => {
+    expect(prompt.user).toContain('Suggested action: Get your hearing checked.')
+    expect(prompt.user).toContain('Suggested action: Get your cholesterol tested.')
+  })
+
   it('leaves out the facts of the other levers', () => {
     expect(prompt.user).not.toContain(PATHWAYS.vision.covers)
     expect(prompt.user).not.toContain('leverId: vision')

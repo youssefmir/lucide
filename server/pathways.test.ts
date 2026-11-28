@@ -189,7 +189,7 @@ describe('the template plan', () => {
     )
   })
 
-  it('uses the “get it checked” version for unknown levers', () => {
+  it('uses the "get it checked" version for unknown levers', () => {
     const plan = templatePlan(request({ priorityActions: ['ldl'] }))
     expect(plan.actions[0].title).toBe('Get your cholesterol tested')
   })

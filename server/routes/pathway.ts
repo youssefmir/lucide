@@ -72,6 +72,7 @@ Rules:
 The plan:
 - headline: one sentence under 12 words that names the first priority.
 - One action per priority lever, in the order given, with its leverId.
+- Each action follows the suggested action and first step of its lever. You may reword them.
 - title: under 8 words, starting with a verb.
 - why: one or two sentences. Start with the share, then say what Lucide measured.
 - steps: two or three short steps the member can take this month, not numbered.
@@ -109,12 +110,15 @@ export function buildPathwayPrompt(request: PathwayRequest): PathwayPrompt {
     const lever = getLever(id)
     const pathway = PATHWAYS[id]
     const status = request.statuses[id]
+    // The code picks the action: act on an orange lever, find out about an unknown one.
+    const action = pathway.template[status === 'orange' ? 'orange' : 'unknown']
     lines.push(
       '',
       `${ORDINALS[i]} priority. leverId: ${id}`,
       `Lever: ${lever.label}. ${shareSentence(id)} ${LIFE_STAGES[lever.lifeStage]}`,
       `Status: ${STATUS_WORDS[status]}.`,
       `What Lucide measured: ${describeMeasurement(id, status, request.results)}`,
+      `Suggested action: ${action.title}. First step: ${action.steps[0]}`,
       `Who to see: ${pathway.whoToSee}`,
       ...(pathway.service ? [`Alan service: ${pathway.service}.`] : []),
       ...pathway.facts.map((fact) => `Fact: ${fact}`),
