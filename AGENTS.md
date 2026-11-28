@@ -13,6 +13,7 @@ Project for the AI Health Hack #2 (Alan x Qovery x AWS, 28 November 2026). Lucid
 - Prevention, not a medical device: every result ends with the doctor to see and what Alan reimburses, never with a diagnosis.
 - Every figure shown or said at the pitch must be in `docs/FACTS.md`. Every Alan service named must be in `docs/ALAN.md`.
 - The tone is assertive: we sell Alan's products with confidence, and never invent one.
+- Every piece of user-facing text follows `docs/COPY.md` and goes through the humanizer skill (`.claude/skills/humanizer/`) before it is committed.
 - English for the code, the UI, the docs, the spec and the issues. Talk to the user in French.
 - The Thryve data is for the hackathon only. The zip is in the private release `thryve-data`, and the local copy `data/thryve/` is ignored by git. Copy it nowhere else, and delete it after the event.
 - Never read `.env` files unless the user asks.
