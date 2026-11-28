@@ -9,15 +9,18 @@ import type { ZoneId, ZoneState } from './zones'
 export const XP_FIRST_CHECK = 100
 export const XP_MONTHLY_CHECKIN = 50
 export const XP_PER_LEVEL = 300
+export const XP_QUEST = 20
 
 export interface GameLog {
   /** The day each zone was first done (YYYY-MM-DD). */
   firstDone: Partial<Record<ZoneId, string>>
   /** The months with at least one check (YYYY-MM), in order. */
   checkins: string[]
+  /** The days the member said they did the day's quest (YYYY-MM-DD). On trust: nothing is tracked. */
+  quests: string[]
 }
 
-export const emptyLog = (): GameLog => ({ firstDone: {}, checkins: [] })
+export const emptyLog = (): GameLog => ({ firstDone: {}, checkins: [], quests: [] })
 
 /** Records the zones done for the first time today, and today's month as a check-in. Pure. */
 export function recordProgress(log: GameLog, states: Record<ZoneId, ZoneState>, today: string): GameLog {
@@ -33,11 +36,20 @@ export function recordProgress(log: GameLog, states: Record<ZoneId, ZoneState>, 
   const month = today.slice(0, 7)
   const checkins = anyDone && !log.checkins.includes(month) ? [...log.checkins, month].sort() : log.checkins
   if (!changed && checkins === log.checkins) return log
-  return { firstDone, checkins }
+  return { ...log, firstDone, checkins }
+}
+
+/** The day's quest, done: once a day. */
+export function recordQuest(log: GameLog, today: string): GameLog {
+  return log.quests.includes(today) ? log : { ...log, quests: [...log.quests, today] }
 }
 
 export function totalXp(log: GameLog): number {
-  return Object.keys(log.firstDone).length * XP_FIRST_CHECK + log.checkins.length * XP_MONTHLY_CHECKIN
+  return (
+    Object.keys(log.firstDone).length * XP_FIRST_CHECK +
+    log.checkins.length * XP_MONTHLY_CHECKIN +
+    log.quests.length * XP_QUEST
+  )
 }
 
 export function level(xp: number) {
@@ -90,7 +102,8 @@ export function loadLog(memberId: string, storage: Storage | undefined = browser
     if (!saved) return emptyLog()
     const firstDone = typeof saved.firstDone === 'object' && saved.firstDone ? saved.firstDone : {}
     const checkins = Array.isArray(saved.checkins) ? saved.checkins.filter((m) => /^\d{4}-\d{2}$/.test(m)) : []
-    return { firstDone, checkins }
+    const quests = Array.isArray(saved.quests) ? saved.quests.filter((d) => /^\d{4}-\d{2}-\d{2}$/.test(d)) : []
+    return { firstDone, checkins, quests }
   } catch {
     return emptyLog()
   }

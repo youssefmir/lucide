@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { initialStatuses } from '../../levers'
-import { emptyLog, level, nextCheckin, recordProgress, streak, totalXp, XP_FIRST_CHECK, XP_MONTHLY_CHECKIN } from './progress'
+import { emptyLog, level, nextCheckin, recordProgress, recordQuest, streak, totalXp, XP_FIRST_CHECK, XP_MONTHLY_CHECKIN, XP_QUEST } from './progress'
 import { dailyQuest, formatSleep, type DayValue } from './quest'
 import { zoneState, zoneStates, ZONES } from './zones'
 
@@ -40,11 +40,17 @@ describe('progress', () => {
   })
 
   it('keeps a streak of months in a row, and restarts it without penalty', () => {
-    const log = { firstDone: {}, checkins: ['2026-08', '2026-10', '2026-11'] }
+    const log = { firstDone: {}, checkins: ['2026-08', '2026-10', '2026-11'], quests: [] }
     expect(streak(log, '2026-11-28')).toBe(2)
     expect(streak(log, '2026-12-05')).toBe(2)
     expect(streak(log, '2027-02-01')).toBe(0)
-    expect(streak({ firstDone: {}, checkins: ['2026-12', '2027-01'] }, '2027-01-03')).toBe(2)
+    expect(streak({ firstDone: {}, checkins: ['2026-12', '2027-01'], quests: [] }, '2027-01-03')).toBe(2)
+  })
+
+  it('counts the day\'s quest once a day', () => {
+    const once = recordQuest(emptyLog(), '2026-11-28')
+    expect(recordQuest(once, '2026-11-28')).toBe(once)
+    expect(totalXp(recordQuest(once, '2026-11-29'))).toBe(2 * XP_QUEST)
   })
 
   it('computes levels and the next check-in', () => {

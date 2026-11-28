@@ -1,6 +1,7 @@
 // The list of tests, between the landing page and each test page: an app dashboard, one tile per test.
 
 import { PREVENTION_CHECKS } from '../screens/prevention/checks'
+import { AvatarHub } from '../screens/avatar/AvatarHub'
 import { useNavigation } from '../navigation'
 import { useAuth } from '../state/AuthContext'
 import { useCheckup } from '../state/CheckupContext'
@@ -68,7 +69,9 @@ export function TestsPage() {
     <section className="mx-auto w-full max-w-6xl pt-6 pb-16 sm:pt-10">
       <h1 className="text-[32px] leading-[1.08] font-medium tracking-[-0.04em] sm:text-[44px]">What you can change</h1>
       <p className="mt-4 max-w-xl text-base text-muted">Each check looks at one thing you can act on and ends with one next step.</p>
-      <ul className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+      <AvatarHub />
+      <h2 className="mt-16 text-2xl font-medium tracking-[-0.03em]">All checks</h2>
+      <ul className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
         <HealthCheckCard
           title="Memory and senses"
           description="Keep hearing and seeing well, and act on the factors linked to dementia."
