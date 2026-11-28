@@ -6,6 +6,8 @@ Spec: [../spec.md](../spec.md)
 
 ## What to build
 
+- Follow `docs/COPY.md` (voice, headlines, health wording, what Lucide may claim) and run every text through the humanizer skill.
+
 - **A pass over every screen**: consistent, assertive English. The hook on the Welcome screen: "Nearly half of dementia cases are linked to 14 risk factors you can change. Your watch can't hear the biggest one."
 - **Checks**: every figure matches `docs/FACTS.md`, and every Alan service matches `docs/ALAN.md`. Fix any drift.
 - **A "Sources" sheet**, opened from a footer link: the studies and standards used, with links.

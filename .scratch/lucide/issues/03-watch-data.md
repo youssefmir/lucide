@@ -16,7 +16,7 @@ Spec: [../spec.md](../spec.md)
   - weekly steps over the year, with two reference lines: 3,826 steps a day ("25 % lower dementia risk") and 9,826 ("51 % lower"), both written as associations from del Pozo Cruz, JAMA Neurology 2022 (`docs/FACTS.md`, section 4);
   - the member's average, and the `inactivity` lever: orange below 3,826, green from 3,826, labelled "optimal" from 9,826;
   - sleep per week as a smaller chart, labelled "side signal, not one of the 14 levers": sleeping 6 hours or less at 50 or 60 is associated with a 22 % to 37 % higher risk (Sabia 2021, FACTS section 5).
-- **Members**: U0211 by default, U0875 as the second demo member. The hidden picker opens with `?member=U0123` in the URL, or with a long press on the member card (a searchable list of the 1,000).
+- **Members**: the signed-in member (`useAuth()`): Marc Dubois (U0211) and Claire Moreau (U0875) are the demo members (`src/members.ts`). Show names in the UI, never ids. The hidden picker opens with `?member=U0123` in the URL, or with a long press on the member card (a searchable list of the 1,000).
 
 ## Acceptance
 
