@@ -120,26 +120,54 @@ export function nextCheckin(today: string): string {
   return m === 12 ? `${y + 1}-01-01` : `${y}-${String(m + 1).padStart(2, '0')}-01`
 }
 
+export type AchievementIcon = 'star' | 'senses' | 'half' | 'whole' | 'flame' | 'moon' | 'calendar'
+
 export interface Achievement {
   id: string
   title: string
   /** How to earn it, shown before and after. */
   how: string
+  /** Alan Play points it gives (Alan Play: points to spend in the Alan Shop, docs/ALAN.md). */
+  points: number
+  /** Its medal colour and icon. */
+  color: string
+  icon: AchievementIcon
+  /** Progress towards it, e.g. 3 of 4 organs. */
+  current: number
+  target: number
+  /** True when it needs time (days or months in a row), not just an action today. */
+  takesTime?: boolean
   unlocked: boolean
 }
 
 export function achievements(log: GameLog, states: Record<ZoneId, ZoneState>, today: string): Achievement[] {
   const lit = Object.values(states).filter((s) => s !== 'todo').length
-  const has = (zone: ZoneId) => states[zone] !== 'todo'
-  return [
-    { id: 'first', title: 'First step', how: 'Do your first check', unlocked: lit >= 1 },
-    { id: 'senses', title: 'Sharp senses', how: 'Check your hearing and your vision', unlocked: has('hearing') && has('vision') },
-    { id: 'half', title: 'Halfway', how: 'Light up 4 organs', unlocked: lit >= 4 },
-    { id: 'whole', title: 'Whole body', how: 'Light up all 8 organs', unlocked: lit >= 8 },
-    { id: 'roll', title: 'On a roll', how: 'Do the quest 3 days in a row', unlocked: questStreak(log, today) >= 3 },
-    { id: 'rest', title: 'Rest counts', how: 'Take a rest day after a short night', unlocked: log.restQuests.length >= 1 },
-    { id: 'regular', title: 'Regular', how: 'Check in 2 months in a row', unlocked: streak(log, today) >= 2 },
+  const senses = (['hearing', 'vision'] as ZoneId[]).filter((zone) => states[zone] !== 'todo').length
+  const list: Omit<Achievement, 'unlocked'>[] = [
+    { id: 'first', title: 'First step', how: 'Do your first check', points: 50, color: '#7b5be6', icon: 'star', current: lit, target: 1 },
+    { id: 'senses', title: 'Sharp senses', how: 'Check your hearing and your vision', points: 100, color: '#2f9fd6', icon: 'senses', current: senses, target: 2 },
+    { id: 'half', title: 'Halfway', how: 'Light up 4 organs', points: 150, color: '#1fa38f', icon: 'half', current: lit, target: 4 },
+    { id: 'whole', title: 'Whole body', how: 'Light up all 8 organs', points: 300, color: '#d39b00', icon: 'whole', current: lit, target: 8 },
+    { id: 'roll', title: 'On a roll', how: 'Do the quest 3 days in a row', points: 100, color: '#f07c2b', icon: 'flame', current: questStreak(log, today), target: 3, takesTime: true },
+    { id: 'rest', title: 'Rest counts', how: 'Take a rest day after a short night', points: 50, color: '#4a68d9', icon: 'moon', current: log.restQuests.length, target: 1 },
+    { id: 'regular', title: 'Regular', how: 'Check in 2 months in a row', points: 150, color: '#43a047', icon: 'calendar', current: streak(log, today), target: 2, takesTime: true },
   ]
+  return list.map((a) => ({ ...a, current: Math.min(a.current, a.target), unlocked: a.current >= a.target }))
+}
+
+/** The Alan Play points earned so far: the sum of the unlocked achievements. */
+export function points(list: Achievement[]): number {
+  return list.filter((a) => a.unlocked).reduce((sum, a) => sum + a.points, 0)
+}
+
+/**
+ * The next reward to aim for: one the member can move today (an action, not a wait), the closest to
+ * done; ties go to the smaller target. A far-off goal makes a poor next step.
+ */
+export function nextReward(list: Achievement[]): Achievement | undefined {
+  const locked = list.filter((a) => !a.unlocked)
+  const now = locked.filter((a) => !a.takesTime)
+  return (now.length ? now : locked).sort((a, b) => b.current / b.target - a.current / a.target || a.target - b.target)[0]
 }
 
 // Storage, per member, in this browser.

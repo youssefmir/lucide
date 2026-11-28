@@ -14,10 +14,13 @@ import { useCheckup } from '../../state/CheckupContext'
 import { firstName } from '../../members'
 import { Button, Label, cx } from '../../ui'
 import { CelebrationToast, type Celebration } from './Celebrate'
-import { CalendarIcon, CheckIcon, Flame, LockIcon, TrophyIcon, ZoneIcon } from './icons'
+import { CalendarIcon, CheckIcon, Flame, ZoneIcon } from './icons'
+import { NextReward, Perks, PointsRow, TrophyCase } from './Rewards'
 import {
   achievements,
   level,
+  nextReward,
+  points,
   loadLog,
   nextCheckin,
   questStreak,
@@ -137,9 +140,10 @@ export function AvatarHub() {
       if (fresh.length && before.joined) {
         const names = fresh.map((zone) => zoneById(zone).label)
         const gainedLevel = level(totalXp(after)).level > level(totalXp(before)).level
+        const earned = achievements(after, states, today()).filter((a) => a.unlocked && !achievements(before, beforeStates(before, states), today()).find((b) => b.id === a.id)?.unlocked)
         celebrate(
-          `${names.join(' and ')} lit up`,
-          `+${fresh.length * XP_FIRST_CHECK} XP${gainedLevel ? ` · Level ${level(totalXp(after)).level}` : ''}`,
+          earned.length ? `Achievement: ${earned[0].title}` : `${names.join(' and ')} lit up`,
+          `+${fresh.length * XP_FIRST_CHECK} XP${earned.length ? ` · +${earned[0].points} points` : ''}${gainedLevel ? ` · Level ${level(totalXp(after)).level}` : ''}`,
         )
       }
     }
@@ -167,7 +171,10 @@ export function AvatarHub() {
   const message = useAvatarMessage(states, quest, months)
   const lit = ZONES.filter((zone) => states[zone.id] !== 'todo')
   const badges = achievements(log, states, today())
+  const earnedPoints = points(badges)
+  const next = nextReward(badges)
   const style = QUEST_STYLE[quest?.kind ?? 'none']
+  const nextZone = ZONES.find((zone) => states[zone.id] === 'todo')
 
   function open(id: ZoneId) {
     const zone = zoneById(id)
@@ -185,7 +192,7 @@ export function AvatarHub() {
     const streakNow = questStreak(next, today())
     celebrate(
       unlocked.length ? `Achievement: ${unlocked[0].title}` : quest.kind === 'rest' ? 'Rest day done' : 'Quest done',
-      `+${XP_QUEST} XP · ${streakNow}-day streak${gainedLevel ? ` · Level ${level(totalXp(next)).level}` : ''}`,
+      `+${XP_QUEST} XP${unlocked.length ? ` · +${unlocked[0].points} points` : ''} · ${streakNow}-day streak${gainedLevel ? ` · Level ${level(totalXp(next)).level}` : ''}`,
     )
   }
 
@@ -250,23 +257,24 @@ export function AvatarHub() {
               note={months ? `Next from ${formatDay(nextCheckin(today()))}` : 'One check starts it'}
             />
           </div>
-        </div>
-
-        {/* The line of the day */}
-        {message && (
-          <div className="relative rounded-[22px] p-5" style={{ background: 'linear-gradient(135deg, #f1edff, #eef7fb)' }} aria-live="polite">
-            <div className="flex flex-wrap items-center gap-2">
-              <Label className="text-[#5b46c4]">{user ? `For ${firstName(user.name)}, today` : 'Today'}</Label>
-              {message.source === 'claude' && (
-                <span className="rounded-full bg-white/80 px-2 py-0.5 text-[11px] font-medium text-[#5b46c4]">Written by Claude</span>
-              )}
-            </div>
-            <p className="mt-2 text-xl leading-snug font-medium tracking-[-0.02em] text-balance">{message.message}</p>
+          <div className="mt-3">
+            <PointsRow total={earnedPoints} />
           </div>
-        )}
+        </div>
 
         {/* Today's quest */}
         <div className="rounded-[22px] border border-line p-5" style={{ background: style.tint }}>
+          {message && (
+            <div className="mb-4 border-b border-ink/10 pb-4" aria-live="polite">
+              <div className="flex flex-wrap items-center gap-2">
+                <Label className="text-ink">{user ? `For ${firstName(user.name)}, today` : 'Today'}</Label>
+                {message.source === 'claude' && (
+                  <span className="rounded-full bg-white/80 px-2 py-0.5 text-[11px] font-medium text-muted">Written by Claude</span>
+                )}
+              </div>
+              <p className="mt-1.5 text-lg leading-snug font-medium tracking-[-0.02em] text-balance">{message.message}</p>
+            </div>
+          )}
           <div className="flex flex-wrap items-center justify-between gap-2">
             <span className="flex items-center gap-2">
               <Label className="text-ink">Today's quest</Label>
@@ -316,6 +324,14 @@ export function AvatarHub() {
           )}
         </div>
 
+        {/* The next reward, the trophy case and the perks */}
+        {next && (
+          <NextReward
+            achievement={next}
+            onGo={nextZone && next.id !== 'roll' && next.id !== 'rest' && next.id !== 'regular' ? () => open(nextZone.id) : undefined}
+            goLabel={nextZone ? `Open the ${nextZone.label.toLowerCase()} check` : undefined}
+          />
+        )}
         {/* Light up your body */}
         <div>
           <div className="flex items-baseline justify-between">
@@ -358,70 +374,8 @@ export function AvatarHub() {
           </div>
         </div>
 
-        {/* Achievements */}
-        <div>
-          <Label>Achievements</Label>
-          <ul className="mt-3 flex flex-wrap gap-2">
-            {badges.map((badge) => (
-              <li
-                key={badge.id}
-                title={badge.unlocked ? `${badge.title}: unlocked` : `To unlock: ${badge.how}`}
-                aria-label={badge.unlocked ? `${badge.title}, unlocked` : `${badge.title}, locked. ${badge.how}.`}
-                className={cx(
-                  'flex items-center gap-2 rounded-full border py-1 pr-3 pl-1 text-sm',
-                  badge.unlocked ? 'border-[#f2c75c] bg-[#fff8e6]' : 'border-line bg-white text-muted',
-                )}
-              >
-                <span
-                  className="grid size-6 place-items-center rounded-full"
-                  style={badge.unlocked ? { background: 'linear-gradient(135deg, #ffc53d, #f0592b)', color: '#fff' } : { background: '#f1efea' }}
-                >
-                  {badge.unlocked ? <TrophyIcon className="size-3.5" /> : <LockIcon className="size-3.5" />}
-                </span>
-                <span className={badge.unlocked ? 'font-medium' : ''}>{badge.title}</span>
-              </li>
-            ))}
-          </ul>
-        </div>
-
-        {/* Every check */}
-        <div>
-          <Label>Your checks</Label>
-          <ul className="mt-2">
-            {ZONES.map((zone) => {
-              const state = states[zone.id]
-              return (
-                <li key={zone.id}>
-                  <button type="button" onClick={() => open(zone.id)} className="group flex w-full items-center gap-3 border-b border-line py-3 text-left">
-                    <span className="grid size-9 shrink-0 place-items-center rounded-xl" style={{ background: `${zone.color}1a`, color: zone.color }}>
-                      <ZoneIcon name={zone.icon} className="size-5" />
-                    </span>
-                    <span className="min-w-0">
-                      <span className="block font-medium">{zone.label}</span>
-                      <span className="block truncate text-sm text-muted">{zone.action}</span>
-                    </span>
-                    <span className="ml-auto shrink-0">
-                      {state === 'todo' && (
-                        <span className="rounded-full px-2.5 py-1 text-xs font-semibold text-[#8a5a00]" style={{ background: 'linear-gradient(90deg, #ffe6a3, #ffd17a)' }}>
-                          +{XP_FIRST_CHECK} XP
-                        </span>
-                      )}
-                      {state === 'done' && (
-                        <span className="flex items-center gap-1 rounded-full bg-[#e6f4ea] px-2.5 py-1 text-xs font-semibold text-[#2e8b46]">
-                          <CheckIcon className="size-3" /> Done
-                        </span>
-                      )}
-                      {state === 'act' && (
-                        <span className="rounded-full bg-[#fdeee2] px-2.5 py-1 text-xs font-semibold text-[#b5560f]">1 step to take</span>
-                      )}
-                    </span>
-                    <span aria-hidden className="text-muted transition-transform group-hover:translate-x-0.5">→</span>
-                  </button>
-                </li>
-              )
-            })}
-          </ul>
-        </div>
+        <TrophyCase list={badges} total={earnedPoints} />
+        <Perks states={states} />
       </div>
       <CelebrationToast celebration={celebration} onDone={clearCelebration} />
     </section>
@@ -442,4 +396,9 @@ function useAvatarMessage(states: Record<ZoneId, ZoneState>, quest: { kind: stri
     return () => controller.abort()
   }, [body])
   return message
+}
+
+/** The states as they stood before the last visit: zones not yet in the log count as to do. */
+function beforeStates(log: GameLog, states: Record<ZoneId, ZoneState>): Record<ZoneId, ZoneState> {
+  return Object.fromEntries(ZONES.map((zone) => [zone.id, log.firstDone[zone.id] ? states[zone.id] : 'todo'])) as Record<ZoneId, ZoneState>
 }

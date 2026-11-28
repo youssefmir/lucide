@@ -75,3 +75,29 @@ export function CheckIcon({ className }: { className?: string }) {
     </svg>
   )
 }
+
+const ACHIEVEMENT_PATHS = {
+  star: 'M12 3.8l2.4 5 5.4.7-4 3.7 1 5.4L12 16l-4.8 2.6 1-5.4-4-3.7 5.4-.7L12 3.8Z',
+  senses: 'M2.5 12s3.5-6 9.5-6 9.5 6 9.5 6-3.5 6-9.5 6-9.5-6-9.5-6ZM12 14.8a2.8 2.8 0 1 0 0-5.6 2.8 2.8 0 0 0 0 5.6Z',
+  half: 'M12 3.5a8.5 8.5 0 1 0 0 17V3.5ZM12 3.5a8.5 8.5 0 0 1 0 17',
+  whole: 'M12 4.2a2.2 2.2 0 1 0 0 4.4 2.2 2.2 0 0 0 0-4.4ZM7 10.5h10M12 8.6V15m0 0-2.8 5M12 15l2.8 5',
+  flame: 'M12 3c.6 2.7 3.9 4.6 3.9 8.9a4.9 4.9 0 0 1-9.8.2c0-2.3 1.3-3.6 2.3-5 .3 1.3.9 2.1 1.8 2.6.7-2.1.6-4.4 1.8-6.7Z',
+  moon: 'M19.5 14.6A7.6 7.6 0 1 1 9.4 4.5a6.1 6.1 0 0 0 10.1 10.1Z',
+  calendar: 'M6.5 5.5h11a2.5 2.5 0 0 1 2.5 2.5v9a2.5 2.5 0 0 1-2.5 2.5h-11A2.5 2.5 0 0 1 4 17V8a2.5 2.5 0 0 1 2.5-2.5ZM8 3.5v4M16 3.5v4M4 10h16M8.5 14l2 2 4-4',
+} as const
+
+export function AchievementGlyph({ name, className }: { name: keyof typeof ACHIEVEMENT_PATHS; className?: string }) {
+  return (
+    <svg viewBox="0 0 24 24" className={className} aria-hidden fill="none" stroke="currentColor" strokeWidth={1.8} strokeLinecap="round" strokeLinejoin="round">
+      <path d={ACHIEVEMENT_PATHS[name]} />
+    </svg>
+  )
+}
+
+export function ArrowIcon({ className }: { className?: string }) {
+  return (
+    <svg viewBox="0 0 16 16" className={className} aria-hidden fill="none" stroke="currentColor" strokeWidth={1.6} strokeLinecap="round" strokeLinejoin="round">
+      <path d="M3 8h9M8.5 4.5 12 8l-3.5 3.5" />
+    </svg>
+  )
+}

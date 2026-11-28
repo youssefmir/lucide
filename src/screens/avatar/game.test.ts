@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { initialStatuses } from '../../levers'
-import { achievements, emptyLog, level, nextCheckin, questStreak, recordProgress, recordQuest, streak, totalXp, XP_FIRST_CHECK, XP_MONTHLY_CHECKIN, XP_QUEST, XP_WELCOME } from './progress'
+import { achievements, emptyLog, nextReward, points, level, nextCheckin, questStreak, recordProgress, recordQuest, streak, totalXp, XP_FIRST_CHECK, XP_MONTHLY_CHECKIN, XP_QUEST, XP_WELCOME } from './progress'
 import { dailyQuest, formatSleep, weeklySteps, type DayValue } from './quest'
 import { zoneState, zoneStates, ZONES } from './zones'
 
@@ -73,8 +73,14 @@ describe('progress', () => {
   it('unlocks achievements for showing up, including a rest day', () => {
     let log = recordProgress(emptyLog(), states, '2026-11-28')
     log = recordQuest(log, '2026-11-28', 'rest')
-    const unlocked = achievements(log, states, '2026-11-28').filter((a) => a.unlocked).map((a) => a.id)
-    expect(unlocked).toEqual(['first', 'senses', 'rest'])
+    const list = achievements(log, states, '2026-11-28')
+    expect(list.filter((a) => a.unlocked).map((a) => a.id)).toEqual(['first', 'senses', 'rest'])
+    expect(points(list)).toBe(50 + 100 + 50)
+  })
+
+  it('points to the closest reward still locked, with its progress', () => {
+    const list = achievements(recordProgress(emptyLog(), states, '2026-11-28'), states, '2026-11-28')
+    expect(nextReward(list)).toMatchObject({ id: 'half', current: 2, target: 4 })
   })
 
   it('computes levels and the next check-in', () => {
