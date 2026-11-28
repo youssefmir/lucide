@@ -18,7 +18,7 @@ Lucide is prevention, not screening. It never tests memory: screening people wit
 2. Hear at 70 (headphones on the jury): a dinner as Marc could hear it at 70, then with hearing aids. Wearing hearing aids is associated with 19 % lower risk of long-term cognitive decline [FACTS 2c].
 3. Vision: a tumbling E from 1 metre, sized with a bank card, then the room through a cataract and after surgery [FACTS 3, 8].
 4. Falls at home: a photo of Marc's hallway. The photo checker marks the rug and the cable, and Claude says what to move first. Falls are the most common cause of head injuries [FACTS 17], and head injury is one of the 14 factors [FACTS 1]. This is prevention at its plainest: move the rug before the fall.
-5. The avatar: Marc's body, organ by organ. Each check he does lights its organ, and every check earns the same points, whatever the result. Today's quest comes from his Thryve data; after a short night it becomes a 10-minute stretch, because a rest day counts [FACTS 5].
+5. The avatar: Marc's body, organ by organ. Achievements turn into Alan Play points for the Alan Shop, a programme more than 30 % of members already use each week [ALAN]. Each check he does lights its organ and earns the same XP, whatever the result. Today's quest comes from his Thryve data; after a short night it becomes a 10-minute stretch, because a rest day counts [FACTS 5].
 6. Result: the circle of the 14 factors, and 3 actions written by Claude from facts our code computes. Find an ENT on Alan Map. Shop €0 glasses at Alan Shop.
 
 **Why it works for Alan (30 s)**
