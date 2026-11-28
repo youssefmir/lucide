@@ -1,0 +1,38 @@
+@import 'tailwindcss';
+
+@theme {
+  --font-sans: 'Inter', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+
+  /* White page, near-black ink, a grey hero panel, hairlines. */
+  --color-frame: #ffffff;
+  --color-page: #ededed;
+  --color-panel: #f0f0f0;
+  --color-ink: #1a1a1a;
+  --color-quiet: #8f8f8f;
+  --color-muted: #5c5c5c;
+  --color-line: #e3e3e3;
+  --color-pill: #ffffff;
+
+  /* Lever statuses, shared by every screen. */
+  --color-lever-green: #2f8f5b;
+  --color-lever-orange: #e2702a;
+  --color-lever-unknown: #c4c4be;
+}
+
+html {
+  scroll-behavior: smooth;
+  scroll-padding-top: 6rem;
+}
+
+html,
+body {
+  background: var(--color-frame);
+  color: var(--color-ink);
+  -webkit-font-smoothing: antialiased;
+}
+
+body {
+  margin: 0;
+  font-family: var(--font-sans);
+}

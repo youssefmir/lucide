@@ -112,7 +112,7 @@ Safe wordings: "Alan contracts include the 100 % Santé baskets" (not "contrats 
 
 ## Tech
 
-- **Frontend**: React 19, TypeScript, Vite, Tailwind 4, Vitest, npm, Node 24 (Pulsar's stack). Mobile first: a phone-width column centred on desktop. Charts in hand-written SVG.
+- **Frontend**: React 19, TypeScript, Vite, Tailwind 4, Vitest, npm, Node 24 (Pulsar's stack). One scrolling page, one section per screen, responsive (phone and desktop). Art direction: the style of rio.vignemale.com: white page, a grey rounded hero panel, Inter with tight-tracked weight-500 titles in two tones (a grey line, then a black one), light body text, mono uppercase section labels followed by a hairline, pill-shaped nav and controls, a black button with a white arrow square, no shadows or gradients. Shared pieces in `src/ui/`. Charts in hand-written SVG.
 - **Server**: Node 24 with Hono. It serves the built app and `/api/*`, and `/healthz` for Qovery. The port comes from `PORT` (default 8080).
 - **Watch data**: `scripts/build-watch-summary.ts` turns the local Thryve files (`data/thryve/`, from the release `thryve-data`) into `server/data/watch-summary.json`, which is committed. It holds weekly means, not the raw files. The code keeps Thryve's data type IDs (1000 Steps, 2000 SleepDuration, 3030 VO2max) so that the live Thryve API can replace the file.
 - **Deployment**: a Dockerfile at the root, deployed by Qovery from the private GitHub repository.
