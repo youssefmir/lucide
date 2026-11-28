@@ -8,6 +8,7 @@ import { members } from './routes/members.ts'
 import { pathway } from './routes/pathway.ts'
 import { createGoogleHealthRoutes } from './routes/googleHealth.ts'
 import { createRoomCheckRoutes } from './routes/roomCheck.ts'
+import { createAvatarMessageRoutes } from './routes/avatarMessage.ts'
 import { createThryveRoutes } from './routes/thryve.ts'
 import { createThryveProfileRoutes } from './routes/thryveProfiles.ts'
 
@@ -22,6 +23,7 @@ export function createApp({ staticRoot = './dist' }: { staticRoot?: string } = {
   app.route('/api/thryve-profile', createThryveProfileRoutes())
   app.route('/api/google-health', createGoogleHealthRoutes())
   app.route('/api/room-check', createRoomCheckRoutes())
+  app.route('/api/avatar-message', createAvatarMessageRoutes())
   app.all('/api/*', (c) => c.json({ error: 'Not found' }, 404))
 
   // The built app, then index.html for any other path (single-page app).

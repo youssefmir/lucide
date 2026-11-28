@@ -7,7 +7,9 @@
 
 import { lazy, Suspense, useEffect, useMemo, useState } from 'react'
 import { useNavigation } from '../../navigation'
+import { useAuth } from '../../state/AuthContext'
 import { useCheckup } from '../../state/CheckupContext'
+import { firstName } from '../../members'
 import { Button, Card, Chip, Label, cx } from '../../ui'
 import { level, loadLog, nextCheckin, recordProgress, recordQuest, saveLog, streak, totalXp, XP_QUEST } from './progress'
 import { dailyQuest, type DayValue } from './quest'
@@ -54,6 +56,8 @@ export function AvatarHub() {
   const lvl = level(xp)
   const months = streak(log, today())
   const questDone = log.quests.includes(today())
+  const { user } = useAuth()
+  const message = useAvatarMessage(states, quest, months)
   const doneCount = Object.values(states).filter((s) => s !== 'todo').length
 
   function open(id: ZoneId) {
@@ -97,6 +101,16 @@ export function AvatarHub() {
           </p>
           <p className="mt-1 text-sm font-light text-muted">Every check counts the same, whatever the result.</p>
         </div>
+
+        {message && (
+          <div className="flex flex-col gap-2" aria-live="polite">
+            <div className="flex flex-wrap items-center gap-2">
+              <Label className="text-ink">{user ? `For ${firstName(user.name)}, today` : 'Today'}</Label>
+              {message.source === 'claude' && <Chip>Written by Claude</Chip>}
+            </div>
+            <p className="text-xl leading-snug font-medium tracking-[-0.02em] text-balance">{message.message}</p>
+          </div>
+        )}
 
         <Card className="flex flex-col gap-3">
           <div className="flex flex-wrap items-center justify-between gap-2">
@@ -162,4 +176,20 @@ export function AvatarHub() {
       </div>
     </section>
   )
+}
+
+/** The avatar's line of the day, written by Claude from the facts the code computed (or a template). */
+function useAvatarMessage(states: Record<ZoneId, ZoneState>, quest: { kind: string; title: string } | null, streakMonths: number) {
+  const [message, setMessage] = useState<{ message: string; source: 'claude' | 'template' } | null>(null)
+  const body = quest ? JSON.stringify({ zones: states, quest: { kind: quest.kind, title: quest.title }, streakMonths }) : null
+  useEffect(() => {
+    if (!body) return
+    const controller = new AbortController()
+    fetch('/api/avatar-message', { method: 'POST', headers: { 'content-type': 'application/json' }, body, signal: controller.signal })
+      .then((r) => (r.ok ? r.json() : null))
+      .then((answer) => answer && typeof answer.message === 'string' && setMessage(answer))
+      .catch(() => {})
+    return () => controller.abort()
+  }, [body])
+  return message
 }
