@@ -9,6 +9,7 @@ import { Button, Card, Chip, Label, NumberedItem, Screen, StatusDot, cx } from '
 import { Audiogram } from './Audiogram'
 import { MicUnavailableError, createSimulatorEngine, type SimulatorEngine } from './engine'
 import { PlayButton, Segmented, Switch } from './parts'
+import { Spectrum } from './Spectrum'
 import { useHearingProfile } from './profile'
 import { DEFAULT_TARGET_AGE, MAX_TARGET_AGE, simulatedLossDb } from './rules'
 import { lineAt, useTranscript } from './transcript'
@@ -235,6 +236,15 @@ export default function HearingSimulatorScreen() {
           </p>
         </Card>
       </div>
+
+      {/* For the room: while one judge listens, everyone sees the high pitches fade. */}
+      <Card className="flex flex-col gap-5">
+        <div className="flex flex-col gap-1">
+          <Label>See the sound</Label>
+          <p className="text-2xl font-medium tracking-[-0.03em]">The orange is what you would lose.</p>
+        </div>
+        <Spectrum engine={engine} active={playing} />
+      </Card>
 
       <div className="mt-6 grid gap-6 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]">
         <div className="flex flex-col gap-3">

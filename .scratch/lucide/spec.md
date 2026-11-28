@@ -19,7 +19,7 @@ Alan members aged 45 to 65. A caregiver mode comes later.
 3. **Assertive tone.** We sell Alan's products with confidence: "Your glasses are €0 at Alan Shop", "Find an ENT on Alan Map". Two accuracy rules only: every figure comes from `docs/FACTS.md`, every Alan service from `docs/ALAN.md`. We never claim a service Alan doesn't have.
 4. **The code decides, Claude writes.** Thresholds, lever statuses, priorities and reimbursements are computed in code. Claude only turns these facts into text.
 5. **No personal risk percentage.** The Lancet shares are population figures: we show a lever's share of dementia cases, never "your risk".
-6. **Product first.** The tests are orientation tests, good enough for a demo, labelled "orientation test, not a diagnosis".
+6. **Product first.** The tests are good enough for a demo. No disclaimer lines and no "X, not Y" phrasing in the UI (user's decision, 28 November).
 7. **English everywhere in the product**: UI, test digits, copy, README. French official terms keep a short gloss: "100 % Santé (France's zero out-of-pocket scheme)".
 8. **Mic and webcam stay in the browser.** Only scores and answers reach the server and Claude.
 
@@ -74,7 +74,7 @@ A hidden picker opens any of the 1,000 members: `?member=U0123` in the URL, or a
 
 The welcome screen opens optional health checks. The fall prevention check for older members reuses the vision check and any walking activity already in the member's check-up.
 
-The member reviews a photo of a route they use often. The demo shows annotated hallway and bathroom photos. For personal photos, OWL-ViT runs in the browser and suggests objects to verify in person. The member confirms what is in the way and can download a checklist. Lighting, slippery surfaces and the need for a grab bar are checked in person. The photo stays in browser memory.
+The member reviews a photo of a route they use often. The demo shows annotated hallway and bathroom photos. For personal photos, OWL-ViT runs in the browser and names objects to verify in person. SlimSAM uses the detection boxes to trace each visible object. Each suggestion explains why the object may get in the way and how to clear the route. The member confirms objects and can add the checklist to their care summary. Lighting, slippery surfaces, step edges and the need for a grab bar are checked in person. The photo stays in browser memory.
 
 Members who report more than one fall in the past year are directed to their GP. Use the sources in `docs/FACTS.md` for the home checklist and the GP referral.
 

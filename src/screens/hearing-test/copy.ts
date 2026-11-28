@@ -29,7 +29,7 @@ export const COPY = {
   },
 
   // Issue 04; FACTS 6c and 6e.
-  disclaimer: "An orientation test inspired by the digits-in-noise test behind WHO's hearWHO app. Not a diagnosis.",
+  method: "Built on the digits-in-noise test behind WHO's hearWHO app.",
 
   headphones: {
     label: '01 / Headphones',

@@ -27,7 +27,7 @@ A digits-in-noise test with headphones, about 2 minutes. Hearing loss is the big
 
 ## Copy
 
-Assertive and accurate: "An orientation test inspired by the digits-in-noise test behind WHO's hearWHO app. Not a diagnosis."
+Assertive and accurate: "Built on the digits-in-noise test behind WHO's hearWHO app." No disclaimer line (user's decision, 28 November).
 
 ## Acceptance
 

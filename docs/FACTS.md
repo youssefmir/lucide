@@ -550,6 +550,7 @@ These thresholds sit in the code; the app does not show them as figures.
 ## 14. Preventing falls at home
 
 - [Assurance Maladie guidance for older people](https://www.ameli.fr/assure/sante/bons-gestes/seniors/prevenir-chutes-personnes-agees). Clear paths, secure loose cables and remove loose rugs or use non-slip mats. Check lighting, the bath or shower surface and support bars in person.
+- [CDC STEADI home safety checklist](https://www.cdc.gov/steadi/pdf/steadi-brochure-checkforsafety-508.pdf). Check stair edges, clutter, walking space and handrails. In the bathroom, check slipping surfaces and the support needed to stand from the toilet or step in and out of the bath.
 - [HAS guidance on repeated falls](https://www.has-sante.fr/jcms/c_793371/fr/evaluation-et-prise-en-charge-des-personnes-agees-faisant-des-chutes-repetees). At least two falls in twelve months warrant clinical assessment.
 - [CDC STEADI Timed Up and Go](https://www.cdc.gov/steadi/media/pdfs/STEADI-Assessment-TUG-508.pdf). Start seated in an armchair. Time the walk to a marker 3 metres away, the turn, the return and the final sit at the person's usual pace. A helper stays nearby. Lucide records elapsed time for a discussion with a clinician.
 

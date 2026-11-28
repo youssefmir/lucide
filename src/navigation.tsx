@@ -14,8 +14,12 @@ function withTransition(change: () => void) {
   } catch {
     // Old browsers: no transition anyway.
   }
-  if (!reduced && typeof document.startViewTransition === 'function') {
-    document.startViewTransition(() => flushSync(change))
+  // A hidden page can't run a transition (the browser aborts it): change at once.
+  if (!reduced && document.visibilityState === 'visible' && typeof document.startViewTransition === 'function') {
+    const transition = document.startViewTransition(() => flushSync(change))
+    // An aborted transition only means no animation; the page has changed all the same.
+    transition.ready.catch(() => {})
+    transition.finished.catch(() => {})
   } else {
     change()
   }

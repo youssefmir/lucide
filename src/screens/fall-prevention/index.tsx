@@ -5,7 +5,7 @@ import { Button, Card, Screen } from '../../ui'
 import { AlanLinks, ALAN_MO, ALAN_PHYSIO } from '../../ui/alan'
 import { AddToSummary } from '../../ui/AddToSummary'
 import { downloadText } from '../../ui/download'
-import { EXAMPLES, HAZARD_GUIDANCE, PHOTO_HAZARD_TYPES, PHOTO_LABELS, type Hazard, type Room, type ScanResponse } from './hazards'
+import { EXAMPLES, HAZARD_GUIDANCE, PHOTO_HAZARD_TYPES, PHOTO_LABELS, ROOM_CHECKS, type Hazard, type Room, type ScanRequest, type ScanResponse } from './hazards'
 import { MobilityCheck } from './MobilityCheck'
 import { HomeFollowUp } from './HomeFollowUp'
 
@@ -14,14 +14,16 @@ const BONE_ADVICE = 'Tell your GP about the fracture. Ask whether a bone health 
 const BONE_SOURCE = 'https://pubmed.ncbi.nlm.nih.gov/29254858/'
 const EXAMPLE_AFTER = '/images/fall-prevention-hallway-after.webp'
 const SOURCE = 'https://www.ameli.fr/assure/sante/bons-gestes/seniors/prevenir-chutes-personnes-agees'
+const CDC_SOURCE = 'https://www.cdc.gov/steadi/pdf/steadi-brochure-checkforsafety-508.pdf'
 const SUPPORTED_TYPES = ['image/jpeg', 'image/png', 'image/webp']
 
 type HazardType = keyof typeof HAZARD_GUIDANCE
-type Phase = 'loading' | 'scanning' | 'complete' | 'failed'
+type Phase = 'loading' | 'scanning' | 'segmenting' | 'complete' | 'failed'
 
 const SCAN_MESSAGES: Record<Phase, string> = {
   loading: 'Downloading the photo checker. The first scan may take a while.',
   scanning: 'Looking for objects in your photo.',
+  segmenting: 'Drawing the object outlines. You can start checking the list now.',
   complete: '',
   failed: 'The photo check did not finish. Try another photo, or check your passage by hand.',
 }
@@ -49,7 +51,7 @@ function ChecklistItem({ type, number, active, onChange }: {
           {number !== undefined && <span aria-hidden className="grid size-5 shrink-0 place-items-center rounded-full bg-ink text-xs text-white">{number}</span>}
           {label}
         </span>
-        <span id={descriptionId} className="block space-y-1 text-sm">
+        <span id={descriptionId} className="block space-y-1 text-base leading-snug">
           <span className="block text-muted">{why}</span>
           <span className="block">{action}</span>
         </span>
@@ -80,26 +82,38 @@ function RoomPhoto({ src, alt, example, hazards, confirmed }: {
           className="pointer-events-none absolute inset-0 size-full"
           aria-hidden="true"
         >
-          {hazards.map(({ type, box }) => (
-            <rect
-              key={type}
-              x={box.xmin * 100}
-              y={box.ymin * 100}
-              width={(box.xmax - box.xmin) * 100}
-              height={(box.ymax - box.ymin) * 100}
-              stroke={confirmed.has(type) ? '#086342' : '#633b10'}
-              fill={confirmed.has(type) ? '#27b67e' : '#fbb046'}
-              fillOpacity="0.22"
-              strokeWidth="2.5"
-              vectorEffect="non-scaling-stroke"
-            />
-          ))}
+          {hazards.map(({ type, box, mask }) => {
+            const colour = confirmed.has(type) ? '#086342' : '#9f4a0a'
+            return mask ? (
+              <path
+                key={type}
+                data-hazard-mask={type}
+                d={mask.path}
+                transform={`scale(${100 / mask.width} ${100 / mask.height})`}
+                fill={colour}
+                fillOpacity="0.58"
+              />
+            ) : (
+              <rect
+                key={type}
+                x={box.xmin * 100}
+                y={box.ymin * 100}
+                width={(box.xmax - box.xmin) * 100}
+                height={(box.ymax - box.ymin) * 100}
+                stroke={colour}
+                fill={colour}
+                fillOpacity="0.16"
+                strokeWidth="2.5"
+                vectorEffect="non-scaling-stroke"
+              />
+            )
+          })}
         </svg>
         {hazards.map(({ type, box }, index) => (
           <span
             key={type}
             aria-hidden
-            style={{ left: `${Math.min(box.xmin * 100, 72)}%`, top: `${Math.min(box.ymin * 100, 88)}%` }}
+            style={{ left: `${Math.min(box.xmin * 100, 63)}%`, top: `${Math.min(box.ymin * 100, 88)}%` }}
             className="pointer-events-none absolute whitespace-nowrap rounded-full bg-ink px-2 py-1 text-[11px] leading-tight font-medium text-white shadow-sm sm:text-xs"
           >
             {index + 1} {PHOTO_LABELS[type]}
@@ -141,7 +155,8 @@ function FallPreventionCheck() {
 
   const example = !photoUrl
   const examplePhoto = EXAMPLES[room]
-  const visibleHazards = example ? examplePhoto.hazards : hazards
+  const visibleHazards = example && !hazards.length ? examplePhoto.hazards : hazards
+  const hasOutlines = visibleHazards.some((hazard) => !!hazard.mask)
   const unmarkedTypes = PHOTO_HAZARD_TYPES
     .filter((type) => !visibleHazards.some((hazard) => hazard.type === type))
   const busy = phase === 'loading' || phase === 'scanning'
@@ -169,6 +184,7 @@ function FallPreventionCheck() {
     setPhotoFile(undefined)
     setBefore(undefined)
     setShowExampleAfter(false)
+    setHazards([])
     setFileError('')
     setConfirmed(new Set())
   }
@@ -190,36 +206,67 @@ function FallPreventionCheck() {
     setHazards([])
     setPhase('loading')
 
+    scan(photo)
+  }
+
+  function scan(photo: File, targets?: Hazard[]) {
+    let latest = targets
     try {
       const worker = new Worker(new URL('./detector.worker.ts', import.meta.url), { type: 'module' })
       const finish = (status: 'complete' | 'failed') => {
         stopScan.current()
         setPhase(status)
       }
-      const deadline = window.setTimeout(() => finish('failed'), 120_000)
+      const fallback = () => finish(latest ? 'complete' : 'failed')
+      const deadline = window.setTimeout(fallback, 120_000)
       stopScan.current = () => {
         window.clearTimeout(deadline)
         worker.terminate()
         stopScan.current = () => {}
       }
       worker.onmessage = ({ data }: MessageEvent<ScanResponse>) => {
-        if (data.status === 'scanning') setPhase('scanning')
-        if (data.status === 'done') {
+        if (data.status === 'scanning' || data.status === 'segmenting') setPhase(data.status)
+        if (data.status === 'detected' || data.status === 'done') {
+          latest = data.hazards
           setHazards(data.hazards)
-          finish('complete')
+          if (data.status === 'done') finish('complete')
         }
-        if (data.status === 'failed') finish('failed')
+        if (data.status === 'failed') fallback()
       }
-      worker.onerror = () => finish('failed')
-      worker.postMessage(photo)
+      worker.onerror = fallback
+      worker.postMessage({ photo, hazards: targets } satisfies ScanRequest)
     } catch {
       stopScan.current()
-      setPhase('failed')
+      setPhase(latest ? 'complete' : 'failed')
     }
   }
 
+  async function segmentExample() {
+    stopScan.current()
+    const controller = new AbortController()
+    stopScan.current = () => controller.abort()
+    setPhase('segmenting')
+    try {
+      const response = await fetch(examplePhoto.src, { signal: controller.signal })
+      if (!response.ok) throw new Error('Example photo unavailable')
+      const photo = new File([await response.blob()], 'room.webp', { type: 'image/webp' })
+      if (!controller.signal.aborted) scan(photo, examplePhoto.hazards)
+    } catch {
+      if (!controller.signal.aborted) setPhase('complete')
+    }
+  }
+
+  function chooseRoom(next: Room) {
+    if (next === room) return
+    setRoom(next)
+    const nextChecks: readonly HazardType[] = ROOM_CHECKS[next]
+    const unavailable = new Set<HazardType>(ROOM_CHECKS[room].filter((type) => !nextChecks.includes(type)))
+    setConfirmed((active) => new Set([...active].filter((type) => !unavailable.has(type))))
+    setBefore(undefined)
+  }
+
   function downloadChecklist() {
-    downloadText('lucide-fall-prevention.txt', ['My fall prevention checklist', '', ...actions.map((item) => `- ${item}`), '', SOURCE])
+    downloadText('lucide-fall-prevention.txt', ['My fall prevention checklist', '', ...actions.map((item) => `- ${item}`), '', SOURCE, CDC_SOURCE])
   }
 
   return (
@@ -266,6 +313,20 @@ function FallPreventionCheck() {
             <Button onClick={() => filePicker.current?.click()}>Choose a photo</Button>
           </div>
           <p className="text-sm text-muted">Your photo stays in this browser.</p>
+          {example && !hasOutlines && phase !== 'segmenting' && <Button variant="secondary" onClick={() => void segmentExample()}>Show object outlines</Button>}
+          {photoFile && (
+            <label className="flex flex-wrap items-center gap-2 text-sm font-medium">
+              Which room is this?
+              <select
+                className="min-h-10 rounded-xl border border-line bg-white px-3"
+                value={room}
+                onChange={(event) => chooseRoom(event.currentTarget.value === 'Bathroom' ? 'Bathroom' : 'Hallway')}
+              >
+                <option value="Hallway">Hallway or other passage</option>
+                <option value="Bathroom">Bathroom</option>
+              </select>
+            </label>
+          )}
           {example && room === 'Hallway' && (
             <Button variant="secondary" onClick={() => setShowExampleAfter((open) => !open)}>
               {showExampleAfter ? 'Hide the after photo' : 'See the hallway after changes'}
@@ -295,10 +356,11 @@ function FallPreventionCheck() {
               ))}
             </fieldset>
           )}
-          {!example && !busy && unmarkedTypes.length > 0 && (
+          {!busy && unmarkedTypes.length > 0 && (
             <details>
-              <summary className="cursor-pointer py-2 font-medium">Mark another object</summary>
+              <summary className="cursor-pointer py-2 font-medium">Check for other objects</summary>
               <div className="mt-1 space-y-2">
+                <p className="text-sm text-muted">The photo check can miss things. Only mark items you can see in your path.</p>
                 {unmarkedTypes.map((type) => (
                   <ChecklistItem key={type} type={type} active={confirmed.has(type)} onChange={() => toggle(type)} />
                 ))}
@@ -324,24 +386,20 @@ function FallPreventionCheck() {
         </Card>
       )}
 
-      <HomeFollowUp memberId={memberId} room={example ? room + ' example' : 'My room'} selected={confirmed} />
+      <HomeFollowUp memberId={memberId} room={example ? room + ' example' : room} selected={confirmed} />
 
       <MobilityCheck times={mobilityTimes} onResult={(test, seconds) => setMobilityTimes((prev) => ({ ...prev, [test]: seconds }))} />
 
       <div className="grid gap-4 lg:grid-cols-2">
         <Card>
           <h3 className="mb-3 text-xl font-medium">Check the route in person</h3>
-          <div className="space-y-2">
-            <ChecklistItem type="lighting" active={confirmed.has('lighting')} onChange={() => toggle('lighting')} />
-            <ChecklistItem type="slippery" active={confirmed.has('slippery')} onChange={() => toggle('slippery')} />
-          </div>
-          {(room === 'Bathroom' || !example) && (
-            <fieldset className="mt-4 space-y-2">
-              <legend className="mb-2 font-medium">In the bathroom</legend>
-              <ChecklistItem type="bathGrip" active={confirmed.has('bathGrip')} onChange={() => toggle('bathGrip')} />
-              <ChecklistItem type="bathSupport" active={confirmed.has('bathSupport')} onChange={() => toggle('bathSupport')} />
-            </fieldset>
-          )}
+          <p className="mb-3 text-sm text-muted">Ask someone to help you check the route in your usual lighting.</p>
+          <fieldset className="space-y-2">
+            <legend className="mb-2 font-medium">{room === 'Bathroom' ? 'In the bathroom' : 'In the hallway or on the stairs'}</legend>
+            {ROOM_CHECKS[room].map((type) => (
+              <ChecklistItem key={type} type={type} active={confirmed.has(type)} onChange={() => toggle(type)} />
+            ))}
+          </fieldset>
           <fieldset className="mt-5">
             <legend className="mb-2 font-medium">Have you fallen more than once in the past year?</legend>
             <div className="flex flex-wrap gap-5">
@@ -417,9 +475,10 @@ function FallPreventionCheck() {
           </>
         )}
       </Card>
-      <a className="self-start text-sm text-muted underline underline-offset-4" href={SOURCE}>
-        Home safety advice from Assurance Maladie
-      </a>
+      <div className="flex flex-wrap gap-4 text-sm text-muted underline underline-offset-4">
+        <a href={SOURCE}>Home safety advice from Assurance Maladie</a>
+        <a href={CDC_SOURCE}>CDC home safety checklist</a>
+      </div>
     </Screen>
   )
 }

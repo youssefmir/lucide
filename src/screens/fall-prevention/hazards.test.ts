@@ -31,7 +31,18 @@ describe('photo hazard suggestions', () => {
   it('keeps floor-level cables and drops matches high in the frame', () => {
     expect(toHazards([
       { label: 'a black power cable', score: 0.23, box: { ...box, ymin: 0.04, ymax: 0.26 } },
-      { label: 'a power cord', score: 0.11, box },
+      { label: 'a power cord', score: 0.20, box },
     ])).toEqual([{ type: 'cable', box }])
+  })
+
+  it('looks for smaller clutter with stronger matching and floor-level framing', () => {
+    const toy = { xmin: 0.65, ymin: 0.63, xmax: 0.76, ymax: 0.74 }
+    expect(toHazards([
+      { label: 'a crumpled towel on the floor', score: 0.31, box: { ...box, ymin: 0.02, ymax: 0.27 } },
+      { label: 'a low footstool in a walkway', score: 0.16, box },
+      { label: 'a toy on the floor', score: 0.31, box: { xmin: 0.02, ymin: 0.30, xmax: 0.9, ymax: 0.93 } },
+      { label: 'a small round ball on the floor', score: 0.29, box: toy },
+      { label: 'a backpack or shopping bag on the floor', score: 0.29, box },
+    ])).toEqual([{ type: 'toy', box: toy }, { type: 'bag', box }])
   })
 })

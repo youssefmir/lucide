@@ -4,6 +4,7 @@
 
 - Continue as a guest, choose a concern, and complete a check without an account or a watch.
 - In **Steadiness at home**, open the hallway example. Confirm the cable, save the action, open the paired before and after image, and mark the action done. The bathroom example adds a bath mat and slippers. Personal photos and the comparison stay in memory while the page is open. Confirmed actions you save stay on this browser.
+- Import a room photo. [OWL-ViT](https://huggingface.co/Xenova/owlvit-base-patch32) can suggest rugs, cords, boxes, shoes, clothes or towels, bags, low stools and toys. [SlimSAM](https://huggingface.co/Xenova/slimsam-77-uniform/tree/7c8459c48dabad6291b384c97be46c451c25d6c4) outlines the objects from their boxes. The card keeps the name and advice if a mask is unavailable. Use the [CDC checklist](https://www.cdc.gov/steadi/pdf/steadi-brochure-checkforsafety-508.pdf) to verify lighting, stairs, walking space and bathroom supports in person.
 - The supervised Timed Up and Go and five chair rises use the same timer. Both times and any fracture referral appear in the downloadable checklist. Ask the member to take this to their GP or physiotherapist.
 - On **Sleep**, answer the breathing questions and add a morning to the diary. The diary can be downloaded and stays on this browser across visits.
 - On **Breathing**, record recurring symptoms and exposures. The summary can be taken to a GP to discuss spirometry.

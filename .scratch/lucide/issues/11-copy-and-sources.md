@@ -12,7 +12,7 @@ Spec: [../spec.md](../spec.md)
 - **Checks**: every figure matches `docs/FACTS.md`, and every Alan service matches `docs/ALAN.md`. Fix any drift.
 - **A "Sources" sheet**, opened from a footer link: the studies and standards used, with links.
 - **Footer lines**:
-  - "Lucide is a prevention check-up, not a medical device. Orientation tests, not a diagnosis."
+  - (Removed on 28 November at the user's request: no disclaimer lines in the UI.)
   - "Watch data: synthetic dataset from Thryve."
   - "Your mic and camera stay in your browser."
 
