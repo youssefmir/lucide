@@ -149,6 +149,12 @@ Safe wordings: "Alan contracts include the 100 % Santé baskets" (not "contrats 
 
   Not reused: the hearing audio (browser speech synthesis, not mixable), the iris distance measurement (fragile), the results storage (tied to Pulsar's missions).
 
+## The prevention avatar
+
+The page "What you can change" opens on a 3D avatar: a body without skin (MakeHuman, CC0) with the organs of each check inside it (BodyParts3D and HuBMAP, CC BY 4.0), built from Pulsar's models by `scripts/build-avatar.mjs`. Brain: memory and sleep; inner ear: hearing; eyes: vision; heart: blood pressure; lungs: breathing; pancreas: blood sugar; leg bones: falls. Each organ takes the colour of its check (to do, done, a step to take) and opens it.
+
+The game follows Alan's Play challenge: experience points for each check done, the same whatever the result; a monthly check-in streak that restarts without blame; and a daily quest from the member's own steps and sleep (Thryve): a rest quest after a night of 6 hours or less, a quest when walking slips over weeks, otherwise a small step above the usual. The demo members read Thryve's hackathon data profiles live (`GET /api/thryve-profile/:memberId`, QA environment), with the summary file as a fallback.
+
 ## Out of scope
 
 - Memory or cognitive tests.

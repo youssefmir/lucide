@@ -170,6 +170,31 @@ export const SOURCE_GROUPS: readonly SourceGroup[] = [
         citation: 'Thryve provides the optional wearable connection. Demo profiles use illustrative readings.',
         url: 'https://www.thryve.health/',
       },
+      {
+        usedFor: "Today's quest: daily steps and sleep of the Thryve hackathon data profiles",
+        citation: 'Thryve Web API, daily dynamic values (QA environment).',
+        url: 'https://docs.thryve.health/',
+      },
+    ],
+  },
+  {
+    title: 'The avatar',
+    sources: [
+      {
+        usedFor: 'The body',
+        citation: 'MakeHuman Community hm08 base mesh, CC0 1.0, fitted by Pulsar.',
+        url: 'https://github.com/makehumancommunity/mpfb2',
+      },
+      {
+        usedFor: 'The organs of the male body',
+        citation: 'BodyParts3D, © The Database Center for Life Science, CC BY 4.0.',
+        url: 'https://dbarchive.biosciencedbc.jp/en/bodyparts3d/download.html',
+      },
+      {
+        usedFor: 'The organs of the female body, and the male lungs',
+        citation: 'HuBMAP Consortium, Human Reference Atlas 3D reference organs, CC BY 4.0.',
+        url: 'https://humanatlas.io/3d-reference-library',
+      },
     ],
   },
 ]
