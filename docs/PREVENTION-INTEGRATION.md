@@ -24,8 +24,11 @@ The staging integration uses the [user endpoint](https://docs.thryve.health/inte
 | `THRYVE_APP_AUTH` | The staging application's credentials as `authID:authSecret` |
 | `THRYVE_SESSION_SECRET` | A stable random signing secret of at least 32 characters |
 | `THRYVE_APP_ORIGIN` | The exact origin opening Lucide, e.g. `https://lucide.example` |
+| `THRYVE_ENVIRONMENT` | `qa` selects the hackathon API and widget hosts. The default is `production`. |
 
 Enable steps (1000) and sleep duration (2000) for a supported web source in the Thryve dashboard. In the guest flow, allow the two measures, open the widget, authorize the source, then refresh watch history. The app requests the last 28 complete days. It reports coverage and a single source per measure, selected by coverage. It uses an opaque, signed cookie for this browser to refer to its connection. The disconnect action queues removal at Thryve and clears the cookie after Thryve accepts the request.
+
+For a preset hackathon profile, use the paired QA credentials and put its ID in `THRYVE_END_USER_ID` in your local shell. Run `npm run thryve:check -- YYYY-MM-DD YYYY-MM-DD` with the profile's historical date range. The command reads the profile directly from QA and prints the count of days with steps and sleep. An empty result exits with code `2`. Configure the account, app and session credentials as secrets on the QA service for the personal watch connection flow.
 
 Apple Health and Health Connect require native mobile SDK integration. A production Alan rollout should bind the connection to an authenticated Alan member on the server and use the team's approved data handling and retention policies. The prototype leaves the connection disabled until all staging variables are configured.
 

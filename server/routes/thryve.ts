@@ -17,12 +17,14 @@ export function thryveConfig(env: NodeJS.ProcessEnv): Config | undefined {
   const app = env.THRYVE_APP_AUTH
   const secret = env.THRYVE_SESSION_SECRET
   const origin = env.THRYVE_APP_ORIGIN
+  const environment = env.THRYVE_ENVIRONMENT ?? 'production'
   if (!account?.includes(':') || !app?.includes(':') || !origin || !secret || secret.length < 32) return
+  if (environment !== 'production' && environment !== 'qa') return
   try {
     const url = new URL(origin)
     const local = url.protocol === 'http:' && ['localhost', '127.0.0.1'].includes(url.hostname)
     if (url.origin !== origin || (url.protocol !== 'https:' && !local)) return
-    return { client: createThryveClient(account, app), secret, origin }
+    return { client: createThryveClient(account, app, fetch, environment), secret, origin }
   } catch {
     return
   }

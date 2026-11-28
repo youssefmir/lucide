@@ -1,4 +1,14 @@
-const THRYVE = 'https://api.thryve.de'
+const ENDPOINTS = {
+  production: { api: 'https://api.thryve.de', widget: 'https://connect.thryve.de' },
+  qa: { api: 'https://api-qa.thryve.de', widget: 'https://connect.qa.thryve.de' },
+} as const
+
+type ThryveEnvironment = keyof typeof ENDPOINTS
+
+interface DateRange {
+  from: string
+  to: string
+}
 
 export interface WearableMetric {
   mean: number
@@ -56,14 +66,32 @@ export function summarizeWearable(payload: unknown, from: string, to: string): W
 export interface ThryveClient {
   token(alias: string): Promise<string>
   widget(token: string): Promise<string>
-  summary(token: string): Promise<WearableSummary>
+  summary(token: string, range?: DateRange): Promise<WearableSummary>
   remove(token: string): Promise<void>
 }
 
+export class ThryveRequestError extends Error {
+  constructor(status: number) {
+    super(`Thryve request failed (HTTP ${status})`)
+  }
+}
+
+function recentDays(): DateRange {
+  const now = Date.now()
+  const day = (offset: number) => new Date(now - offset * 86_400_000).toISOString().slice(0, 10)
+  return { from: day(28), to: day(1) }
+}
+
 /** The credentials and end-user tokens stay on the server. */
-export function createThryveClient(account: string, app: string, request = fetch): ThryveClient {
+export function createThryveClient(
+  account: string,
+  app: string,
+  request = fetch,
+  environment: ThryveEnvironment = 'production',
+): ThryveClient {
+  const endpoints = ENDPOINTS[environment]
   async function call(path: string, data: URLSearchParams | string, method = 'POST') {
-    const response = await request(THRYVE + path, {
+    const response = await request(endpoints.api + path, {
       method,
       headers: {
         authorization: 'Basic ' + Buffer.from(account).toString('base64'),
@@ -74,7 +102,7 @@ export function createThryveClient(account: string, app: string, request = fetch
       redirect: 'error',
       signal: AbortSignal.timeout(10_000),
     })
-    if (!response.ok) throw new Error('Thryve request failed')
+    if (!response.ok) throw new ThryveRequestError(response.status)
     return response
   }
 
@@ -89,14 +117,10 @@ export function createThryveClient(account: string, app: string, request = fetch
       const response = await call('/widget/v6/connection', JSON.stringify({ endUserId: token, locale: 'en' }))
       const data = await response.json()
       const url = new URL(data?.data?.url)
-      if (url.origin !== 'https://connect.thryve.de') throw new Error('Unexpected Thryve widget')
+      if (url.origin !== endpoints.widget) throw new Error('Unexpected Thryve widget')
       return url.href
     },
-    async summary(token) {
-      const now = new Date()
-      const day = (date: Date) => date.toISOString().slice(0, 10)
-      const to = day(new Date(now.getTime() - 86_400_000))
-      const from = day(new Date(now.getTime() - 28 * 86_400_000))
+    async summary(token, { from, to } = recentDays()) {
       const response = await call('/v5/dailyDynamicValues', new URLSearchParams({
         authenticationToken: token, startDay: from, endDay: to, valueTypes: '1000,2000',
       }))
