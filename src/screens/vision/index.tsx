@@ -4,8 +4,8 @@
 
 import { useNavigation } from '../../navigation'
 import { useCheckup } from '../../state/CheckupContext'
-import { Button, Card, Screen } from '../../ui'
-import { AlanLinks, ALAN_MAP, ALAN_SHOP, ALAN_VISION, NEW_TAB } from '../../ui/alan'
+import { Button, Card, Label, Screen } from '../../ui'
+import { AlanLinks, ALAN_MAP, ALAN_VISION } from '../../ui/alan'
 import { CataractSimulator } from './CataractSimulator'
 import { VisionTest } from './VisionTest'
 
@@ -23,8 +23,8 @@ export default function VisionScreen() {
       <VisionTest />
       <CataractSimulator />
       <Card className="space-y-3">
-        <h2 className="text-xl font-medium">Continue with Alan</h2>
-        <p>Alan offers a visual acuity check in its app. Bring any result you already have to your eye appointment.</p>
+        <Label className="text-ink">Already checked with Alan?</Label>
+        <p>Alan has its own acuity check in the app. Bring its result to your eye appointment.</p>
         <AlanLinks guide={ALAN_VISION} label="About the Alan vision check" />
         <label className="flex min-h-10 cursor-pointer items-center gap-3">
           <input
@@ -40,8 +40,6 @@ export default function VisionScreen() {
             <AlanLinks guide={ALAN_MAP} label="Find out about Alan Map" />
           </div>
         )}
-        <p>If you have a valid prescription, you can explore the optical offer in Alan Shop and check your cover.</p>
-        <a {...NEW_TAB} className="inline-block underline underline-offset-4" href={ALAN_SHOP}>Alan Shop optical offer</a>
       </Card>
     </Screen>
   )
