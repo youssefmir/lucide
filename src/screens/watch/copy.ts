@@ -105,7 +105,7 @@ export const COPY = {
         ]
     }
   },
-  noDoctor: 'No doctor to see for this one: start walking.',
+  noDoctor: 'No doctor to see for steps: keep walking.',
 
   sleepLabel: 'Sleep, a side signal',
   sleepTag: 'Not one of the 14 levers',
@@ -132,7 +132,7 @@ export const COPY = {
 
   smallPrint: 'Synthetic watch data from Thryve.',
   loading: 'Reading your watch data…',
-  notFound: (id: string) => `No member ${id} in the Thryve data.`,
+  notFound: "This member isn't in the Thryve data.",
   loadError: "The watch data didn't load.",
   retry: 'Try again',
   openPicker: 'Choose a member',

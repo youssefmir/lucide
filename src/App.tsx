@@ -4,6 +4,7 @@ import { SCREENS } from './screens'
 import { DebugMenu } from './shell/DebugMenu'
 import { MemberCard } from './shell/MemberCard'
 import { AuthScreen } from './shell/AuthScreen'
+import { SourcesSheet } from './shell/SourcesSheet'
 import { TestsPage } from './shell/TestsPage'
 import { useReveal } from './shell/useReveal'
 import { AuthProvider, useAuth } from './state/AuthContext'
@@ -71,6 +72,8 @@ function PageView({ page }: { page: Page }) {
 function Shell() {
   const { page, goTo, openTests } = useNavigation()
   const debug = useDebugMenu()
+  const [sourcesOpen, setSourcesOpen] = useState(false)
+  const closeSources = useCallback(() => setSourcesOpen(false), [])
   useReveal()
 
   return (
@@ -116,13 +119,21 @@ function Shell() {
       <main className="mx-auto w-full max-w-[90rem]">
         <PageView page={page} />
       </main>
-      <footer className="mx-auto mt-16 flex w-full max-w-[90rem] flex-col gap-1 border-t border-line py-10 sm:px-6">
-        <Label>An orientation check-up, not a diagnosis</Label>
-        <p className="text-sm font-light text-muted">
-          Lucide doesn't diagnose any condition. Each result points you to the right doctor and shows what Alan covers.
-          Shares of dementia cases from the Lancet Commission on dementia, 2024.
-        </p>
+      <footer className="mx-auto mt-16 grid w-full max-w-[90rem] gap-6 border-t border-line py-10 sm:grid-cols-[1fr_auto] sm:px-6">
+        <div className="flex flex-col gap-1.5 text-sm font-light text-muted">
+          <Label>An orientation check-up, not a diagnosis</Label>
+          <p>Lucide is a prevention check-up, not a medical device. Orientation tests, not a diagnosis.</p>
+          <p>Each result points you to the right doctor and shows what Alan covers.</p>
+          <p>Watch data: synthetic dataset from Thryve.</p>
+          <p>Your mic and camera stay in your browser.</p>
+        </div>
+        <div>
+          <Button variant="link" onClick={() => setSourcesOpen(true)}>
+            Sources
+          </Button>
+        </div>
       </footer>
+      <SourcesSheet open={sourcesOpen} onClose={closeSources} />
       <DebugMenu open={debug.open} onClose={debug.close} />
     </div>
   )

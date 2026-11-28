@@ -30,7 +30,7 @@ export function TestsPage() {
             {...reveal(320)}
             className="max-w-xl text-base leading-relaxed font-light tracking-[0.02em] text-muted lg:pb-2"
           >
-            Each step fills in some of your 14 levers. Your result then shows which doctor to see and what Alan covers.
+            Each test fills in some of your 14 levers. Your result then shows which doctor to see and what Alan covers.
           </p>
         </div>
 
@@ -76,11 +76,11 @@ export function TestsPage() {
               {done} of {total} steps done
             </p>
             <p className={cx('mt-1 text-[15px] font-light text-muted')}>
-              See your 14 levers and your next three steps. The levers you skip stay grey.
+              See your 14 levers and the 3 things to do first. The levers you skip stay grey.
             </p>
           </div>
           <Button variant={next ? 'secondary' : 'primary'} plain={!!next} onClick={() => goTo('result')}>
-            See your result
+            See the result
           </Button>
         </Card>
       </div>

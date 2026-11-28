@@ -22,10 +22,10 @@ export const COPY = {
     { title: 'See your result', text: 'The doctor to see, and what Alan covers.' },
   ],
 
-  // FACTS 1: Lancet Commission 2024, table 1 (hearing loss 7.0 %, the largest of the 14 shares).
+  // FACTS 1: Lancet Commission 2024, table 1 (hearing loss 7.0 %, high LDL cholesterol 6.9 %: both round to 7 %, the largest shares).
   why: {
     label: 'Why hearing',
-    text: '7 % of dementia cases are linked to hearing loss, the largest share of the 14 factors (Lancet Commission, 2024). Hearing well keeps conversations easy.',
+    text: '7 % of dementia cases are linked to hearing loss. With high LDL cholesterol, it is the largest of the 14 factors (Lancet Commission, 2024). Hearing well keeps conversations easy.',
   },
 
   // Issue 04; FACTS 6c and 6e.

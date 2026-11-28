@@ -124,7 +124,7 @@ export function AcuityTest({
       </div>
 
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <span className="text-sm font-light text-muted">Arrow keys work too. Not sure? Guess.</span>
+        <span className="text-sm font-light text-muted">Arrow keys work too. If you&apos;re not sure, guess.</span>
         <Button variant="link" onClick={onRestart}>
           Start over
         </Button>

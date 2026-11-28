@@ -57,7 +57,7 @@ export default function WelcomeScreen() {
               Each lever shows its share of dementia cases, from the Lancet Commission on dementia, 2024.
             </NumberedItem>
             <NumberedItem n={3} title="Book the right care">
-              Lucide names the doctor to see and what Alan covers, like class I hearing aids and class A glasses at €0.
+              Lucide names the doctor to see and what Alan covers. Class I hearing aids and class A glasses are €0 under 100 % Santé (France's zero out-of-pocket scheme).
             </NumberedItem>
           </ol>
         </div>

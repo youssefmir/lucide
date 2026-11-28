@@ -256,8 +256,8 @@ export default function HearingSimulatorScreen() {
               Only an ENT doctor, or a GP trained in otology, can write a first prescription for hearing aids.
             </NumberedItem>
             <NumberedItem n={2} title="Class I hearing aids are €0 with Alan.">
-              100 % Santé (France's zero out-of-pocket scheme) caps them at €950 per ear: €240 from the Sécurité sociale, €710
-              from Alan. You can renew them every 4 years.
+              100 % Santé (France's zero out-of-pocket scheme) caps them at €950 per ear: €240 from the Sécurité sociale (public
+              health insurance), €710 from Alan. You can renew them every 4 years.
             </NumberedItem>
           </ol>
           <div className="flex flex-col items-start gap-3">

@@ -5,6 +5,7 @@ import { useEffect, useState } from 'react'
 import { DEMO_MEMBERS } from '../../members'
 import type { MemberDetail } from '../../../server/data/watch-summary.types'
 import { useNavigation } from '../../navigation'
+import { useAuth } from '../../state/AuthContext'
 import { useCheckup } from '../../state/CheckupContext'
 import { Button, Card, Chip, Label, NumberedItem, Screen, StatusDot, cx } from '../../ui'
 import { MemberNotFoundError, useMember } from './api'
@@ -61,7 +62,7 @@ export default function WatchScreen() {
           {error ? (
             <>
               <p className="text-lg font-light">
-                {error instanceof MemberNotFoundError ? COPY.notFound(error.memberId) : COPY.loadError}
+                {error instanceof MemberNotFoundError ? COPY.notFound : COPY.loadError}
               </p>
               {error instanceof MemberNotFoundError ? (
                 <Button variant="secondary" onClick={() => setPicking(true)}>
@@ -88,6 +89,11 @@ export default function WatchScreen() {
 /** "Connected to your watch via Thryve", with the member's profile. A long press opens the picker. */
 function Connection({ member, onLongPress }: { member: MemberDetail | null; onLongPress: () => void }) {
   const { handlers } = useLongPress(onLongPress)
+  const { user } = useAuth()
+  // The member's name, never the raw Thryve id: a demo member's name, or the signed-in member's.
+  const name = member
+    ? (DEMO_MEMBERS.find((d) => d.memberId === member.id)?.name ?? (user?.memberId === member.id ? user.name : null))
+    : null
   return (
     <div
       {...handlers}
@@ -100,9 +106,8 @@ function Connection({ member, onLongPress }: { member: MemberDetail | null; onLo
           {COPY.connected}
         </span>
       </Chip>
+      {name && <Chip>{name}</Chip>}
       {member && <Chip>{COPY.member(member)}</Chip>}
-      {/* The demo members have names (spec): show the raw id only for the others. */}
-      {member && !DEMO_MEMBERS.some((d) => d.memberId === member.id) && <Chip>{member.id}</Chip>}
     </div>
   )
 }
