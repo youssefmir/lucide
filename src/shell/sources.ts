@@ -109,6 +109,35 @@ export const SOURCE_GROUPS: readonly SourceGroup[] = [
     ],
   },
   {
+    title: 'Falls, sleep and breathing',
+    sources: [
+      {
+        // FACTS 14
+        usedFor: 'Removing tripping hazards at home',
+        citation: 'Stark S, et al. Home hazard removal to reduce falls among community-dwelling older adults. JAMA Network Open 2021.',
+        url: 'https://doi.org/10.1001/jamanetworkopen.2021.22044',
+      },
+      {
+        // FACTS 14
+        usedFor: 'The five chair rises',
+        citation: 'Cruz-Jentoft AJ, et al. Sarcopenia: revised European consensus on definition and diagnosis. Age and Ageing 2019.',
+        url: 'https://pubmed.ncbi.nlm.nih.gov/30312372/',
+      },
+      {
+        // FACTS 15
+        usedFor: 'Questions in the sleep diary',
+        citation: 'Carney CE, et al. The Consensus Sleep Diary: standardizing prospective sleep self-monitoring. Sleep 2012.',
+        url: 'https://pmc.ncbi.nlm.nih.gov/articles/PMC3250369/',
+      },
+      {
+        // FACTS 15
+        usedFor: 'The GP discussion about breathing symptoms and spirometry',
+        citation: 'Haute Autorité de Santé. Détecter et diagnostiquer la BPCO.',
+        url: 'https://www.has-sante.fr/jcms/p_3118475/fr/detecter-et-diagnostiquer-la-bpco-meme-sans-symptome-apparent',
+      },
+    ],
+  },
+  {
     title: 'Air and questions',
     sources: [
       {
@@ -137,8 +166,8 @@ export const SOURCE_GROUPS: readonly SourceGroup[] = [
     sources: [
       {
         // FACTS 10
-        usedFor: 'The steps and sleep of the demo members',
-        citation: 'Thryve, a synthetic data set of one year of wearable data for 1,000 people.',
+        usedFor: 'Wearable history shown in Lucide',
+        citation: 'Thryve provides the optional wearable connection. Demo profiles use illustrative readings.',
         url: 'https://www.thryve.health/',
       },
     ],

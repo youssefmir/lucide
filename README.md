@@ -82,6 +82,7 @@ There were also two special prizes, "Best Play" and "Best Precision". Thryve was
 - [IDEES.md](IDEES.md) (history, kept in French): all the ideas we looked at, with their verdict.
 - [PLAN.md](PLAN.md) (history, kept in French): the chosen project, the modules, the schedule and the pitch.
 - [docs/THRYVE.md](docs/THRYVE.md) (history, kept in French): what the Thryve dataset contains.
+- [docs/PREVENTION-INTEGRATION.md](docs/PREVENTION-INTEGRATION.md): guest journeys, Alan links and optional Thryve staging setup.
 - [docs/PAPIERS.md](docs/PAPIERS.md) (history, kept in French): the methods and APIs for pulse and gaze tracking (previous idea).
 
 ## Getting the Thryve data

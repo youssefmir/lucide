@@ -2,8 +2,10 @@
 
 import type { ComponentType } from 'react'
 import type { ScreenId } from '../navigation'
+import FallPreventionScreen from './fall-prevention'
 import HearingSimulatorScreen from './hearing-simulator'
 import HearingTestScreen from './hearing-test'
+import PreventionScreen from './prevention'
 import QuestionnaireScreen from './questionnaire'
 import ResultScreen from './result'
 import VisionScreen from './vision'
@@ -18,4 +20,6 @@ export const SCREENS: Record<ScreenId, { label: string; component: ComponentType
   vision: { label: 'Vision', component: VisionScreen },
   questionnaire: { label: 'The rest', component: QuestionnaireScreen },
   result: { label: 'Result', component: ResultScreen },
+  prevention: { label: 'Health checks', component: PreventionScreen },
+  'fall-prevention': { label: 'Fall prevention', component: FallPreventionScreen },
 }

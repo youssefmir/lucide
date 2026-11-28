@@ -7,6 +7,7 @@ import {
   saveCheckup,
   withAnswers,
   withMember,
+  withPreventionNote,
   withResults,
   withStatus,
 } from './checkup'
@@ -34,6 +35,18 @@ describe('check-up storage', () => {
     state = withAnswers(state, { smoking: 'no', height_cm: 178 })
     saveCheckup(state, storage)
     expect(loadCheckup(storage)).toEqual(state)
+  })
+
+  it('keeps saved summary entries through reload and removes them independently', () => {
+    const storage = memoryStorage()
+    const breathing = { action: 'Ask a GP.', details: ['One symptom'] }
+    const guest = withPreventionNote(initialCheckup('guest'), 'breathing', breathing, 12)
+    const both = withPreventionNote(guest, 'falls', { action: 'Move the mat.', details: [] }, 24)
+    saveCheckup(both, storage)
+    const loaded = loadCheckup(storage)
+    expect(loaded).toEqual(both)
+    expect(withPreventionNote(loaded, 'falls', null, 36)).toEqual(guest)
+    expect(withMember(loaded, 'U0875').preventionNotes).toBeUndefined()
   })
 
   it('ignores corrupt or invalid data', () => {

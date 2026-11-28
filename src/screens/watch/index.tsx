@@ -5,9 +5,11 @@ import { useEffect, useState } from 'react'
 import { DEMO_MEMBERS } from '../../members'
 import type { MemberDetail } from '../../../server/data/watch-summary.types'
 import { useNavigation } from '../../navigation'
-import { useAuth } from '../../state/AuthContext'
+import { GUEST_USER } from '../../state/auth'
 import { useCheckup } from '../../state/CheckupContext'
+import { useAuth } from '../../state/AuthContext'
 import { Button, Card, Chip, Label, NumberedItem, Screen, StatusDot, cx } from '../../ui'
+import { AlanLinks, ALAN_PLAY } from '../../ui/alan'
 import { MemberNotFoundError, useMember } from './api'
 import { sleepAxis, stepsAxis, tickLabel } from './chart'
 import { COPY, formatDay, formatHours, formatInt } from './copy'
@@ -23,8 +25,26 @@ import {
 } from './rules'
 import { useLongPress } from './useLongPress'
 import { WeeklyChart } from './WeeklyChart'
+import { WearableCard } from './WearableCard'
 
 export default function WatchScreen() {
+  const { user } = useAuth()
+  const { next } = useNavigation()
+  if (user?.demo) return <DemoWatchScreen />
+  return (
+    <Screen id="watch" title="Your activity, if you have it." lede="Add watch history or continue with the tests you can do on your phone."
+      footer={<Button onClick={() => next('watch')}>Continue to hearing</Button>}
+    >
+      {user?.memberId === GUEST_USER.memberId && <WearableCard />}
+      <Card className="space-y-3">
+        <p>If walking is suitable for you, Alan Play offers challenges you can try at your own pace.</p>
+        <AlanLinks guide={ALAN_PLAY} label="About Alan Play" />
+      </Card>
+    </Screen>
+  )
+}
+
+function DemoWatchScreen() {
   const { next } = useNavigation()
   const { memberId, statuses, results, setStatus, setResults } = useCheckup()
   const { member, pending, error, retry } = useMember(memberId)
@@ -81,6 +101,10 @@ export default function WatchScreen() {
       )}
 
       <p className="text-sm font-light text-quiet">{COPY.smallPrint}</p>
+      <Card className="space-y-3">
+        <p>Choose a walking challenge in Alan Play if walking is suitable for you.</p>
+        <AlanLinks guide={ALAN_PLAY} label="About Alan Play" />
+      </Card>
       <MemberPicker open={picking} onClose={() => setPicking(false)} />
     </Screen>
   )

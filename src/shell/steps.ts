@@ -89,8 +89,8 @@ export function isStepDone(id: TestId, results: CheckupResults): boolean {
 }
 
 /** The steps that count, done or not, and the first one left to do. */
-export function progress(results: CheckupResults) {
-  const counted = STEPS.filter((s) => s.counts)
+export function progress(results: CheckupResults, countWatch = true) {
+  const counted = STEPS.filter((s) => s.counts && (countWatch || s.id !== 'watch'))
   const done = counted.filter((s) => isStepDone(s.id, results))
   const next = counted.find((s) => !isStepDone(s.id, results))
   return { done: done.length, total: counted.length, next: next?.id }

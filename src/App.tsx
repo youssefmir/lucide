@@ -41,6 +41,7 @@ function useDebugMenu() {
 const NAV: { label: string; page: Page; active: (page: Page) => boolean }[] = [
   { label: 'Home', page: 'welcome', active: (p) => p === 'welcome' },
   { label: 'Tests', page: 'tests', active: (p) => p === 'tests' || isTestId(p) },
+  { label: 'Prevention', page: 'prevention', active: (p) => p === 'prevention' || p === 'fall-prevention' },
   { label: 'Result', page: 'result', active: (p) => p === 'result' },
 ]
 
@@ -53,6 +54,8 @@ function PageView({ page }: { page: Page }) {
 
 function Shell() {
   const { page, goTo, openTests } = useNavigation()
+  const { user } = useAuth()
+  const prevention = page === 'prevention' || page === 'fall-prevention'
   const debug = useDebugMenu()
   const [sourcesOpen, setSourcesOpen] = useState(false)
   const closeSources = useCallback(() => setSourcesOpen(false), [])
@@ -83,7 +86,14 @@ function Shell() {
         >
           <div className="mx-auto flex h-[72px] max-w-6xl items-center gap-3 px-4 sm:px-6">
             {wordmark}
-            <StepTracker />
+            {prevention ? (
+              <nav aria-label="Prevention pages" className="flex flex-1 justify-center gap-3 text-sm">
+                <Button variant="link" aria-current={page === 'prevention' ? 'page' : undefined} onClick={() => goTo('prevention')}>Health checks</Button>
+                <Button variant="link" onClick={() => goTo('result')}>Summary</Button>
+              </nav>
+            ) : (
+              <StepTracker />
+            )}
             <MemberCard />
           </div>
         </header>
@@ -96,7 +106,7 @@ function Shell() {
             {wordmark}
             <nav
               aria-label="Pages"
-              className="hidden h-11 items-center gap-1 rounded-full border border-line bg-white/80 px-2 text-sm backdrop-blur sm:flex"
+              className="hidden h-11 items-center gap-1 rounded-full border border-line bg-white/80 px-2 text-sm backdrop-blur md:flex"
             >
               {NAV.map((item) => (
                 <button
@@ -124,7 +134,7 @@ function Shell() {
 
       {!app && (
         <footer className="mx-auto mt-16 flex w-full max-w-[90rem] flex-wrap items-center justify-between gap-4 border-t border-line py-8 text-sm font-light text-muted sm:px-6">
-          <p>The watch data is a synthetic set from Thryve. Your mic and camera stay in your browser.</p>
+          <p>{user?.demo && 'The demo uses illustrative watch data. '}Your mic and camera stay in your browser.</p>
           <Button variant="link" onClick={() => setSourcesOpen(true)}>
             Sources
           </Button>

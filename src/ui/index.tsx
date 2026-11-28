@@ -95,15 +95,17 @@ export function NumberedItem({ n, title, children }: { n: number; title: ReactNo
   )
 }
 
-/**
- * The photo of the hero. Put the file in public/images/ and set its path here, e.g. '/images/hero.jpg'.
- * It should show what Lucide is for: people in their fifties or sixties, outdoors, together.
- * Pick a photo whose subject is on the right half: the left half fades behind the text.
- */
-export const HERO_IMAGE: string | null = '/images/hero.webp'
+export function HeroPicture({ className, imageClassName }: { className?: string; imageClassName?: string }) {
+  return (
+    <picture className={className}>
+      <source media="(width < 48rem)" srcSet="/images/hero-mobile.webp" />
+      <img src="/images/hero.webp" alt="" width={1672} height={941} fetchPriority="high" className={imageClassName} />
+    </picture>
+  )
+}
 
 const titleClass = 'font-medium tracking-[-0.04em] text-balance'
-const ledeClass = 'max-w-xl text-lg leading-relaxed font-light tracking-[0.02em] text-muted'
+const ledeClass = 'max-w-xl leading-relaxed font-light tracking-[0.02em] text-muted'
 
 /**
  * A section of the single page. Its id is the screen id, so the navigation can scroll to it.
@@ -127,7 +129,8 @@ export function Screen({
   footer?: ReactNode
 }) {
   const index = SCREEN_IDS.indexOf(id)
-  const { openTests } = useNavigation()
+  const { openTests, goTo } = useNavigation()
+  const prevention = id === 'prevention' || id === 'fall-prevention'
   // The hero waits a little longer, so the page has time to settle on first load.
   const start = index === 0 ? 120 : 60
   const heading = (
@@ -145,17 +148,11 @@ export function Screen({
 
   if (index === 0) {
     return (
-      <section
-        id={id}
-        className={cx(
-          'relative -mx-3 overflow-hidden rounded-[24px] bg-page px-6 pt-32 sm:-mx-4 sm:px-14 sm:pt-56 md:pt-36',
-          HERO_IMAGE ? 'pb-0 md:min-h-[780px] md:pb-20' : 'pb-14 sm:pb-20',
-        )}
-      >
-        <div className="relative z-10 flex max-w-3xl flex-col gap-8 md:max-w-[min(48rem,58%)]">
-          <h1 className={cx(titleClass, 'text-5xl leading-[1.02] sm:text-[70px]')}>{heading}</h1>
+      <section id={id} className="relative -mx-3 overflow-hidden rounded-[24px] bg-page px-6 pt-24 sm:-mx-4 sm:px-14 md:min-h-[42rem] md:pt-36 md:pb-20">
+        <div className="relative z-10 flex max-w-3xl flex-col gap-6 md:max-w-[min(48rem,58%)] md:gap-8">
+          <h1 className={cx(titleClass, 'text-[clamp(2.5rem,5vw,4.5rem)] leading-[1.04]')}>{heading}</h1>
           {lede && (
-            <p {...reveal(start + 260)} className={ledeClass}>
+            <p {...reveal(start + 260)} className={cx(ledeClass, 'text-base lg:text-lg')}>
               {lede}
             </p>
           )}
@@ -166,22 +163,11 @@ export function Screen({
             </footer>
           )}
         </div>
-        {HERO_IMAGE && (
-          <>
-            {/* A light veil on the left of a wide hero, so the lede stays readable where the hill rises. */}
-            <div className="hero-veil pointer-events-none absolute inset-0 z-[1] hidden md:block" />
-            {/*
-              The photo is the background of the hero, as on rio.vignemale.com: on a wide screen it covers
-              the whole panel and the text sits on its sky. On a phone the sky can't hold all the text, so
-              the photo comes under it, bleeding to the edges and fading into the grey (.hero-bg, index.css).
-            */}
-            <img
-              src={HERO_IMAGE}
-              alt=""
-              className="hero-bg pointer-events-none relative -mx-6 mt-4 block h-80 w-[calc(100%+3rem)] max-w-none object-cover object-[80%_90%] select-none sm:-mx-14 sm:h-96 sm:w-[calc(100%+7rem)] md:absolute md:inset-0 md:z-0 md:m-0 md:h-full md:w-full md:object-[50%_100%]"
-            />
-          </>
-        )}
+        <div aria-hidden className="hero-veil pointer-events-none absolute inset-0 z-[1] hidden md:block" />
+        <HeroPicture
+          className="hero-bg pointer-events-none relative -mx-6 mt-2 block h-72 select-none sm:-mx-14 sm:h-96 md:absolute md:inset-0 md:z-0 md:m-0 md:h-full"
+          imageClassName="block h-full w-full object-cover object-[50%_65%] md:object-[50%_100%]"
+        />
       </section>
     )
   }
@@ -204,8 +190,8 @@ export function Screen({
       </div>
       <div className="fixed inset-x-0 bottom-0 z-20 border-t border-line bg-white/90 backdrop-blur">
         <div className="mx-auto flex max-w-5xl flex-wrap items-center justify-between gap-3 px-4 py-3 sm:px-6">
-          <Button variant="link" onClick={openTests}>
-            ← All tests
+          <Button variant="link" onClick={prevention ? () => goTo(id === 'prevention' ? 'welcome' : 'prevention') : openTests}>
+            {id === 'prevention' ? '← Home' : id === 'fall-prevention' ? '← Health checks' : '← All tests'}
           </Button>
           {footer && <div className="flex flex-wrap items-center gap-3">{footer}</div>}
         </div>
@@ -222,6 +208,8 @@ const SECTION_LABELS: Record<ScreenId, string> = {
   vision: '04 / Your vision',
   questionnaire: '05 / The rest',
   result: '06 / Your result',
+  prevention: 'More health checks',
+  'fall-prevention': 'Fall prevention',
 }
 
 /** The status dot of a lever. */

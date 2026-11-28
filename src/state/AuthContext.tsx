@@ -14,6 +14,7 @@ export interface Auth {
   signIn: (email: string, password: string) => Promise<void>
   signUp: (name: string, email: string, password: string) => Promise<void>
   signInAsDemo: (memberId: string) => void
+  continueAsGuest: () => void
   signOut: () => void
 }
 
@@ -35,11 +36,12 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     setUser(await auth.signUp({ name, email, password }))
   }, [])
   const signInAsDemo = useCallback((memberId: string) => setUser(auth.demoUser(memberId)), [])
+  const continueAsGuest = useCallback(() => setUser(auth.GUEST_USER), [])
   const signOut = useCallback(() => setUser(null), [])
 
   const value = useMemo(
-    () => ({ user, signIn, signUp, signInAsDemo, signOut }),
-    [user, signIn, signUp, signInAsDemo, signOut],
+    () => ({ user, signIn, signUp, signInAsDemo, continueAsGuest, signOut }),
+    [user, signIn, signUp, signInAsDemo, continueAsGuest, signOut],
   )
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>
 }

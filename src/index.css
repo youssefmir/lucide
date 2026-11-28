@@ -52,7 +52,7 @@ body {
 }
 
 .hero-veil {
-  background: linear-gradient(90deg, rgb(237 237 237 / 0.55), rgb(237 237 237 / 0) 48%);
+  background: linear-gradient(90deg, rgb(237 237 237 / 0.86), rgb(237 237 237 / 0.48) 39%, rgb(237 237 237 / 0) 64%);
 }
 
 @media (prefers-reduced-motion: no-preference) {
@@ -91,6 +91,10 @@ body {
     /* none, not blur(0): a filter would trap position: fixed children. */
     filter: none;
     transform: none;
+  }
+
+  ::view-transition {
+    pointer-events: none;
   }
 
   /* Page changes (View Transitions API): the old page blurs out, the new one rises in. */

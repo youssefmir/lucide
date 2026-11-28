@@ -7,6 +7,7 @@
  */
 import type { LeverId, LeverStatus, LeverStatuses } from '../../levers'
 import type { Answer } from '../../state/checkup'
+import { pressureFollowUp, readHomePressure } from '../prevention/rules'
 
 export type Answers = Record<string, Answer>
 
@@ -135,8 +136,8 @@ export function bodySkipped(answers: Answers): boolean {
   return get(answers, ANSWER_KEYS.bodySkip) === 'yes'
 }
 
-/** BMI in kg/m², rounded to 0.1 as shown on screen, or null if a value is missing, implausible or skipped. */
-export function bmi(answers: Answers): number | null {
+/** BMI in kg/m², or null if a value is missing, implausible or skipped. */
+export function unroundedBmi(answers: Answers): number | null {
   if (bodySkipped(answers)) return null
   const heightCm = measureOf(answers, ANSWER_KEYS.heightCm)
   const weightKg = measureOf(answers, ANSWER_KEYS.weightKg)
@@ -144,7 +145,13 @@ export function bmi(answers: Answers): number | null {
   if (heightCm < HEIGHT_CM.min || heightCm > HEIGHT_CM.max) return null
   if (weightKg < WEIGHT_KG.min || weightKg > WEIGHT_KG.max) return null
   const metres = heightCm / 100
-  return Math.round((weightKg / (metres * metres)) * 10) / 10
+  return weightKg / (metres * metres)
+}
+
+/** BMI rounded to the precision used on the memory check. */
+export function bmi(answers: Answers): number | null {
+  const value = unroundedBmi(answers)
+  return value === null ? null : Math.round(value * 10) / 10
 }
 
 export function obesityStatus(answers: Answers): LeverStatus {
@@ -156,6 +163,10 @@ export function obesityStatus(answers: Answers): LeverStatus {
 export function leverStatus(lever: QuestionnaireLeverId, answers: Answers): LeverStatus {
   if (lever === 'depression') return depressionStatus(answers)
   if (lever === 'obesity') return obesityStatus(answers)
+  if (lever === 'hypertension') {
+    const pressure = readHomePressure(answers)
+    if (pressure && pressureFollowUp(pressure) !== 'routine') return 'orange'
+  }
   return yesNoStatus(get(answers, lever))
 }
 

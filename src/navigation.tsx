@@ -34,6 +34,8 @@ export const SCREEN_IDS = [
   'vision',
   'questionnaire',
   'result',
+  'prevention',
+  'fall-prevention',
 ] as const
 
 export type ScreenId = (typeof SCREEN_IDS)[number]
@@ -55,6 +57,7 @@ export function isTestId(value: unknown): value is TestId {
 }
 
 export function nextScreen(id: ScreenId): ScreenId {
+  if (id === 'result' || id === 'prevention') return id
   const i = SCREEN_IDS.indexOf(id)
   return SCREEN_IDS[Math.min(i + 1, SCREEN_IDS.length - 1)]
 }
@@ -74,6 +77,8 @@ export function nextPage(from: Page): Page {
 /** Where "Back" leads: a test goes to the one before, the first test and the result to the list. */
 export function previousPage(from: Page): Page {
   if (from === 'welcome' || from === 'tests') return 'welcome'
+  if (from === 'prevention') return 'welcome'
+  if (from === 'fall-prevention') return 'prevention'
   if (from === 'result' || from === TEST_IDS[0]) return 'tests'
   return previousScreen(from)
 }
@@ -82,6 +87,8 @@ export function pathOf(page: Page): string {
   if (page === 'welcome') return '/'
   if (page === 'tests') return '/tests'
   if (page === 'result') return '/result'
+  if (page === 'prevention') return '/prevention'
+  if (page === 'fall-prevention') return '/prevention/falls'
   return `/tests/${page}`
 }
 
@@ -89,6 +96,8 @@ export function pageOf(pathname: string): Page {
   const path = pathname.replace(/\/+$/, '') || '/'
   if (path === '/tests') return 'tests'
   if (path === '/result') return 'result'
+  if (path === '/prevention') return 'prevention'
+  if (path === '/prevention/falls') return 'fall-prevention'
   const test = /^\/tests\/([^/]+)$/.exec(path)?.[1]
   if (isTestId(test)) return test
   return 'welcome'
@@ -102,7 +111,8 @@ export interface Navigation {
   /** Opens the page after `from` (by default the page shown). */
   next: (from?: ScreenId) => void
   back: (from?: ScreenId) => void
-  goTo: (id: ScreenId) => void
+  goTo: (id: ScreenId, fragment?: string) => void
+  fragment: string
   openTests: () => void
 }
 
@@ -110,40 +120,51 @@ const NavigationContext = createContext<Navigation | null>(null)
 
 export function NavigationProvider({ children }: { children: ReactNode }) {
   const [page, setPage] = useState<Page>(() => pageOf(location.pathname))
+  const [fragment, setFragment] = useState(() => location.hash.slice(1))
 
-  const open = useCallback((to: Page, mode: 'push' | 'replace' = 'push') => {
+  const open = useCallback((to: Page, mode: 'push' | 'replace' = 'push', anchor = '') => {
     // Keep the query string: ?member=, ?demo and ?debug live there.
-    const url = `${pathOf(to)}${location.search}`
+    const url = `${pathOf(to)}${location.search}${anchor ? '#' + encodeURIComponent(anchor) : ''}`
+    if (url === location.pathname + location.search + location.hash) return
+    const withinPage = pathOf(to) === location.pathname
     if (mode === 'push') history.pushState(null, '', url)
     else history.replaceState(null, '', url)
-    withTransition(() => {
-      setPage(to)
-      window.scrollTo({ top: 0, behavior: 'instant' })
-    })
+    if (withinPage) {
+      setFragment(anchor)
+    } else {
+      withTransition(() => {
+        setPage(to)
+        setFragment(anchor)
+        window.scrollTo({ top: 0, behavior: 'instant' })
+      })
+    }
   }, [])
 
   useEffect(() => {
     const onPop = () =>
       withTransition(() => {
         setPage(pageOf(location.pathname))
-        window.scrollTo({ top: 0, behavior: 'instant' })
+        const anchor = location.hash.slice(1)
+        setFragment(anchor)
+        if (anchor !== 'mobility-check') window.scrollTo({ top: 0, behavior: 'instant' })
       })
     window.addEventListener('popstate', onPop)
     // Links from the single-page version (/#hearing-test) open the matching page.
     const hash = location.hash.slice(1)
     if (location.pathname === '/' && isTestId(hash)) open(hash, 'replace')
     else if (location.pathname === '/' && hash === 'result') open('result', 'replace')
+    else if (location.pathname === '/' && (hash === 'prevention' || hash === 'fall-prevention')) open(hash, 'replace')
     return () => window.removeEventListener('popstate', onPop)
   }, [open])
 
-  const goTo = useCallback((id: ScreenId) => open(id), [open])
+  const goTo = useCallback((id: ScreenId, anchor?: string) => open(id, 'push', anchor), [open])
   const next = useCallback((from?: ScreenId) => open(nextPage(from ?? page)), [open, page])
   const back = useCallback((from?: ScreenId) => open(previousPage(from ?? page)), [open, page])
   const openTests = useCallback(() => open('tests'), [open])
 
   const value = useMemo(
-    () => ({ page, screen: page === 'tests' ? ('welcome' as const) : page, next, back, goTo, openTests }),
-    [page, next, back, goTo, openTests],
+    () => ({ page, screen: page === 'tests' ? ('welcome' as const) : page, next, back, goTo, openTests, fragment }),
+    [page, fragment, next, back, goTo, openTests],
   )
   return <NavigationContext.Provider value={value}>{children}</NavigationContext.Provider>
 }

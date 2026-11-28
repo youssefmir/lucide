@@ -1,6 +1,7 @@
 // The list of tests, between the landing page and each test page: an app dashboard, one tile per test.
 
 import { useNavigation } from '../navigation'
+import { useAuth } from '../state/AuthContext'
 import { useCheckup } from '../state/CheckupContext'
 import { Chip, Label, StatusDot, cx, reveal } from '../ui'
 import { STEPS, isStepDone, progress } from './steps'
@@ -24,7 +25,9 @@ function ArrowDisc({ dark }: { dark?: boolean }) {
 export function TestsPage() {
   const { goTo } = useNavigation()
   const { results, statuses } = useCheckup()
-  const { done, total, next } = progress(results)
+  const { user } = useAuth()
+  const hasDemoWatch = !!user?.demo
+  const { done, total, next } = progress(results, hasDemoWatch)
 
   return (
     <section className="mx-auto w-full max-w-6xl pt-6 pb-16 sm:pt-10">
@@ -81,9 +84,9 @@ export function TestsPage() {
                   )}
                 </span>
                 <span className="mt-8 text-2xl font-medium tracking-[-0.03em]">{step.title}</span>
-                <span className="mt-2 text-[15px] leading-relaxed font-light text-muted">{step.text}</span>
+                <span className="mt-2 text-[15px] leading-relaxed font-light text-muted">{step.id === 'watch' && !hasDemoWatch ? 'Review activity if you have a watch, or start with hearing.' : step.text}</span>
                 <span className="mt-auto flex items-end justify-between gap-3 pt-8">
-                  <Chip>{step.needs}</Chip>
+                  <Chip>{step.id === 'watch' && !hasDemoWatch ? 'Optional' : step.needs}</Chip>
                   <ArrowDisc />
                 </span>
               </button>

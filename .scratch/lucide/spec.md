@@ -70,6 +70,22 @@ The names are fictional. The app opens on a sign-in screen: one tap continues as
 
 A hidden picker opens any of the 1,000 members: `?member=U0123` in the URL, or a long press on the member card.
 
+## Fall prevention
+
+The welcome screen opens optional health checks. The fall prevention check for older members reuses the vision check and any walking activity already in the member's check-up.
+
+The member reviews a photo of a route they use often. The demo shows annotated hallway and bathroom photos. For personal photos, OWL-ViT runs in the browser and names objects to verify in person. SlimSAM uses the detection boxes to trace each visible object. Each suggestion explains why the object may get in the way and how to clear the route. The member confirms objects and can add the checklist to their care summary. Lighting, slippery surfaces, step edges and the need for a grab bar are checked in person. The photo stays in browser memory.
+
+Members who report more than one fall in the past year are directed to their GP. Use the sources in `docs/FACTS.md` for the home checklist and the GP referral.
+
+The same screen has a helper-operated Timed Up and Go stopwatch. The helper confirms the path is clear before starting. The checklist records the time in seconds for discussion with a clinician.
+
+## Other health checks
+
+- **Blood pressure and heart health.** Enter an average from a home cuff log or view a separate sample. A raised saved average flags blood pressure for review in the memory check. A history already reported in the questionnaire is preserved. The member can download the average to bring with the original home log.
+- **Type 2 diabetes.** Use the eight-item Assurance Maladie FINDRISC questionnaire and reuse the BMI from the memory check if available. Confirmed diabetes follows the member's existing care plan. A FINDRISC result prompts a discussion with the GP about fasting blood glucose.
+- **Sleep and breathing.** Reuse Thryve's recorded sleep duration as context. Ask about snoring, observed breathing pauses and daytime sleepiness, and direct people who report symptoms to their GP.
+
 ## Rules in code
 
 All are provisional, to review with an Alan doctor (issue 12). Each constant sits in a `rules.ts` next to its screen and cites its source.

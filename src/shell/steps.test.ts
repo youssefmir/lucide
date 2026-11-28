@@ -11,6 +11,10 @@ describe('steps', () => {
     expect(progress({ answers: {} })).toEqual({ done: 0, total: 4, next: 'watch' })
   })
 
+  it('makes hearing the first step for a check-up without watch data', () => {
+    expect(progress({ answers: {} }, false)).toEqual({ done: 0, total: 3, next: 'hearing-test' })
+  })
+
   it('counts a step once its result is saved', () => {
     const results = { answers: {}, dailySteps: 3003, hearingSrt: -9 }
     expect(isStepDone('watch', results)).toBe(true)

@@ -11,15 +11,17 @@ function prefersReducedMotion(): boolean {
   }
 }
 
-export function SwapWords({ words, interval = 2600 }: { words: readonly string[]; interval?: number }) {
+export function SwapWords({ words, interval = 3200, paused = false }: {
+  words: readonly string[]; interval?: number; paused?: boolean
+}) {
   const last = words.length - 1
   const [shown, setShown] = useState(last)
 
   useEffect(() => {
-    if (words.length < 2 || prefersReducedMotion()) return
+    if (paused || words.length < 2 || prefersReducedMotion()) return
     const timer = window.setInterval(() => setShown((i) => (i + 1) % words.length), interval)
     return () => window.clearInterval(timer)
-  }, [words.length, interval])
+  }, [words.length, interval, paused])
 
   return (
     <span className="inline-grid">

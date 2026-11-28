@@ -546,3 +546,16 @@ The 24-hour values are 99th percentiles: 3 to 4 days above them per year are all
 - **Depression**: a PHQ-2 score of 3 or more (two questions scored 0 to 3) is the usual cut-off for a positive screen. Kroenke K, Spitzer RL, Williams JBW. "The Patient Health Questionnaire-2: validity of a two-item depression screener". *Medical Care* 2003;41(11):1284–1292. https://pubmed.ncbi.nlm.nih.gov/14583691/
 
 These thresholds sit in the code; the app does not show them as figures.
+
+## 14. Preventing falls at home
+
+- [Assurance Maladie guidance for older people](https://www.ameli.fr/assure/sante/bons-gestes/seniors/prevenir-chutes-personnes-agees). Clear paths, secure loose cables and remove loose rugs or use non-slip mats. Check lighting, the bath or shower surface and support bars in person.
+- [CDC STEADI home safety checklist](https://www.cdc.gov/steadi/pdf/steadi-brochure-checkforsafety-508.pdf). Check stair edges, clutter, walking space and handrails. In the bathroom, check slipping surfaces and the support needed to stand from the toilet or step in and out of the bath.
+- [HAS guidance on repeated falls](https://www.has-sante.fr/jcms/c_793371/fr/evaluation-et-prise-en-charge-des-personnes-agees-faisant-des-chutes-repetees). At least two falls in twelve months warrant clinical assessment.
+- [CDC STEADI Timed Up and Go](https://www.cdc.gov/steadi/media/pdfs/STEADI-Assessment-TUG-508.pdf). Start seated in an armchair. Time the walk to a marker 3 metres away, the turn, the return and the final sit at the person's usual pace. A helper stays nearby. Lucide records elapsed time for a discussion with a clinician.
+
+## 15. Other health checks
+
+- [HAS and SFHTA on adult hypertension](https://www.has-sante.fr/upload/docs/application/pdf/2016-10/fiche_memo_rapport_elaboration_hta_mel.pdf). Use a validated upper-arm cuff and follow the home protocol of three readings morning and evening for three days. A systolic average of 135 mmHg or higher, or a diastolic average of 85 mmHg or higher, warrants a review. [HAS flags 180 systolic or 110 diastolic as a severe range](https://www.has-sante.fr/jcms/c_2851059/fr/dataset-contenu-metier-hypertension-arterielle). [French emergency numbers for severe symptoms are 15 and 112](https://www.ameli.fr/assure/sante/themes/douleur-thoracique/reconnaitre-agit-urgence).
+- [Assurance Maladie FINDRISC form](https://www.ameli.fr/content/questionnaire-findrisc). Use the French eight-item version with its separate age band for ages 35 to 44. Scores are under 7, 7–11, 12–14, 15–20 and over 20 for the five bands. Bring the result to a GP to discuss whether fasting blood glucose is appropriate.
+- [Assurance Maladie on sleep apnoea](https://www.ameli.fr/assure/sante/themes/apnee-du-sommeil/symptomes-diagnostic-evolution). Snoring, breathing pauses or gasping and daytime sleepiness are symptoms worth discussing. The member's Thryve sleep duration gives context. A clinician can request a sleep study to assess breathing.

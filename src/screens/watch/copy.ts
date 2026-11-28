@@ -49,7 +49,7 @@ export const COPY = {
   title: 'Your steps.',
   lede: 'A year of steps from your watch, and the daily target worth aiming for.',
 
-  connected: 'Connected to your watch via Thryve',
+  connected: 'Demo watch history',
   member: (m: MemberListItem) =>
     `${m.sex === 'female' ? 'Woman' : 'Man'}, ${m.ageBand.replace('-', ' to ')} · ${m.source}`,
   pickerHint: 'Press and hold to open another member',
@@ -130,9 +130,9 @@ export const COPY = {
   tableSteps: 'Steps a day',
   tableSleep: 'Sleep a night',
 
-  smallPrint: 'Synthetic watch data from Thryve.',
+  smallPrint: 'Illustrative watch data for the demo.',
   loading: 'Reading your watch data…',
-  notFound: "This member isn't in the Thryve data.",
+  notFound: "This demo profile is unavailable.",
   loadError: "The watch data didn't load.",
   retry: 'Try again',
   openPicker: 'Choose a member',
@@ -140,7 +140,7 @@ export const COPY = {
 
   picker: {
     title: 'Open a member',
-    subtitle: 'Demo tool: 1,000 synthetic members from Thryve.',
+    subtitle: 'Choose a demo profile to explore watch history.',
     search: 'Search by ID, sex, age or watch',
     demo: 'Demo members',
     all: 'All members',

@@ -4,7 +4,7 @@ import { useState, type FormEvent, type InputHTMLAttributes } from 'react'
 import { DEMO_MEMBERS, initials } from '../members'
 import { AuthError, MIN_PASSWORD } from '../state/auth'
 import { useAuth } from '../state/AuthContext'
-import { Button, HERO_IMAGE, Label, cx } from '../ui'
+import { Button, HeroPicture, Label } from '../ui'
 
 type Mode = 'sign-in' | 'sign-up'
 
@@ -21,7 +21,7 @@ function Field({ label, ...props }: InputHTMLAttributes<HTMLInputElement> & { la
 }
 
 export function AuthScreen() {
-  const { signIn, signUp, signInAsDemo } = useAuth()
+  const { signIn, signUp, signInAsDemo, continueAsGuest } = useAuth()
   const [mode, setMode] = useState<Mode>('sign-in')
   const [error, setError] = useState<string | null>(null)
   const [busy, setBusy] = useState(false)
@@ -48,8 +48,8 @@ export function AuthScreen() {
   }
 
   return (
-    <div className="flex min-h-dvh gap-4 p-3 sm:p-4">
-      <main className="flex flex-1 flex-col px-3 py-6 sm:px-10 lg:max-w-xl">
+    <div className="grid min-h-dvh gap-4 p-3 sm:p-4 lg:grid-cols-[minmax(25rem,0.85fr)_minmax(0,1.15fr)]">
+      <main className="mx-auto flex w-full max-w-xl flex-col px-3 py-6 sm:px-9">
         <p className="text-2xl font-medium tracking-[-0.03em]">Lucide</p>
 
         <div className="my-auto flex flex-col gap-8 py-12">
@@ -57,6 +57,13 @@ export function AuthScreen() {
             <span className="block text-quiet">{mode === 'sign-in' ? 'Welcome back.' : 'Five minutes for your memory.'}</span>
             <span className="block">{mode === 'sign-in' ? 'Sign in to Lucide.' : 'Create your account.'}</span>
           </h1>
+
+          <HeroPicture
+            className="block overflow-hidden rounded-2xl lg:hidden"
+            imageClassName="block aspect-[2/1] w-full object-cover object-[center_58%]"
+          />
+
+          <Button className="self-start" onClick={continueAsGuest}>Continue as guest</Button>
 
           <section className="flex flex-col gap-3" aria-label="Demo members">
             <Label>Try it with a demo member</Label>
@@ -116,17 +123,14 @@ export function AuthScreen() {
         </div>
 
         <p className="text-xs font-light text-muted">
-          Demo build: accounts stay in this browser and nothing is sent to a server.
+          Guest and demo profiles are kept in this browser.
         </p>
       </main>
 
-      {HERO_IMAGE && (
-        <div
-          aria-hidden
-          className={cx('hidden flex-1 rounded-[24px] bg-page bg-cover lg:block')}
-          style={{ backgroundImage: `url(${HERO_IMAGE})`, backgroundPosition: '75% center' }}
-        />
-      )}
+      <HeroPicture
+        className="relative hidden h-[min(calc(100dvh-2rem),64vw)] self-center overflow-hidden rounded-[24px] bg-page lg:block"
+        imageClassName="absolute inset-0 size-full object-cover object-right"
+      />
     </div>
   )
 }

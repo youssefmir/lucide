@@ -1,10 +1,11 @@
 // The priority actions (issue 10): Claude's text on the coded facts of each pathway.
 // Each action ends with the doctor to see and what Alan covers, then the button of the Alan
-// service. The buttons are mock-ups: no deep link.
+// service. The account link opens the documented member entry point.
 
-import { useState, type Ref } from 'react'
+import type { Ref } from 'react'
 import { getLever, type LeverStatuses } from '../../levers'
-import { Button, Chip, cx, Label, NumberedItem, StatusDot } from '../../ui'
+import { Chip, cx, Label, NumberedItem, StatusDot } from '../../ui'
+import { AlanLinks, ALAN_SERVICE_GUIDES } from '../../ui/alan'
 import { formatShare, PATHWAYS, type PathwayAction, type PathwayPlan } from '../../../server/pathways'
 
 export function Plan({
@@ -55,7 +56,7 @@ export function Plan({
 function PlanItem({ n, action, statuses }: { n: number; action: PathwayAction; statuses: LeverStatuses }) {
   const lever = getLever(action.leverId)
   const pathway = PATHWAYS[action.leverId]
-  const [tapped, setTapped] = useState(false)
+  const guide = ALAN_SERVICE_GUIDES[pathway.service]
 
   return (
     <NumberedItem
@@ -93,15 +94,8 @@ function PlanItem({ n, action, statuses }: { n: number; action: PathwayAction; s
             <Label>What Alan covers</Label>
             <p className="mt-1.5">{action.alanCovers}</p>
           </div>
-          {action.cta && (
-            <div className="flex flex-col gap-2">
-              <Button onClick={() => setTapped(true)} className="h-auto! min-h-13 py-1 text-left">
-                {action.cta}
-              </Button>
-              <p aria-live="polite" className="min-h-5 text-sm font-light text-muted">
-                {tapped && `A demo button. In the Alan app, it opens ${pathway.service}.`}
-              </p>
-            </div>
+          {action.cta && guide && (
+            <AlanLinks guide={guide} label={`About ${pathway.service}`} />
           )}
         </div>
       </div>
