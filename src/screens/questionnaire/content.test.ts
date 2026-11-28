@@ -48,7 +48,7 @@ describe('questionnaire cards', () => {
 
   it('names only Alan services listed in docs/ALAN.md', () => {
     const named = allCopy.join(' ').match(/Alan [A-Z][a-z]+|Mo\b/g) ?? []
-    expect(new Set(named)).toEqual(new Set(['Alan Clinic', 'Mo']))
+    expect(new Set(named)).toEqual(new Set(['Alan Clinic']))
   })
 
   it('gives each card its own anchor', () => {

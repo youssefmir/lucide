@@ -72,7 +72,7 @@ export function VisionResult({
               />
             </svg>
           </span>
-          Open Alan Shop
+          Shop €0 glasses at Alan Shop
         </a>
         <p className="text-[15px] leading-relaxed font-light text-muted">
           Prefer to try frames on?{' '}

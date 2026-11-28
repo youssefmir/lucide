@@ -92,7 +92,7 @@ function LeverDetail({ id, onSelect, statuses, results, priorities, onShowPlan }
           <Label className="text-ink">{STATUS_WORDS[status]}</Label>
         </span>
         <Button variant="link" onClick={() => onSelect(null)}>
-          All 14 levers
+          Show all levers
         </Button>
       </div>
       <div>
@@ -126,7 +126,7 @@ function LeverDetail({ id, onSelect, statuses, results, priorities, onShowPlan }
       {rank >= 0 && (
         <div>
           <Button variant="secondary" onClick={onShowPlan}>
-            See step {String(rank + 1).padStart(2, '0')} of your plan
+            See step {String(rank + 1).padStart(2, '0')}
           </Button>
         </div>
       )}
@@ -141,7 +141,7 @@ function OtherFactors({ onBack }: { onBack: () => void }) {
       <div className="flex items-center justify-between gap-4">
         <Label className="text-ink">Other factors</Label>
         <Button variant="link" onClick={onBack}>
-          All 14 levers
+          Show all levers
         </Button>
       </div>
       <div>

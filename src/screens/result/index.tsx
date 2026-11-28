@@ -41,9 +41,9 @@ export default function ResultScreen() {
   return (
     <Screen
       id="result"
-      quiet={`${LEVERS_SHARE} of the circle is in your hands.`}
+      quiet={`${LEVERS_SHARE} of dementia cases are linked to 14 factors you can change.`}
       title={title}
-      lede="The whole circle is every case of dementia. The coloured part is linked to 14 factors you can change. Tap an arc to see what Lucide measured."
+      lede="The whole circle is every case of dementia, and each coloured arc is one factor. Tap an arc to see what Lucide measured."
       footer={
         <Button
           variant="secondary"

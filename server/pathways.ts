@@ -92,7 +92,7 @@ export interface Pathway {
   template: Record<'orange' | 'unknown', Template>
 }
 
-const CLINIC = 'Alan Clinic offers chat and video consultations with doctors, right in the Alan app.'
+const CLINIC = 'In Alan Clinic, you chat or have a video consultation with a doctor, right in the Alan app.'
 const CLINIC_PRESCRIPTIONS = 'Prescriptions, such as a blood test, come from a video consultation, never from the chat.'
 const CLINIC_COVERS = 'Alan Clinic is in your Alan app: chat or video with a doctor, and prescriptions from a video consultation.'
 const PRECISION =
@@ -100,8 +100,9 @@ const PRECISION =
 const MO = "Mo, Alan's AI assistant, helps you find the right specialist and books video consultations."
 const MENTAL =
   'Espace Mental, the mental health space of the Alan app, has a one-week anti-stress program, and psychologists you reach through Alan Clinic.'
-const MENTAL_COVERS = 'Espace Mental is in your Alan app: a one-week anti-stress program, and psychologists through Alan Clinic.'
-const NOTHING_TO_BOOK = 'Nothing to book or pay: this one is in your hands.'
+const MENTAL_COVERS =
+  'Espace Mental, the mental health space of your Alan app, has a one-week anti-stress program and psychologists through Alan Clinic.'
+const NOTHING_TO_BOOK = 'Nothing to book or pay: these are habits you can start today.'
 
 export const PATHWAYS: Record<LeverId, Pathway> = {
   hearing: {
@@ -109,7 +110,7 @@ export const PATHWAYS: Record<LeverId, Pathway> = {
     service: 'Alan Map',
     cta: 'Find an ENT on Alan Map',
     covers:
-      "Class I hearing aids cost you €0 with 100 % Santé (France's zero out-of-pocket scheme), which Alan contracts include. Their price is capped at €950 per ear: the Sécurité sociale (French public health insurance) pays €240 and Alan pays €710. You can renew them every 4 years.",
+      "Alan contracts include the 100 % Santé baskets (France's zero out-of-pocket scheme), so class I hearing aids cost you €0. Their price is capped at €950 per ear: the Sécurité sociale (French public health insurance) pays €240 and Alan pays the other €710. You can renew them every 4 years.",
     facts: [
       'Alan Map finds doctors by specialty, shows their fees and estimates your reimbursement before the appointment.',
       MO,
@@ -119,7 +120,7 @@ export const PATHWAYS: Record<LeverId, Pathway> = {
         topic: 'your hearing',
         title: 'Get your hearing checked',
         steps: [
-          'Find an ENT doctor on Alan Map. You see their fees and your reimbursement before you book.',
+          'Find an ENT doctor on Alan Map. It shows their fees and estimates your reimbursement before the appointment.',
           'Ask for a hearing assessment and, if you need them, a first prescription for hearing aids.',
           'Choose class I hearing aids: you pay €0 with 100 % Santé.',
         ],
@@ -139,7 +140,7 @@ export const PATHWAYS: Record<LeverId, Pathway> = {
     service: 'Alan Shop',
     cta: 'Shop €0 glasses at Alan Shop',
     covers:
-      "Class A glasses cost you €0 with 100 % Santé (France's zero out-of-pocket scheme), which Alan contracts include. You can renew them every 2 years.",
+      "Alan contracts include the 100 % Santé baskets (France's zero out-of-pocket scheme), so class A glasses cost you €0. You can renew them every 2 years.",
     facts: [
       'Alan Shop has more than 100 frames in the app, with nothing to pay on most of them, lenses included. You need a valid prescription.',
       'Partner opticians (Krys, Optic 2000, Lissac and others) give 15 % off class B frames and up to 20 % off lenses.',
@@ -151,7 +152,7 @@ export const PATHWAYS: Record<LeverId, Pathway> = {
         topic: 'your eyesight',
         title: 'Book an eye exam',
         steps: [
-          'Find an ophthalmologist on Alan Map, with the fees and your reimbursement shown upfront.',
+          'Find an ophthalmologist on Alan Map. It shows their fees and estimates your reimbursement.',
           'Take your prescription to Alan Shop: most frames cost €0, lenses included.',
           'Mo follows up with you after the exam.',
         ],
@@ -211,7 +212,7 @@ export const PATHWAYS: Record<LeverId, Pathway> = {
         title: 'Get your cholesterol tested',
         steps: [
           'Book a video consultation at Alan Clinic and ask for a blood test.',
-          'For the full picture, Alan Precision checks more than 80 biomarkers, from €249.',
+          'For a wider check, Alan Precision tests more than 80 biomarkers, from €249.',
         ],
       },
     },
@@ -261,7 +262,7 @@ export const PATHWAYS: Record<LeverId, Pathway> = {
         title: 'Get your blood sugar tested',
         steps: [
           'Book a video consultation at Alan Clinic and ask for a blood test.',
-          'For the full picture, Alan Precision checks more than 80 biomarkers, from €249.',
+          'For a wider check, Alan Precision tests more than 80 biomarkers, from €249.',
         ],
       },
     },
@@ -373,9 +374,9 @@ export const PATHWAYS: Record<LeverId, Pathway> = {
     whoToSee: 'A dietitian.',
     service: 'the nutrition space',
     cta: 'Chat with a dietitian',
-    covers: 'The nutrition space of your Alan app offers a chat with dietitians.',
+    covers: 'The nutrition space of your Alan app has a chat with dietitians.',
     facts: [
-      'The nutrition space, one of the themed spaces of the Alan app, offers a chat with dietitians.',
+      'The nutrition space, one of the themed spaces of the Alan app, has a chat with dietitians.',
       'Alan Play has daily challenges and counts your steps, with points to spend in the Alan Shop.',
     ],
     template: {

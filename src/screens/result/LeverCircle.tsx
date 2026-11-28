@@ -121,7 +121,7 @@ export function LeverCircle({
   const focus = full ? (hovered ?? selected) : null
   const counts = countStatuses(statuses)
 
-  const summary = `The circle of every dementia case. ${LEVERS_SHARE} of it is linked to 14 levers you can change: ${counts.orange} to act on, ${counts.green} fine, ${counts.unknown} unknown.`
+  const summary = `The circle stands for every case of dementia. ${LEVERS_SHARE} of cases are linked to 14 levers you can change: ${counts.orange} to act on, ${counts.green} fine, ${counts.unknown} unknown.`
 
   return (
     <div className={cx('relative aspect-square shrink-0', full ? 'w-full max-w-[26rem]' : 'w-40', className)}>
