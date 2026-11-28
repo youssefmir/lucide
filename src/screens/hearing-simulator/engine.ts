@@ -63,12 +63,31 @@ export interface SimulatorEngine {
   stopMic: () => void
   /** Stops everything and closes the AudioContext. */
   dispose: () => void
+  /**
+   * The sound before and after the filters, for the live spectrum (Spectrum.tsx). Null until the
+   * first sound plays, or where the browser has no analyser.
+   */
+  analysers: () => { before: AnalyserNode; after: AnalyserNode } | null
 }
 
 interface Graph {
   ctx: AudioContext
   input: GainNode
   filters: BiquadFilterNode[]
+  before: AnalyserNode | null
+  after: AnalyserNode | null
+}
+
+/** Taps a node for the spectrum, without changing what reaches the ears. */
+function tap(ctx: AudioContext, node: AudioNode): AnalyserNode | null {
+  if (typeof (ctx as Partial<AudioContext>).createAnalyser !== 'function') return null
+  const analyser = ctx.createAnalyser()
+  analyser.fftSize = 4096
+  analyser.smoothingTimeConstant = 0.8
+  analyser.minDecibels = -110
+  analyser.maxDecibels = -10
+  node.connect(analyser)
+  return analyser
 }
 
 export function createSimulatorEngine(deps: Partial<EngineDeps> = {}): SimulatorEngine {
@@ -128,7 +147,7 @@ export function createSimulatorEngine(deps: Partial<EngineDeps> = {}): Simulator
       node = filter
     }
     node.connect(ctx.destination)
-    graph = { ctx, input, filters }
+    graph = { ctx, input, filters, before: tap(ctx, input), after: tap(ctx, node) }
     applyLoss(true)
     return graph
   }
@@ -247,6 +266,10 @@ export function createSimulatorEngine(deps: Partial<EngineDeps> = {}): Simulator
       stopMicNodes()
       if (graph) void graph.ctx.close().catch(() => {})
       graph = null
+    },
+
+    analysers() {
+      return graph?.before && graph.after ? { before: graph.before, after: graph.after } : null
     },
   }
 }
